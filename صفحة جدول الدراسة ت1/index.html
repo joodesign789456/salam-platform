@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول الدراسة - منصة سلام</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        :root {
+            --primary: #1a1f36; --secondary: #2d3561; --accent: #f59e0b; --accent-light: #fbbf24;
+            --text-primary: #f8fafc; --text-secondary: #e2e8f0; --border: rgba(255,255,255,0.1);
+            --header-height: 70px; --header-height-mobile: 60px;
+        }
+        body { margin: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: var(--text-primary); min-height: 100vh; }
+        .luxury-bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 25% 25%, rgba(245,158,11,0.03) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(59,130,246,0.03) 0%, transparent 50%); }
+
+        /* Coming Soon banner fixed */
+        .coming-soon-banner {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1100; width: 100%;
+            padding: 0.6rem 1rem; background: linear-gradient(90deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95));
+            color: #1a1f36; font-weight: 900; letter-spacing: 0.3px; text-align: center; border-bottom: 1px solid rgba(0,0,0,0.08);
+            box-shadow: 0 6px 20px rgba(245,158,11,0.35); overflow: hidden;
+        }
+        .coming-soon-banner .banner-content { position: relative; z-index: 2; white-space: nowrap; }
+        .coming-soon-banner::before { content: ''; position: absolute; top: 0; left: -30%; width: 60%; height: 100%;
+            background: linear-gradient(110deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%); transform: skewX(-20deg);
+            animation: banner-shine 3.2s linear infinite; }
+        @keyframes banner-shine { 0% { left: -30%; } 100% { left: 130%; } }
+
+        /* Coming Soon section */
+        body.coming-soon-active .main-content > *:not(.coming-soon-section) { display: none !important; }
+        body.coming-soon-active .main-content { margin: 0 !important; padding: 3.5rem 2rem 2rem !important; }
+        .main-content { padding: 2rem; margin-top: var(--header-height); }
+        .coming-soon-section { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: calc(100vh - var(--header-height)); text-align: center; }
+        .coming-soon-card { background: linear-gradient(135deg, rgba(26,31,54,0.75), rgba(45,53,97,0.6)); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); padding: 2rem; max-width: 720px; width: 100%; }
+        .coming-soon-title { font-size: 1.6rem; font-weight: 900; color: var(--text-primary); margin: 0.25rem 0 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .coming-soon-subtitle { color: var(--text-secondary); line-height: 1.8; letter-spacing: 0.1px; max-width: 44rem; margin: 0.25rem auto 0; }
+        .coming-soon-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+        .coming-btn { padding: 0.7rem 1.2rem; border-radius: 10px; border: 1px solid var(--border); color: var(--text-secondary); background: rgba(255,255,255,0.05); cursor: pointer; transition: all 0.3s ease; }
+        .coming-btn:hover { background: rgba(255,255,255,0.1); }
+        .coming-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: #fff; border: none; font-weight: 800; }
+
+        @media (max-width: 640px) {
+            .coming-soon-section { padding: 1rem; min-height: 100dvh; }
+            .coming-soon-card { padding: 1.25rem; border-radius: 12px; max-width: 95vw; width: fit-content; max-inline-size: 95vw; }
+            .coming-soon-title { font-size: clamp(1rem, 5vw, 1.3rem); }
+            .coming-soon-subtitle { font-size: clamp(0.92rem, 3.4vw, 1.02rem); line-height: 1.8; margin-top: 0.35rem; }
+            .coming-soon-actions { gap: 0.5rem; }
+            .coming-btn { width: 100%; padding: 0.8rem 1rem; font-weight: 700; }
+        }
+    </style>
+</head>
+<body>
+    <div class="luxury-bg"></div>
+    <!-- شريط قريباً -->
+    <div class="coming-soon-banner"><div class="banner-content">قريباً</div></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content" id="mainContent">
+        <section class="coming-soon-section">
+            <div class="coming-soon-card">
+                <div style="display:flex;justify-content:center;margin-bottom:0.75rem;">
+                    <div style="width:56px;height:56px;border-radius:14px;position:relative;background:linear-gradient(135deg, var(--accent), var(--accent-light)); box-shadow: 0 8px 24px rgba(245,158,11,0.35);">
+                        <div style="position:absolute;inset:3px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--accent);"><i class="fas fa-calendar-alt"></i></div>
+                    </div>
+                </div>
+                <h2 class="coming-soon-title">جدول الدراسة — قريباً</h2>
+                <p class="coming-soon-subtitle">تخطيط سهل لمواعيدك الدراسية مع تنبيهات ذكية ومزامنة عبر الأجهزة.</p>
+                <div class="coming-soon-actions">
+                    <button class="coming-btn primary" onclick="window.location.href='../داشبورد/index.html'"><i class="fas fa-home"></i> عودة للداشبورد</button>
+                    <button class="coming-btn" onclick="window.location.href='../الخطة التعليمية/index.html'"><i class="fas fa-graduation-cap"></i> الخطة التعليمية</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // تفعيل وضع "قريباً" تلقائياً
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('coming-soon-active');
+        });
+    </script>
+</body>
+</html>
+
+

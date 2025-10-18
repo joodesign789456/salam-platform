@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/sidebar.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="../../css/cards.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/responsive.css">
+    <link rel="stylesheet" href="../../css/dark-mode.css">
+    <link rel="stylesheet" href="../../css/enhanced-header.css">
+    <link rel="stylesheet" href="../css/users.css">
+</head>
+<body>
+    <!-- Premium Header: يتم حقنه عبر header.js -->
+
+    <div class="main-container">
+        <aside class="premium-sidebar" id="sidebar"></aside>
+		<main class="main-content users-page">
+			<section class="users-header">
+				<div class="users-card-header" style="width:100%;padding-bottom: var(--space-4);">
+					<h2>إدارة المستخدمين</h2>
+					<p class="subtitle">تحكم كامل بالمستخدمين، الأدوار، والحالة مع أدوات بحث وفرز متقدمة</p>
+				</div>
+				<div class="users-actions">
+					<button class="action-btn as-card" id="btnCreateUser"><i class="fas fa-user-plus"></i><span>مستخدم جديد</span></button>
+					<button class="action-btn as-card" id="btnBulkInvite"><i class="fas fa-paper-plane"></i><span>دعوات جماعية</span></button>
+					<button class="action-btn as-card" id="btnExport"><i class="fas fa-file-export"></i><span>تصدير</span></button>
+					<button class="action-btn as-card" id="btnBulkDelete"><i class="fas fa-trash"></i><span>حذف جماعي</span></button>
+				</div>
+			</section>
+
+			<section class="users-filters">
+				<div class="filters-header">
+					<div class="filters-title">
+						<i class="fas fa-filter"></i>
+						<strong>عوامل التصفية</strong>
+					</div>
+					<div class="filters-actions">
+						<button class="btn-ghost" id="btnClearFilters"><i class="fas fa-broom"></i> مسح</button>
+						<button class="btn-ghost" id="btnSaveView"><i class="fas fa-bookmark"></i> حفظ العرض</button>
+					</div>
+				</div>
+				<div class="filters-body">
+					<div class="filter-row">
+						<div class="search-field">
+							<i class="fas fa-search search-icon"></i>
+							<input type="text" id="searchInput" placeholder="ابحث بالاسم، البريد، أو المعرف..." />
+						</div>
+						<div class="filter-field">
+							<select id="statusSelect">
+								<option value="">كل الحالات</option>
+								<option value="active">نشط</option>
+								<option value="suspended">معلّق</option>
+								<option value="deleted">محذوف</option>
+							</select>
+						</div>
+						<div class="filter-field">
+							<select id="roleSelect">
+								<option value="">كل الأدوار</option>
+								<option value="admin">مدير</option>
+								<option value="teacher">معلم</option>
+								<option value="student">طالب</option>
+							</select>
+						</div>
+						<div class="filter-field">
+							<select id="sortSelect">
+								<option value="created_desc">الأحدث إضافة</option>
+								<option value="created_asc">الأقدم إضافة</option>
+								<option value="name_asc">الاسم A→Z</option>
+								<option value="name_desc">الاسم Z→A</option>
+							</select>
+						</div>
+					</div>
+					<div class="filter-actions">
+						<button class="filter-btn secondary" id="btnClearFiltersBottom">
+							<i class="fas fa-broom"></i> مسح الفلاتر
+						</button>
+						<button class="filter-btn secondary" id="btnSaveViewBottom">
+							<i class="fas fa-bookmark"></i> حفظ العرض
+						</button>
+					</div>
+				</div>
+				<div class="filters-footer">
+					<div class="chips" id="activeChips"></div>
+				</div>
+			</section>
+
+			<section class="users-table-section">
+				<div class="table-header">
+					<div class="left"><span id="selectionInfo">0 محدد</span> · <span id="totalCount">0</span> مستخدم</div>
+					<div class="right">
+						<button class="btn-ghost" id="btnRefresh"><i class="fas fa-rotate"></i> تحديث</button>
+						<button class="btn-ghost danger bulk-delete-btn" id="btnBulkDeleteSelected" style="display: none;">
+							<i class="fas fa-trash"></i> حذف المحدد
+						</button>
+					</div>
+				</div>
+				<div class="users-table-container">
+					<table class="users-table" id="usersTable">
+						<thead>
+							<tr>
+								<th><input type="checkbox" id="selectAll"></th>
+								<th>المستخدم</th>
+								<th>البريد</th>
+								<th>الدور</th>
+								<th>الحالة</th>
+								<th>أضيف في</th>
+								<th>إجراءات</th>
+							</tr>
+						</thead>
+						<tbody id="usersTbody"></tbody>
+					</table>
+				</div>
+				<div class="pagination" id="pagination"></div>
+				<div class="empty-state-users" id="emptyState" style="display:none">
+					<i class="ri-user-search-line"></i>
+					<h3>لا توجد نتائج مطابقة</h3>
+					<p>جرّب تعديل كلمات البحث أو عوامل التصفية.</p>
+				</div>
+			</section>
+
+			<!-- Backdrop للدرور -->
+			<div class="user-drawer-backdrop" id="drawerBackdrop"></div>
+			
+			<aside class="user-drawer" id="userDrawer" aria-hidden="true">
+				<div class="drawer-header">
+					<strong id="drawerTitle">تفاصيل المستخدم</strong>
+					<button class="btn-ghost" id="closeDrawer" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+				</div>
+				<div class="drawer-tabs">
+					<button class="drawer-tab active" data-tab="profile">الملف</button>
+					<button class="drawer-tab" data-tab="roles">الأدوار</button>
+					<button class="drawer-tab" data-tab="security">الأمان</button>
+				</div>
+				<div class="drawer-content" id="drawerContent"></div>
+			</aside>
+		</main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../js/supabase-client.js" defer></script>
+    <script src="../../js/auth.js" defer></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/animations.js"></script>
+    <script src="../js/header.js"></script>
+    <script src="../js/sidebar.js"></script>
+	<script src="js/manage.js" defer></script>
+</body>
+</html>
+
+

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإشعارات - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--dark-bg);
+            color: #f8fafc;
+        }
+
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .back-button:hover {
+            background: rgba(59, 130, 246, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .notification-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .notification-item:hover {
+                background: rgba(59, 130, 246, 0.1);
+                border-color: #60a5fa;
+                transform: translateX(-5px);
+            }
+
+            .notification-item.unread {
+                border-right: 3px solid #60a5fa;
+            }
+
+            .notification-item::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: var(--primary-gradient);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .notification-item:hover::before {
+                opacity: 1;
+            }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .notification-icon.test {
+                background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            }
+
+            .notification-icon.course {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+
+            .notification-icon.achievement {
+                background: linear-gradient(135deg, #f59e0b, #ef4444);
+            }
+
+            .notification-icon.system {
+                background: linear-gradient(135deg, #6b7280, #4b5563);
+            }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .filter-tab {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 2px solid transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+            .filter-tab:hover, .filter-tab.active {
+                color: #60a5fa;
+                border-bottom-color: #60a5fa;
+            }
+
+        .notification-count {
+            background: #ef4444;
+            color: white;
+            border-radius: 9999px;
+            padding: 0.125rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .time-ago {
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+            .empty-state i {
+                font-size: 4rem;
+                color: #4b5563;
+                margin-bottom: 1rem;
+            }
+
+        .settings-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: #374151;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+            .toggle-switch.active {
+                background: #3b82f6;
+            }
+
+            .toggle-switch::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                right: 2px;
+                width: 20px;
+                height: 20px;
+                background: white;
+                border-radius: 50%;
+                transition: transform 0.3s ease;
+            }
+
+            .toggle-switch.active::after {
+                transform: translateX(-24px);
+            }
+    </style>
+</head>
+<body>
+    <!-- زر الرجوع للخلف -->
+    <button class="back-button" onclick="history.back()" title="الرجوع للخلف">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="dashboard.html" class="text-2xl hover:text-blue-400 transition">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <i class="fas fa-bell text-2xl"></i>
+                            <span class="notification-count absolute -top-2 -left-2">3</span>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold">الإشعارات</h1>
+                            <p class="text-sm text-gray-400">آخر التحديثات والتنبيهات</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double ml-2"></i>تحديد الكل كمقروء
+                    </button>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition" onclick="showSettings()">
+                        <i class="fas fa-cog ml-2"></i>الإعدادات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- إعدادات الإشعارات -->
+        <div class="settings-panel" id="settingsPanel" style="display: none;">
+            <h2 class="text-xl font-bold mb-4">إعدادات الإشعارات</h2>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-medium">الاختبارات القادمة</h3>
+                        <p class="text-sm text-gray-400">تلقي إشعارًا قبل الاختبارات بـ 24 ساعة</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-medium">المحاضرات المباشرة</h3>
+                        <p class="text-sm text-gray-400">تذكير قبل بدء المحاضرات المباشرة</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-medium">الإنجازات والمكافآت</h3>
+                        <p class="text-sm text-gray-400">إشعارات فورية عند الحصول على إنجازات جديدة</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-medium">النقاشات والردود</h3>
+                        <p class="text-sm text-gray-400">إشعار عندما يرد عليك شخص ما في نقاش</p>
+                    </div>
+                    <div class="toggle-switch" onclick="toggleSetting(this)"></div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-medium">التحديثات الأسبوعية</h3>
+                        <p class="text-sm text-gray-400">ملخص أسبوعي لتقدمك الدراسي</p>
+                    </div>
+                    <div class="toggle-switch active" onclick="toggleSetting(this)"></div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-6 border-t border-gray-700">
+                <h3 class="font-medium mb-3">طريقة التسليم</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="delivery" checked>
+                        <span>إشعارات داخل التطبيق</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="delivery">
+                        <span>بريد إلكتروني</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="radio" name="delivery">
+                        <span>رسائل SMS</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- فلترة الإشعارات -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterNotifications('all')">الكل</button>
+            <button class="filter-tab" onclick="filterNotifications('unread')">غير مقروءة</button>
+            <button class="filter-tab" onclick="filterNotifications('tests')">اختبارات</button>
+            <button class="filter-tab" onclick="filterNotifications('courses')">كورسات</button>
+            <button class="filter-tab" onclick="filterNotifications('achievements')">إنجازات</button>
+        </div>
+
+        <!-- قائمة الإشعارات -->
+        <div id="notificationsList">
+            <!-- إشعار 1 - اختبار جديد -->
+            <div class="notification-item unread" data-type="test">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon test">
+                        <i class="fas fa-clipboard-check text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">اختبار جديد في الرياضيات</h3>
+                            <span class="time-ago">منذ ساعتين</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">تم إضافة اختبار جديد في الرياضيات المتقدمة. الاختبار متاح الآن في قسم الاختبارات.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">عرض التفاصيل</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 2 - تذكير اختبار -->
+            <div class="notification-item unread" data-type="test">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon test">
+                        <i class="fas fa-clock text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">تذكير: اختبار الفيزياء غدًا</h3>
+                            <span class="time-ago">منذ 3 ساعات</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">لديك اختبار في الفيزياء الحديثة غدًا الساعة 10 صباحًا. تأكد من الاستعداد جيدًا.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">مراجعة المواد</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 3 - محاضرة جديدة -->
+            <div class="notification-item unread" data-type="course">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon course">
+                        <i class="fas fa-play-circle text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">محاضرة جديدة: الكيمياء العضوية</h3>
+                            <span class="time-ago">منذ 5 ساعات</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">تم إضافة محاضرة جديدة في كورس الكيمياء العضوية. المحاضرة بعنوان "مقدمة في المركبات العضوية".</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">شاهد الآن</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 4 - إنجاز جديد -->
+            <div class="notification-item" data-type="achievement">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon achievement">
+                        <i class="fas fa-trophy text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">تهانينا! لقد حصلت على إنجاز جديد</h3>
+                            <span class="time-ago">منذ يوم</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">لقد أكملت 10 ساعات من التعلم هذا الشهر. لقد حصلت على شارة "المثابر"!</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">عرض الإنجاز</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 5 - شهادة مكتسبة -->
+            <div class="notification-item" data-type="achievement">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon achievement">
+                        <i class="fas fa-certificate text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">شهادة جديدة متاحة</h3>
+                            <span class="time-ago">منذ يومين</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">تهانينا! لقد اجتزت اختبار الرياضيات بنجاح وشهادتك الآن جاهزة للتحميل والمشاركة.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">تحميل الشهادة</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 6 - تحديث المنصة -->
+            <div class="notification-item" data-type="system">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon system">
+                        <i class="fas fa-info-circle text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">تحديث المنصة</h3>
+                            <span class="time-ago">منذ 3 أيام</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">تم تحديث المنصة بميزات جديدة: واجهة محسنة، مساعد ذكي محسن، وأداء أسرع.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">معرفة المزيد</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 7 - نقاش نشط -->
+            <div class="notification-item" data-type="course">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon course">
+                        <i class="fas fa-comments text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">نقاش نشط في كورسك</h3>
+                            <span class="time-ago">منذ 4 أيام</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">هناك نقاش نشط في منتدى كورس الرياضيات. 5 مشاركات جديدة منذ آخر زيارة لك.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">عرض النقاش</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إشعار 8 - تذكير دراسي -->
+            <div class="notification-item" data-type="system">
+                <div class="flex items-start gap-3">
+                    <div class="notification-icon system">
+                        <i class="fas fa-calendar-alt text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-semibold">ملخص أسبوعي</h3>
+                            <span class="time-ago">منذ أسبوع</span>
+                        </div>
+                        <p class="text-gray-300 mb-2">ملخص أسبوعي لتقدمك الدراسي: 12 ساعة تعلم، 3 اختبارات منجزة، متوسط درجات 85%.</p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <button class="text-blue-400 hover:underline">عرض التفاصيل</button>
+                            <button class="text-gray-400 hover:underline" onclick="markAsRead(this)">تحديد كمقروء</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- حالة فارغة -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-bell-slash"></i>
+            <h2 class="text-2xl font-bold mb-2">لا توجد إشعارات</h2>
+            <p class="text-gray-400">أنت محدث على جميع الإشعارات</p>
+        </div>
+    </main>
+
+    <script>
+        function markAsRead(button) {
+            const notification = button.closest('.notification-item');
+            notification.classList.remove('unread');
+
+            // تحديث عدد الإشعارات غير المقروءة
+            updateUnreadCount();
+
+            // إخفاء الإشعار إذا كان الفلتر على "غير مقروءة"
+            const activeTab = document.querySelector('.filter-tab.active');
+            if (activeTab.textContent === 'غير مقروءة') {
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    checkEmptyState();
+                }, 300);
+            }
+        }
+
+        function markAllAsRead() {
+            document.querySelectorAll('.notification-item.unread').forEach(notification => {
+                notification.classList.remove('unread');
+            });
+
+            updateUnreadCount();
+
+            // إظهار رسالة تأكيد
+            showSystemMessage('تم تحديد جميع الإشعارات كمقروءة', 'success');
+        }
+
+        function updateUnreadCount() {
+            const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+            const badge = document.querySelector('.notification-count');
+
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function filterNotifications(type) {
+            // تحديث التبويب النشط
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // فلترة الإشعارات
+            const notifications = document.querySelectorAll('.notification-item');
+            let visibleCount = 0;
+
+            notifications.forEach(notification => {
+                if (type === 'all') {
+                    notification.style.display = 'block';
+                    visibleCount++;
+                } else if (type === 'unread') {
+                    if (notification.classList.contains('unread')) {
+                        notification.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        notification.style.display = 'none';
+                    }
+                } else {
+                    const notificationType = notification.getAttribute('data-type');
+                    if (notificationType === type) {
+                        notification.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        notification.style.display = 'none';
+                    }
+                }
+            });
+
+            checkEmptyState();
+        }
+
+        function checkEmptyState() {
+            const visibleNotifications = document.querySelectorAll('.notification-item:not([style*="display: none"])');
+            const emptyState = document.getElementById('emptyState');
+
+            if (visibleNotifications.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+
+        function showSettings() {
+            const settingsPanel = document.getElementById('settingsPanel');
+            if (settingsPanel.style.display === 'none') {
+                settingsPanel.style.display = 'block';
+            } else {
+                settingsPanel.style.display = 'none';
+            }
+        }
+
+        function toggleSetting(toggle) {
+            toggle.classList.toggle('active');
+
+            // حفظ الإعدادات (محاكاة)
+            const setting = toggle.closest('.flex').querySelector('h3').textContent;
+            showSystemMessage(`تم ${toggle.classList.contains('active') ? 'تفعيل' : 'تعطيل'} إشعار ${setting}`, 'success');
+        }
+
+        function showSystemMessage(message, type) {
+            // إنشاء عنصر الرسالة
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-xl z-50`;
+            messageDiv.textContent = message;
+
+            if (type === 'success') {
+                messageDiv.classList.add('border-green-500');
+            }
+
+            document.body.appendChild(messageDiv);
+
+            // إزالة الرسالة بعد 3 ثواني
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUnreadCount();
+        });
+    </script>
+</body>
+</html>

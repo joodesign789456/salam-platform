@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البروفايل - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--dark-bg);
+            color: #f8fafc;
+        }
+
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .back-button:hover {
+            background: rgba(59, 130, 246, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .profile-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.03"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+                opacity: 0.5;
+            }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-badge {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-ring {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+
+            .progress-ring svg {
+                transform: rotate(-90deg);
+            }
+
+            .progress-ring circle {
+                fill: none;
+                stroke-width: 8;
+                stroke-linecap: round;
+            }
+
+            .progress-ring .background {
+                stroke: rgba(255, 255, 255, 0.1);
+            }
+
+            .progress-ring .progress {
+                stroke: url(#gradient);
+                stroke-dasharray: 314;
+                stroke-dashoffset: 314;
+                transition: stroke-dashoffset 1s ease;
+            }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+        }
+
+            .tab-btn:hover, .tab-btn.active {
+                color: #60a5fa;
+                border-bottom-color: #60a5fa;
+            }
+
+        .achievement-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .achievement-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+            }
+
+            .achievement-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(135deg, #f59e0b, #ef4444);
+            }
+
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+
+            .achievement-icon.premium {
+                background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+                color: white;
+            }
+
+        .edit-btn {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+            .edit-btn:hover {
+                background: rgba(59, 130, 246, 0.2);
+                border-color: #60a5fa;
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .modal.active {
+                display: flex;
+            }
+
+        .modal-content {
+            background: #1e293b;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #374151;
+            border: 1px solid #4b5563;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+            .form-input:focus {
+                outline: none;
+                border-color: #60a5fa;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .activity-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .activity-item:hover {
+                background: rgba(59, 130, 246, 0.1);
+                border-color: #60a5fa;
+            }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .activity-icon.study {
+                background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            }
+
+            .activity-icon.test {
+                background: linear-gradient(135deg, #10b981, #059669);
+            }
+
+            .activity-icon.achievement {
+                background: linear-gradient(135deg, #f59e0b, #ef4444);
+            }
+
+            .activity-icon.social {
+                background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+            }
+    </style>
+</head>
+<body>
+    <!-- زر الرجوع للخلف -->
+    <button class="back-button" onclick="history.back()" title="الرجوع للخلف">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="dashboard.html" class="text-2xl hover:text-blue-400 transition">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <h1 class="text-xl font-bold">البروفايل</h1>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition" onclick="shareProfile()">
+                        <i class="fas fa-share-alt ml-2"></i>مشاركة
+                    </button>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition" onclick="editProfile()">
+                        <i class="fas fa-edit ml-2"></i>تعديل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- رأس البروفايل -->
+        <div class="profile-header">
+            <div class="flex items-center gap-6">
+                <div class="profile-avatar">
+                    <img src="https://picsum.photos/seed/student/120/120.jpg" alt="الطالب" class="w-full h-full object-cover">
+                    <button class="absolute bottom-2 right-2 bg-white/20 backdrop-blur-sm text-white px-2 py-1 rounded text-xs">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1">
+                    <h2 class="text-3xl font-bold mb-2" id="user-display-name">أحمد محمد</h2>
+                    <p class="text-gray-300 mb-4">طالب في الصف الثالث الثانوي</p>
+
+                    <div class="flex items-center gap-4">
+                        <div class="level-badge">
+                            <i class="fas fa-crown"></i>
+                            <span>المستوى 12</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-400">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>القاهرة، مصر</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-400">
+                            <i class="fas fa-calendar"></i>
+                            <span>انضم في سبتمبر 2022</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الإحصائيات الرئيسية -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+            <div class="stat-card">
+                <div class="progress-ring mx-auto mb-3">
+                    <svg width="100" height="100">
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="50" cy="50" r="45" class="background"></circle>
+                        <circle cx="50" cy="50" r="45" class="progress" style="stroke-dashoffset: 94.2"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-lg font-bold">70%</span>
+                    </div>
+                </div>
+                <h3 class="font-semibold">التقدم العام</h3>
+                <p class="text-sm text-gray-400">متقدم جيد</p>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-book text-3xl text-blue-400 mb-3"></i>
+                <div class="stat-number">12</div>
+                <h3 class="font-semibold">كورس</h3>
+                <p class="text-sm text-gray-400">مسجل فيها</p>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-clock text-3xl text-green-400 mb-3"></i>
+                <div class="stat-number">127</div>
+                <h3 class="font-semibold">ساعات</h3>
+                <p class="text-sm text-gray-400">تعلم</p>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-trophy text-3xl text-yellow-400 mb-3"></i>
+                <div class="stat-number">23</div>
+                <h3 class="font-semibold">إنجاز</h3>
+                <p class="text-sm text-gray-400">مكتسب</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- العمود الأيسر -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- النشاطات الأخيرة -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-6">نشاطاتي الأخيرة</h2>
+                    <div class="space-y-3">
+                        <div class="activity-item">
+                            <div class="activity-icon study">
+                                <i class="fas fa-book text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold">أكملت محاضرة الرياضيات</h4>
+                                <p class="text-sm text-gray-400">المحاضرة 8: المشتقات الأولى • منذ ساعتين</p>
+                            </div>
+                            <span class="text-sm text-gray-400">+50 XP</span>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon test">
+                                <i class="fas fa-clipboard-check text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold">اجتزت اختبار الفيزياء</h4>
+                                <p class="text-sm text-gray-400">النتيجة: 88% • منذ 3 ساعات</p>
+                            </div>
+                            <span class="text-sm text-green-400">+100 XP</span>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon achievement">
+                                <i class="fas fa-trophy text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold">حصلت على إنجاز جديد</h4>
+                                <p class="text-sm text-gray-400">شارة "المثابر" • منذ يوم</p>
+                            </div>
+                            <span class="text-sm text-yellow-400">+200 XP</span>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon social">
+                                <i class="fas fa-comments text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h4 class="font-semibold">شاركت في نقاش</h4>
+                                <p class="text-sm text-gray-400">في منتدى الكيمياء • منذ يومين</p>
+                            </div>
+                            <span class="text-sm text-purple-400">+25 XP</span>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-lg transition">
+                        عرض كل النشاطات
+                    </button>
+                </div>
+
+                <!-- المهارات -->
+                <div>
+                    <h2 class="text-2xl font-bold mb-6">مهاراتي</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">الرياضيات</h3>
+                                <span class="text-green-400">متقدم</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="bg-green-400 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                            <p class="text-sm text-gray-400">مستوى 8 من 10</p>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">الفيزياء</h3>
+                                <span class="text-blue-400">متوسط</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="bg-blue-400 h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                            <p class="text-sm text-gray-400">مستوى 6 من 10</p>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">الكيمياء</h3>
+                                <span class="text-purple-400">مبتدئ</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="bg-purple-400 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                            <p class="text-sm text-gray-400">مستوى 4 من 10</p>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-medium">الأحياء</h3>
+                                <span class="text-yellow-400">مبتدئ</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2 mb-2">
+                                <div class="bg-yellow-400 h-2 rounded-full" style="width: 40%"></div>
+                            </div>
+                            <p class="text-sm text-gray-400">مستوى 4 من 10</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- العمود الأيمن -->
+            <div class="space-y-8">
+                <!-- الإنجازات -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4">إنجازاتي</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="achievement-card">
+                            <div class="achievement-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <h3 class="font-semibold">المثابر</h3>
+                            <p class="text-sm text-gray-400">أكملت 10 ساعات تعلم</p>
+                        </div>
+
+                        <div class="achievement-card">
+                            <div class="achievement-icon premium">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3 class="font-semibold">العبقري</h3>
+                            <p class="text-sm text-gray-400">حصلت على 90% في اختبار</p>
+                        </div>
+
+                        <div class="achievement-card">
+                            <div class="achievement-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <h3 class="font-semibold">المتسابق</h3>
+                            <p class="text-sm text-gray-400">أنت في المركز 5</p>
+                        </div>
+
+                        <div class="achievement-card">
+                            <div class="achievement-icon premium">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h3 class="font-semibold">المبتكر</h3>
+                            <p class="text-sm text-gray-400">شاركت 5 أفكار جديدة</p>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-lg transition">
+                        عرض جميع الإنجازات
+                    </button>
+                </div>
+
+                <!-- الشهادات -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4">شهاداتي</h2>
+                    <div class="space-y-3">
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h3 class="font-semibold">شهادة إتمام الرياضيات</h3>
+                                <p class="text-sm text-gray-400">أكتوبر 2023</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-download text-blue-400"></i>
+                                <i class="fas fa-share text-green-400"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h3 class="font-semibold">شهادة التفوق في الفيزياء</h3>
+                                <p class="text-sm text-gray-400">سبتمبر 2023</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-download text-blue-400"></i>
+                                <i class="fas fa-share text-green-400"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div>
+                                <h3 class="font-semibold">شهادة المشاركة المجتمعية</h3>
+                                <p class="text-sm text-gray-400">أغسطس 2023</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-download text-blue-400"></i>
+                                <i class="fas fa-share text-green-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-lg transition">
+                        معرض الشهادات
+                    </button>
+                </div>
+
+                <!-- الإعدادات -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4">الإعدادات</h2>
+                    <div class="space-y-3">
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-bell text-blue-400"></i>
+                                <div>
+                                    <h3 class="font-medium">الإشعارات</h3>
+                                    <p class="text-sm text-gray-400">إدارة الإشعارات والتنبيهات</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-left text-gray-400"></i>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-lock text-green-400"></i>
+                                <div>
+                                    <h3 class="font-medium">الخصوصية</h3>
+                                    <p class="text-sm text-gray-400">إعدادات الخصوصية والأمان</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-left text-gray-400"></i>
+                        </div>
+
+                        <div class="bg-gray-800 p-4 rounded-lg flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-language text-purple-400"></i>
+                                <div>
+                                    <h3 class="font-medium">اللغة</h3>
+                                    <p class="text-sm text-gray-400">العربية (الافتراضي)</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-left text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- مودال تعديل البروفايل -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">تعديل البروفايل</h2>
+                <button onclick="closeEditModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveProfile(event)">
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <input type="text" class="form-input" id="full-name-input" value="أحمد محمد" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" value="ahmed@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">رقم الهاتف</label>
+                    <input type="tel" class="form-input" value="01234567890" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">المدرسة</label>
+                    <select class="form-input">
+                        <option>الصف الأول الثانوي</option>
+                        <option selected>الصف الثاني الثانوي</option>
+                        <option>الصف الثالث الثانوي</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">السيرة الذاتية</label>
+                    <textarea class="form-input form-textarea" placeholder="اكتب شيئًا عن نفسك...">طالب مجته في الرياضيات والعلوم. أطمح أن أصبح مهندسًا في المستقبل.</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">اهتمامات</label>
+                    <input type="text" class="form-input" placeholder="الرياضيات، الفيزياء، البرمجة">
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-3 rounded-lg transition">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg transition">
+                        حفظ التغييرات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function editProfile() {
+            document.getElementById('editProfileModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editProfileModal').classList.remove('active');
+        }
+
+        function saveProfile(event) {
+            event.preventDefault();
+
+            // محاكاة حفظ البيانات
+            showSystemMessage('تم حفظ التغييرات بنجاح', 'success');
+
+            closeEditModal();
+
+            // تحديث بعض المعلومات في الواجهة (محاكاة)
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        }
+
+        function shareProfile() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'بروفايل أحمد محمد - منصة سلام التعليمية',
+                    text: 'انظر إلى إنجازاتي وتقدمي في منصة سلام التعليمية',
+                    url: window.location.href
+                });
+            } else {
+                // نسخ الرابط إلى الحافظة
+                navigator.clipboard.writeText(window.location.href);
+                showSystemMessage('تم نسخ الرابط إلى الحافظة', 'success');
+            }
+        }
+
+        function showSystemMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-xl z-50`;
+            messageDiv.textContent = message;
+
+            if (type === 'success') {
+                messageDiv.classList.add('border-green-500');
+            }
+
+            document.body.appendChild(messageDiv);
+
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // تحريك أشرطة التقدم
+        document.addEventListener('DOMContentLoaded', () => {
+            const progressCircles = document.querySelectorAll('.progress-ring circle.progress');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.strokeDashoffset = '94.2'; // 70% من 314
+                    }
+                });
+            });
+
+            progressCircles.forEach(circle => {
+                observer.observe(circle);
+            });
+        });
+    </script>
+
+    <script>
+        // انتظر حتى يتم تحميل كل عناصر الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. اقرأ بيانات المستخدم من الذاكرة المحلية
+            const userInfoString = localStorage.getItem('user_info');
+
+            // 2. تأكد من وجود بيانات
+            if (userInfoString) {
+                const userInfo = JSON.parse(userInfoString);
+                
+                // Supabase يخزن البيانات الإضافية مثل الاسم داخل user_metadata
+                const userMetadata = userInfo.user_metadata;
+
+                // 3. قم بتكوين الاسم الكامل
+                // استخدم الاسم الأول والأخير إذا كانا موجودين، وإلا استخدم البريد الإلكتروني
+                const displayName = (userMetadata.first_name && userMetadata.last_name) 
+                    ? `${userMetadata.first_name} ${userMetadata.last_name}` 
+                    : userInfo.email;
+
+                // 4. ابحث عن العناصر في الصفحة وقم بتحديثها
+                const userDisplayNameElement = document.getElementById('user-display-name');
+                const fullNameInputElement = document.getElementById('full-name-input');
+
+                if (userDisplayNameElement) {
+                    userDisplayNameElement.textContent = displayName;
+                }
+                if (fullNameInputElement) {
+                    fullNameInputElement.value = displayName;
+                }
+
+                console.log('تم تحديث البروفايل باسم:', displayName);
+            } else {
+                // في حالة عدم وجود بيانات مستخدم (ربما دخل الصفحة مباشرة)
+                console.log('لا يوجد مستخدم مسجل دخوله.');
+                // يمكننا لاحقاً إضافة كود هنا ليعيده إلى صفحة تسجيل الدخول
+                // window.location.href = '../تسجيل-دخول/index.html';
+            }
+        });
+    </script>
+</body>
+</html>

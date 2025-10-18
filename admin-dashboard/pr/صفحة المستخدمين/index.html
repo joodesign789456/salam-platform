@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستخدمون - مركز القيادة التعليمي</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- CSS Files (shared) -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/enhanced-header.css">
+
+    <!-- Page specific CSS -->
+    <link rel="stylesheet" href="./css/users.css">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Premium Header: يتم حقنه عبر header.js -->
+
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToDashboard()">
+                                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                                    <span class="nav-text">لوحة التحكم</span>
+                                </a>
+                            </li>
+                            <li class="nav-item active">
+                                <a href="#" class="nav-link" onclick="return false;">
+                                    <i class="fas fa-users nav-icon"></i>
+                                    <span class="nav-text">المستخدمون</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToTests()">
+                                    <i class="fas fa-clipboard-check nav-icon"></i>
+                                    <span class="nav-text">الاختبارات</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>قسم المستخدمين</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item active"><a href="index.html" class="nav-link"><i class="fas fa-home nav-icon"></i><span class="nav-text">نظرة عامة</span></a></li>
+                            <li class="nav-item"><a href="إدارة/index.html" class="nav-link"><i class="fas fa-users-cog nav-icon"></i><span class="nav-text">إدارة المستخدمين</span></a></li>
+                            <li class="nav-item"><a href="الأدوار-والصلاحيات/index.html" class="nav-link"><i class="fas fa-shield-alt nav-icon"></i><span class="nav-text">الأدوار والصلاحيات</span></a></li>
+                            <li class="nav-item"><a href="الاستيراد/index.html" class="nav-link"><i class="fas fa-file-import nav-icon"></i><span class="nav-text">الاستيراد</span></a></li>
+                            <li class="nav-item"><a href="التصدير/index.html" class="nav-link"><i class="fas fa-file-export nav-icon"></i><span class="nav-text">التصدير</span></a></li>
+                            <li class="nav-item"><a href="الشرائح/index.html" class="nav-link"><i class="fas fa-filter nav-icon"></i><span class="nav-text">الشرائح</span></a></li>
+                            <li class="nav-item"><a href="السجل/index.html" class="nav-link"><i class="fas fa-history nav-icon"></i><span class="nav-text">السجل</span></a></li>
+                            <li class="nav-item"><a href="الإعدادات/index.html" class="nav-link"><i class="fas fa-cog nav-icon"></i><span class="nav-text">الإعدادات</span></a></li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <div class="system-status-card">
+                    <div class="status-item">
+                        <span>الخادم الرئيسي</span>
+                        <span class="status-text"><span class="status-dot-small"></span>متصل</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Users Header -->
+            <div class="users-header">
+                <div class="users-title">
+                    <h1>إدارة المستخدمين</h1>
+                    <p>إدارة كاملة لدورة حياة المستخدم وتحليلات متقدمة</p>
+                </div>
+                <div class="users-actions">
+                    <button class="action-btn primary" onclick="openInviteModal()"><i class="fas fa-user-plus"></i> إضافة/دعوة</button>
+                    <button class="action-btn secondary" onclick="openImportWizard()"><i class="fas fa-file-import"></i> استيراد</button>
+                    <button class="action-btn secondary" onclick="exportUsers()"><i class="fas fa-file-export"></i> تصدير</button>
+                </div>
+            </div>
+
+            <!-- نظرة عامة خفيفة -->
+            <section class="stats-section">
+                <h2 class="section-title">نظرة عامة سريعة</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-content"><h3>إجمالي المستخدمين</h3><div class="stat-number">—</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                        <div class="stat-content"><h3>نشطون اليوم</h3><div class="stat-number">—</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        <div class="stat-content"><h3>VIP</h3><div class="stat-number">—</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="quick-actions-section">
+                <h2 class="section-title">إجراءات سريعة</h2>
+                <div class="quick-actions-grid">
+                    <div class="quick-action-card">
+                        <div class="action-icon"><i class="fas fa-users-cog"></i></div>
+                        <p>الانتقال إلى إدارة المستخدمين</p>
+                        <a class="action-btn" href="إدارة/index.html">افتح إدارة المستخدمين</a>
+                    </div>
+                    <div class="quick-action-card">
+                        <div class="action-icon"><i class="fas fa-shield-alt"></i></div>
+                        <p>إدارة الأدوار والصلاحيات</p>
+                        <a class="action-btn" href="الأدوار-والصلاحيات/index.html">فتح</a>
+                    </div>
+                    <div class="quick-action-card">
+                        <div class="action-icon"><i class="fas fa-file-import"></i></div>
+                        <p>استيراد المستخدمين من ملف</p>
+                        <a class="action-btn" href="الاستيراد/index.html">استيراد</a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Drawer: User Profile -->
+    <div id="userDrawer" class="user-drawer">
+        <div class="drawer-header">
+            <h3 id="drawerUserName">ملف المستخدم</h3>
+            <button class="modal-close" onclick="closeUserDrawer()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="overview">نظرة عامة</button>
+            <button class="drawer-tab" data-tab="courses">الكورسات</button>
+            <button class="drawer-tab" data-tab="tests">الاختبارات</button>
+            <button class="drawer-tab" data-tab="certificates">الشهادات</button>
+            <button class="drawer-tab" data-tab="timeline">النشاط</button>
+            <button class="drawer-tab" data-tab="notes">ملاحظات</button>
+        </div>
+        <div class="drawer-content" id="drawerContent"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/animations.js"></script>
+    <!-- لا حاجة لملف users.js في نظرة عامة -->
+    <script src="./js/header.js"></script>
+    <script src="./js/sidebar.js"></script>
+
+    <script>
+        function navigateToDashboard() {
+            try { window.location.href = '../صفحة داشبورد الادمن/index.html'; } catch(e) { window.location.href = './صفحة داشبورد الادمن/index.html'; }
+        }
+        function navigateToTests() {
+            try { window.location.href = '../صفحة الاختبارات/tests.html'; } catch(e) { window.location.href = './صفحة الاختبارات/tests.html'; }
+        }
+        function refreshUsersPage() { location.reload(); }
+    </script>
+</body>
+</html>
+
+

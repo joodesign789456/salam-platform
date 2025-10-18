@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تصميم الورقة المطبوعة - منصة سلام</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Print Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .test-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .test-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .test-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .preview-section {
+            padding: 30px;
+        }
+
+        .preview-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* === Print Styles === */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .printable-area, .printable-area * {
+                visibility: visible;
+            }
+            
+            .printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                font-family: 'Cairo', sans-serif;
+            }
+        }
+
+        /* === Print Design Styles === */
+        .printable-area {
+            display: none;
+            font-family: 'Cairo', sans-serif;
+            background: white;
+            color: #333;
+        }
+
+        .print-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 3px solid #667eea;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+        }
+
+        .print-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .print-header .subtitle {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .print-header .date-info {
+            font-size: 14px;
+            color: #6c757d;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            border: 1px solid #dee2e6;
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .student-info h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .student-info h2::before {
+            content: "👤";
+            margin-left: 10px;
+            font-size: 20px;
+        }
+
+        .test-print-container {
+            margin-bottom: 40px;
+            page-break-inside: avoid;
+        }
+
+        .test-print-container h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+            margin: 0;
+            text-align: center;
+        }
+
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .print-table th {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .print-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            transition: background-color 0.3s ease;
+        }
+
+        .print-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .print-table tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .print-code {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #2c3e50;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 2px solid #f39c12;
+            display: inline-block;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(86, 171, 47, 0.3);
+        }
+
+        .status-used {
+            background: linear-gradient(135deg, #e74c3c 0%, #f39c12 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .test-type-short {
+            background: linear-gradient(135deg, #3498db 0%, #5dade2 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .test-type-final {
+            background: linear-gradient(135deg, #9b59b6 0%, #bb8fce 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
+        }
+
+        .print-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            border-top: 3px solid #667eea;
+        }
+
+        .print-footer p {
+            color: #6c757d;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .print-footer p:first-child {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* === Page Settings === */
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <!-- Test Header -->
+        <div class="test-header">
+            <h1>🧪 مختبر تصميم الورقة المطبوعة</h1>
+            <p>منصة سلام - اختبار وتحسين تصميم التقارير</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <h3>🎛️ أدوات التحكم</h3>
+            <button class="btn btn-success" onclick="generateTestPdf()">
+                📄 إنشاء PDF تجريبي
+            </button>
+            <button class="btn" onclick="previewPrint()">
+                👁️ معاينة الطباعة
+            </button>
+            <button class="btn btn-warning" onclick="resetDesign()">
+                🔄 إعادة تعيين التصميم
+            </button>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h2 class="preview-title">📋 معاينة التصميم</h2>
+            <div id="previewContent">
+                <!-- سيتم ملء هذا المحتوى ديناميكياً -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Printable Content -->
+    <div class="printable-area" id="printable-content">
+        <div class="print-header">
+            <h1>منصة سلام</h1>
+            <div class="subtitle">تقرير أكواد الاختبارات</div>
+            <div class="date-info">تاريخ الطباعة: <span id="currentDate"></span></div>
+        </div>
+
+        <div class="student-info">
+            <h2>الطالب: أحمد محمد علي</h2>
+        </div>
+
+        <div class="test-print-container">
+            <h3>اختبار الرياضيات - الفصل الأول</h3>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>كود الدخول</th>
+                        <th>الحالة</th>
+                        <th>نوع الاختبار</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="print-code">ABC123</span></td>
+                        <td><span class="status-active">نشط</span></td>
+                        <td><span class="test-type-short">اختبار قصير</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="print-code">XYZ789</span></td>
+                        <td><span class="status-used">تم استخدامه</span></td>
+                        <td><span class="test-type-final">اختبار نهائي</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="print-code">DEF456</span></td>
+                        <td><span class="status-active">نشط</span></td>
+                        <td><span class="test-type-short">اختبار قصير</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="test-print-container">
+            <h3>اختبار العلوم - الفصل الثاني</h3>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>كود الدخول</th>
+                        <th>الحالة</th>
+                        <th>نوع الاختبار</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="print-code">GHI789</span></td>
+                        <td><span class="status-active">نشط</span></td>
+                        <td><span class="test-type-final">اختبار نهائي</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="print-code">JKL012</span></td>
+                        <td><span class="status-used">تم استخدامه</span></td>
+                        <td><span class="test-type-short">اختبار قصير</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="print-footer">
+            <p>تم إنشاء هذا التقرير بواسطة منصة سلام التعليمية</p>
+            <p>جميع الحقوق محفوظة © <span id="currentYear"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة التواريخ
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('ar-SA');
+            document.getElementById('currentYear').textContent = now.getFullYear();
+            
+            // إنشاء معاينة التصميم
+            createPreview();
+        });
+
+        // إنشاء معاينة التصميم
+        function createPreview() {
+            const previewContent = document.getElementById('previewContent');
+            const printableContent = document.getElementById('printable-content');
+            
+            // نسخ المحتوى للعرض
+            const previewClone = printableContent.cloneNode(true);
+            previewClone.style.display = 'block';
+            previewClone.style.position = 'static';
+            previewClone.style.width = '100%';
+            previewClone.style.padding = '20px';
+            previewClone.style.background = 'white';
+            previewClone.style.border = '1px solid #dee2e6';
+            previewClone.style.borderRadius = '8px';
+            previewClone.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+            
+            previewContent.appendChild(previewClone);
+        }
+
+        // إنشاء PDF تجريبي
+        function generateTestPdf() {
+            if (typeof html2pdf === 'undefined') {
+                alert('مكتبة html2pdf غير محملة!');
+                return;
+            }
+
+            const element = document.getElementById('printable-content');
+            
+            const options = {
+                margin: 15,
+                filename: 'اختبار_تصميم_الورقة_منصة_سلام.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().from(element).set(options).save().then(() => {
+                alert('تم إنشاء ملف PDF بنجاح!');
+            }).catch((error) => {
+                console.error('خطأ في إنشاء PDF:', error);
+                alert('حدث خطأ في إنشاء ملف PDF');
+            });
+        }
+
+        // معاينة الطباعة
+        function previewPrint() {
+            window.print();
+        }
+
+        // إعادة تعيين التصميم
+        function resetDesign() {
+            location.reload();
+        }
+
+        // طباعة مباشرة
+        function printDirectly() {
+            const printWindow = window.open('', '_blank');
+            const printableContent = document.getElementById('printable-content').innerHTML;
+            
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>منصة سلام - تقرير الأكواد</title>
+                        <style>
+                            ${document.querySelector('style').innerHTML}
+                        </style>
+                    </head>
+                    <body>
+                        ${printableContent}
+                    </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>

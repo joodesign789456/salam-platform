@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز القيادة الشخصي - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --primary: #1a1f36;
+            --secondary: #2d3561;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --info: #3b82f6;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --gold: #FFD700;
+            --gold-light: #FFED4E;
+            --gold-dark: #B8860B;
+            --header-height: 80px;
+            --header-height-mobile: 60px;
+        }
+        /* =======================================================
+          == الهوية الجديدة: وضع "الوقار الأكاديمي" الفاخر        ==
+          ======================================================= */
+        body.light-mode {
+            --primary: #fdfbf7; /* لون كريمي هادئ (Calm Cream) للخلفية الرئيسية */
+            --secondary: #ffffff; /* أبيض ناصع للكروت للتباين */
+            /* اللون المميز الجديد: البنفسجي الملكي */
+            --accent: #5F0F40; /* بنفسجي ملكي داكن (Royal Plum) */
+            --accent-light: #7D2E5C;
+            --success: #16a34a;
+            --info: #2563eb;
+            --danger: #dc2626;
+            --text-primary: #2a2a2a; /* لون فحمي داكن (Charcoal) للنصوص الأساسية */
+            --text-secondary: #5c5c5c; /* رمادي داكن للنصوص الثانوية */
+            --text-muted: #9a9a9a; /* رمادي فاتح للنصوص الهامشية */
+            --border: rgba(42, 42, 42, 0.1); /* حد شفاف بلون داكن خفيف */
+            --shadow: rgba(95, 15, 64, 0.08); /* ظل خفيف جدًا بلون بنفسجي شفاف */
+            /* جعل متغيرات الذهبي تشير للمتغير الجديد لضمان التوافق */
+            --gold: var(--accent);
+            --gold-light: var(--accent-light);
+            --gold-dark: #4b0c32;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+            body.light-mode {
+                background: linear-gradient(135deg, var(--primary) 0%, #fefefe 100%);
+            }
+        /* خلفية فاخرة */
+        .luxury-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 25% 25%, rgba(245, 158, 11, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-bg {
+            background: radial-gradient(circle at 25% 25%, rgba(95, 15, 64, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(95, 15, 64, 0.05) 0%, transparent 50%);
+        }
+        /* زر الوضع المضيء في الهيدر */
+        .theme-toggle-header {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .theme-toggle-header::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), transparent);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .theme-toggle-header:hover::before {
+                opacity: 1;
+            }
+
+            .theme-toggle-header:hover {
+                color: var(--gold-light);
+                transform: translateY(-2px);
+            }
+
+            .theme-toggle-header i {
+                font-size: 1.2rem;
+                color: var(--text-secondary);
+                transition: all 0.3s ease;
+            }
+        /* الهيدر الفاخر الجديد */
+        .luxury-header {
+            height: var(--header-height);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* زيادة z-index */
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-header {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        /* تأثير ضوئي في الهيدر */
+        .luxury-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(245, 158, 11, 0.1) 90deg, transparent 180deg, rgba(59, 130, 246, 0.1) 270deg, transparent 360deg );
+            animation: header-glow 20s linear infinite;
+            opacity: 0.5;
+        }
+
+        body.light-mode .luxury-header::before {
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(95, 15, 64, 0.1) 90deg, transparent 180deg, rgba(95, 15, 64, 0.1) 270deg, transparent 360deg );
+        }
+
+        @keyframes header-glow {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        /* محتوى الهيدر */
+        .header-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding: 1rem 1rem; /* تقليل البادينج للموبايل */
+        }
+        /* شعار المنصة المطور */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; /* تقليل المسافة */
+        }
+
+        .logo-container {
+            position: relative;
+            width: 40px; /* تقليل الحجم */
+            height: 40px; /* تقليل الحجم */
+        }
+
+        .logo-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--accent-light));
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4), 0 0 30px rgba(245, 158, 11, 0.2);
+            animation: logo-pulse 3s ease-in-out infinite;
+        }
+
+        body.light-mode .logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        @keyframes logo-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .logo-icon {
+            position: absolute;
+            inset: 2px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.2rem; /* تقليل حجم الخط */
+        }
+
+        body.light-mode .logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .logo-text {
+            font-size: 1.2rem; /* تقليل حجم الخط */
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .logo-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.7rem; /* تقليل حجم الخط */
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            margin-top: -2px;
+        }
+
+        body.light-mode .logo-subtitle {
+            color: var(--text-secondary);
+            text-shadow: none;
+        }
+        /* قسم الأدوات */
+        .tools-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* تقليل المسافة */
+        }
+        /* أدوات التحكم */
+        .control-tools {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem; /* تقليل المسافة */
+            padding: 0.25rem; /* تقليل البادينج */
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px; /* تقليل نصف القطر */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .control-tools {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .control-btn {
+            width: 32px; /* تقليل الحجم */
+            height: 32px; /* تقليل الحجم */
+            border-radius: 6px; /* تقليل نصف القطر */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .control-btn::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), transparent);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .control-btn:hover::before {
+                opacity: 1;
+            }
+
+            .control-btn:hover {
+                color: var(--gold-light);
+                transform: translateY(-2px);
+            }
+        /* زر PRO المطور */
+        .pro-section {
+            position: relative;
+        }
+
+        .pro-button {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem; /* تقليل المسافة */
+            padding: 0.5rem 0.75rem; /* تقليل البادينج */
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--primary);
+            border: none;
+            border-radius: 12px; /* تقليل نصف القطر */
+            font-weight: 700;
+            font-size: 0.7rem; /* تقليل حجم الخط */
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4), 0 0 25px rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .pro-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .pro-button:hover::before {
+                left: 100%;
+            }
+
+            .pro-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6), 0 0 35px rgba(255, 215, 0, 0.3);
+            }
+
+        body.light-mode .pro-button {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+            body.light-mode .pro-button:hover {
+                box-shadow: 0 6px 25px var(--shadow);
+            }
+
+        .pro-crown {
+            animation: crown-float 2s ease-in-out infinite;
+        }
+
+        @keyframes crown-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+        /* قسم الإشعارات */
+        .notification-section {
+            position: relative;
+        }
+
+        .notification-btn {
+            width: 36px; /* تقليل الحجم */
+            height: 36px; /* تقليل الحجم */
+            border-radius: 8px; /* تقليل نصف القطر */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        body.light-mode .notification-btn {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .notification-btn:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 16px; /* تقليل الحجم */
+            height: 16px; /* تقليل الحجم */
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+            animation: notification-pulse 2s ease-in-out infinite;
+        }
+
+        body.light-mode .notification-badge {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        @keyframes notification-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        /* قسم المستخدم */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* تقليل المسافة */
+            padding: 0.25rem 0.5rem; /* تقليل البادينج */
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px; /* تقليل نصف القطر */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-section {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .user-section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .user-section:hover {
+            background: rgba(95, 15, 64, 0.08);
+            border-color: rgba(95, 15, 64, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.7rem; /* تقليل حجم الخط */
+        }
+
+        .user-status {
+            font-size: 0.6rem; /* تقليل حجم الخط */
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-dot {
+            width: 4px; /* تقليل الحجم */
+            height: 4px; /* تقليل الحجم */
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        body.light-mode .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .user-avatar {
+            width: 32px; /* تقليل الحجم */
+            height: 32px; /* تقليل الحجم */
+            border-radius: 50%;
+            border: 2px solid rgba(245, 158, 11, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-avatar {
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .user-avatar:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+        /* زر القائمة الجانبية */
+        .menu-toggle {
+            width: 36px; /* تقليل الحجم */
+            height: 36px; /* تقليل الحجم */
+            border-radius: 8px; /* تقليل نصف القطر */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .menu-toggle {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+        }
+
+        body.light-mode .menu-toggle:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+        /* القائمة الجانبية المتجاوبة */
+        .luxury-sidebar {
+            background: linear-gradient(180deg, rgba(26, 31, 54, 0.98) 0%, rgba(15, 23, 42, 0.99) 100%);
+            border-left: 1px solid var(--border);
+            box-shadow: -4px 0 30px var(--shadow);
+            position: fixed;
+            top: var(--header-height-mobile); /* استخدام ارتفاع الموبايل */
+            right: 0;
+            height: calc(100vh - var(--header-height-mobile)); /* تعديل الارتفاع */
+            width: 280px;
+            z-index: 999; /* تعديل z-index */
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+
+        body.light-mode .luxury-sidebar {
+            background: linear-gradient(180deg, #fdfbf7 0%, #fcf9f4 100%);
+        }
+
+        .luxury-sidebar.active {
+            transform: translateX(0);
+        }
+        /* ==================== بداية كود شريط التمرير المخصص ==================== */
+        .luxury-sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .luxury-sidebar::-webkit-scrollbar-track {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .luxury-sidebar::-webkit-scrollbar-thumb {
+            background-color: var(--secondary);
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+        }
+
+            .luxury-sidebar::-webkit-scrollbar-thumb:hover {
+                background-color: var(--accent);
+            }
+
+        body.light-mode .luxury-sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        body.light-mode .luxury-sidebar::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-color: #f1f1f1;
+        }
+
+            body.light-mode .luxury-sidebar::-webkit-scrollbar-thumb:hover {
+                background-color: var(--accent-light);
+            }
+        /* ===================== نهاية كود شريط التمرير المخصص ===================== */
+
+        @media (min-width: 1025px) {
+            .luxury-sidebar {
+                transform: translateX(0);
+                top: var(--header-height);
+                height: calc(100vh - var(--header-height));
+            }
+        }
+        /* الكروت المتجاوبة */
+        .luxury-card {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.8) 0%, rgba(45, 53, 97, 0.6) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .luxury-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px var(--shadow), 0 0 40px rgba(245, 158, 11, 0.2);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .luxury-card:hover {
+            box-shadow: 0 20px 40px var(--shadow), 0 0 40px rgba(95, 15, 64, 0.1);
+            border-color: var(--accent);
+        }
+        /* الروابط المتجاوبة */
+        .luxury-nav {
+            position: relative;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+        }
+
+            .luxury-nav:hover {
+                background: rgba(245, 158, 11, 0.1);
+                color: var(--accent-light);
+                transform: translateX(-5px);
+            }
+
+        body.light-mode .luxury-nav:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+
+        .luxury-nav.active {
+            background: rgba(245, 158, 11, 0.15);
+            border-right: 4px solid var(--accent);
+            color: var(--accent-light);
+        }
+
+        body.light-mode .luxury-nav.active {
+            background: rgba(95, 15, 64, 0.15);
+            border-right: 4px solid var(--accent);
+        }
+        /* الإحصائيات المتجاوبة */
+        .luxury-stat {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-stat {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .luxury-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px var(--shadow);
+        }
+
+        body.light-mode .luxury-stat:hover {
+            box-shadow: 0 15px 35px var(--shadow);
+        }
+
+        .luxury-stat::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.light-mode .luxury-stat::before {
+            background: radial-gradient(circle, rgba(95, 15, 64, 0.15) 0%, transparent 70%);
+        }
+
+        .luxury-stat:hover::before {
+            opacity: 1;
+        }
+        /* الأيقونات الذهبية المتحركة */
+        .gold-icon {
+            width: 50px; /* تقليل الحجم */
+            height: 50px; /* تقليل الحجم */
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem; /* تقليل حجم الخط */
+            color: var(--primary);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4), 0 0 30px rgba(255, 215, 0, 0.2);
+            position: relative;
+            z-index: 1;
+            animation: luxury-float 4s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+
+        body.light-mode .gold-icon {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        @keyframes luxury-float {
+            0%, 100% {
+                transform: translateY(0) rotateY(0deg) rotateZ(0deg);
+            }
+
+            25% {
+                transform: translateY(-12px) rotateY(10deg) rotateZ(5deg);
+            }
+
+            50% {
+                transform: translateY(0) rotateY(0deg) rotateZ(0deg);
+            }
+
+            75% {
+                transform: translateY(-8px) rotateY(-10deg) rotateZ(-5deg);
+            }
+        }
+
+        .gold-icon::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: luxury-glow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        body.light-mode .gold-icon::before {
+            background: radial-gradient(circle, rgba(95, 15, 64, 0.4) 0%, transparent 70%);
+        }
+
+        @keyframes luxury-glow {
+            0%, 100% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .gold-icon::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.3) 50%, transparent 60%);
+            border-radius: 50%;
+            animation: luxury-shine 4s ease-in-out infinite;
+        }
+
+        @keyframes luxury-shine {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+
+            50% {
+                transform: rotate(180deg);
+            }
+        }
+        /* تأثير التمرير على البطاقات */
+        .luxury-stat:hover .gold-icon {
+            animation-duration: 1.5s;
+            transform: translateY(-15px) rotateY(15deg) rotateZ(8deg) scale(1.1);
+        }
+
+            .luxury-stat:hover .gold-icon::before {
+                animation-duration: 1s;
+                opacity: 1;
+                transform: scale(1.3);
+            }
+        /* أشرطة التقدم */
+        .luxury-progress {
+            background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent));
+            background-size: 200% 100%;
+            animation: progress-flow 3s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        body.light-mode .luxury-progress {
+            background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent));
+            box-shadow: 0 0 20px rgba(95, 15, 64, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes progress-flow {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        /* الفوتر المتطور */
+        .luxury-footer {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-footer {
+            background: #f9f6f1; /* خلفية بلون بيج دافئ وفاتح بدلًا من الأبيض */
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(to left, var(--accent-light), var(--accent)) 1;
+            box-shadow: 0 -10px 30px -15px var(--shadow);
+        }
+        /* خلفية الفوتر المتحركة */
+        .luxury-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(245, 158, 11, 0.03) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(59, 130, 246, 0.03) 50%, transparent 70%);
+            animation: footer-bg-move 30s linear infinite;
+        }
+
+        body.light-mode .luxury-footer::before {
+            background: linear-gradient(45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%);
+        }
+
+        @keyframes footer-bg-move {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+        /* محتوى الفوتر */
+        .footer-content {
+            position: relative;
+            z-index: 10;
+            padding: 2rem 1rem 1rem; /* تقليل البادينج */
+        }
+        /* شعار الفوتر الكبير */
+        .footer-logo-section {
+            text-align: center;
+            margin-bottom: 2rem; /* تقليل المسافة */
+        }
+
+        .footer-logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem; /* تقليل المسافة */
+            margin-bottom: 0.75rem; /* تقليل المسافة */
+        }
+
+        .footer-logo-bg {
+            width: 60px; /* تقليل الحجم */
+            height: 60px; /* تقليل الحجم */
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3);
+            position: relative;
+            animation: footer-logo-pulse 4s ease-in-out infinite;
+        }
+
+        body.light-mode .footer-logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        @keyframes footer-logo-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .footer-logo-icon {
+            position: absolute;
+            inset: 3px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.5rem; /* تقليل حجم الخط */
+        }
+
+        body.light-mode .footer-logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .footer-logo-text {
+            font-size: 1.8rem; /* تقليل حجم الخط */
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.light-mode .footer-logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-tagline {
+            font-size: 1rem; /* تقليل حجم الخط */
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        /* أقسام الفوتر */
+        .footer-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* تقليل الحجم الأدنى */
+            gap: 1.5rem; /* تقليل المسافة */
+            margin-bottom: 2rem; /* تقليل المسافة */
+        }
+
+        .footer-section {
+            text-align: right;
+        }
+
+        .footer-section-title {
+            font-size: 1.1rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem; /* تقليل المسافة */
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .footer-section-title i {
+                font-size: 1.2rem; /* تقليل حجم الخط */
+            }
+
+        body.light-mode .footer-section-title {
+            color: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: 0.5rem; /* تقليل المسافة */
+            }
+
+            .footer-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.9rem; /* تقليل حجم الخط */
+            }
+
+                .footer-links a:hover {
+                    color: var(--gold-light);
+                    transform: translateX(-5px);
+                }
+
+        body.light-mode .footer-links a:hover {
+            color: var(--accent-light);
+        }
+
+        .footer-links a i {
+            font-size: 0.8rem; /* تقليل حجم الخط */
+            margin-left: 0.5rem;
+        }
+        /* معلومات التواصل */
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; /* تقليل المسافة */
+            margin-bottom: 0.75rem; /* تقليل المسافة */
+            color: var(--text-secondary);
+            font-size: 0.9rem; /* تقليل حجم الخط */
+        }
+
+            .contact-info i {
+                width: 32px; /* تقليل الحجم */
+                height: 32px; /* تقليل الحجم */
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--border);
+                border-radius: 8px; /* تقليل نصف القطر */
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--gold);
+                transition: all 0.3s ease;
+            }
+
+        body.light-mode .contact-info i {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+            color: var(--accent);
+        }
+
+        .contact-info:hover i {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--gold);
+            transform: scale(1.1);
+        }
+
+        body.light-mode .contact-info:hover i {
+            background: rgba(95, 15, 64, 0.1);
+            border-color: var(--accent);
+        }
+        /* وسائل التواصل الاجتماعي */
+        .social-section {
+            text-align: center;
+        }
+
+        .social-title {
+            font-size: 1.1rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem; /* تقليل المسافة */
+        }
+
+        body.light-mode .social-title {
+            color: var(--accent);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem; /* تقليل المسافة */
+            flex-wrap: wrap;
+        }
+
+        .luxury-social {
+            width: 48px; /* تقليل الحجم */
+            height: 48px; /* تقليل الحجم */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px; /* تقليل نصف القطر */
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        /* التصميم الأساسي للأيقونة (بدون hover) */
+        body.light-mode .luxury-social {
+            background-color: var(--secondary); /* خلفية بيضاء */
+            border: 1px solid #e7e1d8; /* إطار خفيف بلون متناسق مع الخلفية */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+            /* تلوين الأيقونة نفسها باللون المميز الجديد */
+            body.light-mode .luxury-social i {
+                color: var(--accent); /* بنفسجي ملكي */
+                transition: all 0.3s ease;
+            }
+            /* التأثير الجديد عند المرور بالماوس */
+            body.light-mode .luxury-social:hover {
+                background-color: var(--accent); /* الخلفية تتحول للبنفسجي */
+                border-color: var(--accent);
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 0 8px 20px var(--shadow);
+            }
+                /* الأيقونة الداخلية تتحول للون الأبيض عند المرور بالماوس */
+                body.light-mode .luxury-social:hover i {
+                    color: white;
+                    transform: rotate(10deg);
+                }
+        /* انيميشن تلقائي للأيقونات على الموبايل */
+        @media (hover: none) {
+            .luxury-social {
+                animation: mobile-social-float 3s ease-in-out infinite;
+            }
+
+                .luxury-social:nth-child(2) {
+                    animation-delay: 0.2s;
+                }
+
+                .luxury-social:nth-child(3) {
+                    animation-delay: 0.4s;
+                }
+
+                .luxury-social:nth-child(4) {
+                    animation-delay: 0.6s;
+                }
+
+                .luxury-social:nth-child(5) {
+                    animation-delay: 0.8s;
+                }
+
+                .luxury-social:nth-child(6) {
+                    animation-delay: 1s;
+                }
+
+                .luxury-social:nth-child(7) {
+                    animation-delay: 1.2s;
+                }
+        }
+
+        @keyframes mobile-social-float {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(1);
+            }
+
+            50% {
+                transform: translateY(-8px) rotateX(10deg) rotateY(10deg) scale(1.05);
+            }
+        }
+
+        .luxury-social::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .luxury-social::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .luxury-social i {
+            font-size: 1.2rem; /* تقليل حجم الخط */
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+        /* تأثيرات التمرير للماوس */
+        @media (hover: hover) {
+            .luxury-social:hover {
+                transform: translateY(-8px) rotateX(10deg) rotateY(-10deg) scale(1.1);
+                box-shadow: 0 15px 35px var(--shadow), 0 0 30px rgba(255, 215, 0, 0.2);
+                border-color: var(--gold);
+            }
+
+            body.light-mode .luxury-social:hover {
+                box-shadow: 0 8px 20px var(--shadow);
+            }
+
+            .luxury-social:hover::before {
+                opacity: 1;
+            }
+
+            .luxury-social:hover::after {
+                width: 120%;
+                height: 120%;
+            }
+
+            .luxury-social:hover i {
+                color: white;
+                transform: scale(1.2) rotateZ(10deg);
+            }
+        }
+        /* تأثيرات خاصة لكل شبكة اجتماعية */
+        .luxury-social.whatsapp:hover::after {
+            background: radial-gradient(circle, #25D366 0%, #128C7E 100%);
+        }
+
+        .luxury-social.whatsapp:hover i {
+            animation: whatsapp-bounce 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes whatsapp-bounce {
+            0% {
+                transform: scale(1.2) rotateZ(10deg);
+            }
+
+            100% {
+                transform: scale(1.3) rotateZ(-10deg);
+            }
+        }
+
+        .luxury-social.youtube:hover::after {
+            background: radial-gradient(circle, #FF0000 0%, #CC0000 100%);
+        }
+
+        .luxury-social.youtube:hover i {
+            animation: youtube-pulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes youtube-pulse {
+            0%, 100% {
+                transform: scale(1.2);
+            }
+
+            50% {
+                transform: scale(1.4);
+            }
+        }
+
+        .luxury-social.tiktok:hover::after {
+            background: radial-gradient(circle, #000000 0%, #333333 100%);
+        }
+
+        .luxury-social.tiktok:hover i {
+            animation: tiktok-shake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes tiktok-shake {
+            0%, 100% {
+                transform: scale(1.2) rotateZ(10deg);
+            }
+
+            25% {
+                transform: scale(1.3) rotateZ(-5deg);
+            }
+
+            75% {
+                transform: scale(1.3) rotateZ(5deg);
+            }
+        }
+
+        .luxury-social.instagram:hover::after {
+            background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+        }
+
+        .luxury-social.instagram:hover i {
+            animation: instagram-rotate 2s linear infinite;
+        }
+
+        @keyframes instagram-rotate {
+            0% {
+                transform: scale(1.2) rotateZ(0deg);
+            }
+
+            100% {
+                transform: scale(1.2) rotateZ(360deg);
+            }
+        }
+
+        .luxury-social.facebook:hover::after {
+            background: radial-gradient(circle, #1877F2 0%, #0C63D4 100%);
+        }
+
+        .luxury-social.facebook:hover i {
+            animation: facebook-float 1s ease-in-out infinite;
+        }
+
+        @keyframes facebook-float {
+            0%, 100% {
+                transform: scale(1.2) translateY(0);
+            }
+
+            50% {
+                transform: scale(1.3) translateY(-5px);
+            }
+        }
+
+        .luxury-social.twitter:hover::after {
+            background: radial-gradient(circle, #1DA1F2 0%, #0C85D0 100%);
+        }
+
+        .luxury-social.twitter:hover i {
+            animation: twitter-fly 1.5s ease-in-out infinite;
+        }
+
+        @keyframes twitter-fly {
+            0%, 100% {
+                transform: scale(1.2) translateY(0) rotateZ(0deg);
+            }
+
+            25% {
+                transform: scale(1.3) translateY(-8px) rotateZ(-10deg);
+            }
+
+            75% {
+                transform: scale(1.3) translateY(-8px) rotateZ(10deg);
+            }
+        }
+
+        .luxury-social.linkedin:hover::after {
+            background: radial-gradient(circle, #0077B5 0%, #005885 100%);
+        }
+
+        .luxury-social.linkedin:hover i {
+            animation: linkedin-pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes linkedin-pulse {
+            0%, 100% {
+                transform: scale(1.2);
+            }
+
+            50% {
+                transform: scale(1.4);
+            }
+        }
+        /* حقوق الطبع والنشر */
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem; /* تقليل البادينج */
+            text-align: center;
+            margin-top: 1.5rem; /* تقليل المسافة */
+        }
+
+        .footer-copyright {
+            color: var(--text-muted);
+            font-size: 0.8rem; /* تقليل حجم الخط */
+            margin-bottom: 0.75rem; /* تقليل المسافة */
+        }
+        /* زيادة وضوح لون حقوق النشر */
+        body.light-mode .footer-copyright {
+            color: var(--text-secondary);
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem; /* تقليل المسافة */
+            flex-wrap: wrap;
+        }
+
+            .footer-bottom-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 0.8rem; /* تقليل حجم الخط */
+                transition: color 0.3s ease;
+            }
+
+                .footer-bottom-links a:hover {
+                    color: var(--gold);
+                }
+        /* زيادة وضوح لون الروابط السفلية */
+        body.light-mode .footer-bottom-links a {
+            color: var(--text-secondary);
+            font-weight: 500; /* زيادة بسيطة في سُمك الخط */
+        }
+
+            body.light-mode .footer-bottom-links a:hover {
+                color: var(--accent);
+            }
+        /* النصوص */
+        .luxury-title {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        body.light-mode .luxury-title {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        /* Modal الاشتراكات PRO */
+        .pro-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000; /* زيادة z-index */
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        body.light-mode .pro-modal {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .pro-modal.active {
+            display: flex;
+        }
+
+        .pro-modal-content {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 90%; /* تقلير الحد الأقصى */
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--gold);
+            position: relative;
+        }
+
+        body.light-mode .pro-modal-content {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--accent);
+        }
+
+        .pro-modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pro-modal-title {
+            font-size: 2rem; /* تقليل حجم الخط */
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        body.light-mode .pro-modal-title {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .pro-close {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            width: 36px; /* تقليل الحجم */
+            height: 36px; /* تقليل الحجم */
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .pro-close {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .pro-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        body.light-mode .pro-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        /* باقات الاشتراك */
+        .pro-plans {
+            display: grid;
+            grid-template-columns: 1fr; /* تغيير لعمود واحد على الموبايل */
+            gap: 1.5rem; /* تقليل المسافة */
+            margin-bottom: 2rem;
+        }
+
+        .pro-plan {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem; /* تقليل البادينج */
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .pro-plan {
+            background: #ffffff;
+            border: 2px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .pro-plan.featured {
+            border-color: var(--gold);
+            transform: scale(1.02); /* تقليل التكبير */
+        }
+
+        body.light-mode .pro-plan.featured {
+            border-color: var(--accent);
+        }
+
+        .pro-plan.featured::before {
+            content: 'الأكثر شعبية';
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--gold);
+            color: var(--primary);
+            padding: 0.4rem 0.8rem; /* تقليل البادينج */
+            font-size: 0.8rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            border-radius: 0 16px 0 16px;
+        }
+
+        body.light-mode .pro-plan.featured::before {
+            background: var(--accent);
+        }
+
+        .pro-plan:hover {
+            transform: translateY(-3px); /* تقليل التحرك */
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+            border-color: var(--gold);
+        }
+
+        body.light-mode .pro-plan:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent);
+        }
+
+        .pro-plan-name {
+            font-size: 1.3rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            margin-bottom: 0.75rem; /* تقليل المسافة */
+            color: var(--text-primary);
+        }
+
+        .pro-plan-price {
+            font-size: 2.5rem; /* تقليل حجم الخط */
+            font-weight: 900;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        body.light-mode .pro-plan-price {
+            color: var(--accent);
+        }
+
+        .pro-plan-period {
+            color: var(--text-muted);
+            font-size: 0.9rem; /* تقليل حجم الخط */
+            margin-bottom: 1.5rem; /* تقليل المسافة */
+        }
+
+        .pro-plan-features {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem; /* تقليل المسافة */
+            text-align: right;
+        }
+
+            .pro-plan-features li {
+                padding: 0.4rem 0; /* تقليل البادينج */
+                color: var(--text-secondary);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.9rem; /* تقليل حجم الخط */
+            }
+
+                .pro-plan-features li::before {
+                    content: '✓';
+                    color: var(--success);
+                    font-weight: 700;
+                }
+
+        .pro-plan-button {
+            width: 100%;
+            padding: 0.75rem; /* تقليل البادينج */
+            border: none;
+            border-radius: 10px; /* تقليل نصف القطر */
+            font-weight: 700;
+            font-size: 0.9rem; /* تقليل حجم الخط */
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .pro-plan-button.primary {
+                background: linear-gradient(135deg, var(--gold), var(--gold-light));
+                color: var(--primary);
+            }
+
+        body.light-mode .pro-plan-button.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        }
+
+        .pro-plan-button.secondary {
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+        }
+
+        body.light-mode .pro-plan-button.secondary {
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        .pro-plan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        body.light-mode .pro-plan-button:hover {
+            box-shadow: 0 5px 15px rgba(95, 15, 64, 0.4);
+        }
+        /* مميزات PRO */
+        .pro-features {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem; /* تقليل البادينج */
+            margin-bottom: 1.5rem; /* تقليل المسافة */
+        }
+
+        body.light-mode .pro-features {
+            background: rgba(95, 15, 64, 0.1);
+        }
+
+        .pro-features-title {
+            font-size: 1.3rem; /* تقليل حجم الخط */
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem; /* تقليل المسافة */
+            text-align: center;
+        }
+
+        body.light-mode .pro-features-title {
+            color: var(--accent);
+        }
+
+        .pro-features-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* تغيير لعمود واحد على الموبايل */
+            gap: 1rem; /* تقليل المسافة */
+        }
+
+        .pro-feature-item {
+            text-align: center;
+            padding: 1rem; /* تقليل البادينج */
+        }
+
+        .pro-feature-icon {
+            width: 50px; /* تقليل الحجم */
+            height: 50px; /* تقليل الحجم */
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.75rem; /* تقليل المسافة */
+            font-size: 1.2rem; /* تقليل حجم الخط */
+            color: var(--primary);
+        }
+
+        body.light-mode .pro-feature-icon {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+        }
+
+        .pro-feature-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem; /* تقليل المسافة */
+            color: var(--text-primary);
+            font-size: 1rem; /* تقليل حجم الخط */
+        }
+
+        .pro-feature-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem; /* تقليل حجم الخط */
+        }
+        /* الشاشة الصغيرة جداً */
+        @media (max-width: 640px) {
+            /* الهيدر */
+            .luxury-header {
+                height: var(--header-height-mobile);
+            }
+
+            .header-content {
+                padding: 0.5rem 0.75rem;
+                flex-wrap: nowrap;
+                gap: 0.5rem;
+                align-items: center;
+            }
+            
+            /* الشعار */
+            .logo-container {
+                width: 32px;
+                height: 32px;
+            }
+
+            .logo-text {
+                font-size: 1rem !important;
+            }
+
+            .logo-subtitle {
+                font-size: 0.65rem !important;
+            }
+            
+            /* أدوات التحكم */
+            .control-tools {
+                display: none !important;
+            }
+            
+            /* زر القائمة للموبايل */
+            .mobile-menu-toggle {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                background: rgba(245, 158, 11, 0.1);
+                border: 1px solid rgba(245, 158, 11, 0.3);
+                border-radius: 8px;
+                color: var(--accent);
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-menu-toggle:hover {
+                background: rgba(245, 158, 11, 0.2);
+                transform: scale(1.05);
+            }
+            
+            body.light-mode .mobile-menu-toggle {
+                background: rgba(95, 15, 64, 0.1);
+                border-color: rgba(95, 15, 64, 0.3);
+                color: var(--accent);
+            }
+            
+            /* زر PRO */
+            .pro-button {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.65rem;
+            }
+            
+            /* معلومات المستخدم */
+            .user-name {
+                display: none;
+            }
+
+            .user-status {
+                display: none;
+            }
+
+            .user-avatar {
+                width: 28px !important;
+                height: 28px !important;
+            }
+            
+            /* تحسينات إضافية للشاشات الصغيرة جداً */
+            .logo-section {
+                gap: 0.5rem;
+            }
+            
+            .pro-section {
+                margin-left: 0.5rem;
+            }
+            
+            /* ضمان عدم كسر التخطيط */
+            .header-content > div:first-child {
+                flex-shrink: 0;
+            }
+            
+            .header-content > div:last-child {
+                flex-shrink: 0;
+                margin-left: auto;
+            }
+            /* القائمة الجانبية */
+            .luxury-sidebar {
+                width: 260px;
+                top: var(--header-height-mobile);
+                height: calc(100vh - var(--header-height-mobile));
+            }
+            /* المحتوى الرئيسي */
+            .main-content {
+                padding: 0.75rem !important;
+                margin-top: var(--header-height-mobile) !important;
+            }
+            /* الكروت */
+            .luxury-card {
+                padding: 0.75rem !important;
+                margin-bottom: 0.75rem !important;
+            }
+            /* العناوين */
+            h1, h2, h3 {
+                font-size: 1.1rem !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            h4 {
+                font-size: 0.95rem !important;
+            }
+            /* النصوص */
+            p {
+                font-size: 0.8rem !important;
+                line-height: 1.3 !important;
+            }
+            /* الإحصائيات */
+            .stat-number {
+                font-size: 1.2rem !important;
+            }
+
+            .gold-icon {
+                width: 40px !important;
+                height: 40px !important;
+                font-size: 1.2rem !important;
+            }
+            /* أشرطة التقدم */
+            .progress-container {
+                height: 4px !important;
+            }
+            /* قائمة الاستمرار */
+            .continue-item {
+                padding: 0.6rem !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 0.4rem !important;
+            }
+
+            .continue-icon {
+                width: 32px !important;
+                height: 32px !important;
+            }
+
+            .continue-progress {
+                width: 100% !important;
+                margin-top: 0.4rem !important;
+            }
+            /* الفوتر */
+            .footer-content {
+                padding: 1.5rem 0.75rem 0.75rem !important;
+            }
+
+            .footer-logo-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .footer-logo-bg {
+                width: 48px;
+                height: 48px;
+            }
+
+            .footer-logo-icon {
+                inset: 2px;
+                font-size: 1.2rem;
+            }
+
+            .footer-logo-text {
+                font-size: 1.5rem;
+            }
+
+            .footer-sections {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .footer-section {
+                text-align: center !important;
+            }
+
+            .social-icons {
+                justify-content: center !important;
+            }
+
+            .luxury-social {
+                width: 40px !important;
+                height: 40px !important;
+            }
+            /* Modal */
+            .pro-modal-content {
+                padding: 1rem !important;
+            }
+
+            .pro-modal-title {
+                font-size: 1.5rem !important;
+            }
+
+            .pro-plans {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .pro-plan {
+                padding: 1rem !important;
+            }
+
+            .pro-plan-price {
+                font-size: 2rem !important;
+            }
+        }
+        /* الشاشة المتوسطة */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .luxury-header {
+                height: 70px;
+            }
+
+            .header-content {
+                padding: 0.75rem 1.5rem;
+            }
+            
+            /* إخفاء زر القائمة في الشاشات المتوسطة */
+            .mobile-menu-toggle {
+                display: none !important;
+            }
+
+            .main-content {
+                padding: 1.5rem !important;
+                margin-top: 70px !important;
+            }
+
+            .luxury-card {
+                padding: 1.5rem !important;
+                margin-bottom: 1.5rem !important;
+            }
+
+            h1, h2, h3 {
+                font-size: 1.5rem !important;
+            }
+
+            .stat-number {
+                font-size: 2rem !important;
+            }
+
+            .luxury-sidebar {
+                top: 70px;
+                height: calc(100vh - 70px);
+            }
+
+            .footer-sections {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+
+            .pro-plans {
+                grid-template-columns: repeat(2, 1fr); /* عمودين على التابلت */
+            }
+
+            .pro-features-grid {
+                grid-template-columns: repeat(2, 1fr); /* عمودين على التابلت */
+            }
+        }
+        /* الشاشة الكبيرة */
+        @media (min-width: 1025px) {
+            .luxury-sidebar {
+                transform: translateX(0);
+                top: var(--header-height);
+                height: calc(100vh - var(--header-height));
+            }
+
+            .main-content {
+                margin-right: 280px;
+                padding: 2rem !important;
+                margin-top: var(--header-height) !important;
+            }
+
+            .menu-toggle {
+                display: none !important;
+            }
+
+            .footer-sections {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .pro-plans {
+                grid-template-columns: repeat(3, 1fr); /* 3 أعمدة على الكمبيوتر */
+            }
+
+            .pro-features-grid {
+                grid-template-columns: repeat(4, 1fr); /* 4 أعمدة على الكمبيوتر */
+            }
+        }
+        /* تحسينات عامة */
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* =======================================================
+          == تصميم جديد لعناصر "استمر من حيث توقفت" للوضع المضيء ==
+          ======================================================= */
+        /* النمط الأساسي للعنصر في الوضع المضيء */
+        body.light-mode .continue-item {
+            background-color: var(--secondary); /* استخدام اللون الأبيض الناصع كخلفية */
+            border: 1px solid var(--border);
+            border-right-width: 5px; /* إضافة حد أيمن سميك لتمييز اللون */
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+            /* تأثير عند المرور بالماوس */
+            body.light-mode .continue-item:hover {
+                transform: translateX(5px);
+                box-shadow: 0 4px 15px var(--shadow);
+                border-color: var(--accent);
+            }
+            /* الألوان المميزة لكل مادة */
+            body.light-mode .continue-item.task-math {
+                border-right-color: var(--info); /* لون أزرق للرياضيات */
+                background-color: #f0f6fe; /* خلفية بلون أزرق فاتح جدًا */
+            }
+
+            body.light-mode .continue-item.task-physics {
+                border-right-color: var(--success); /* لون أخضر للفيزياء */
+                background-color: #f0fef4; /* خلفية بلون أخضر فاتح جدًا */
+            }
+
+            body.light-mode .continue-item.task-chemistry {
+                border-right-color: #9333ea; /* لون بنفسجي للكيمياء (من لون الأيقونة) */
+                background-color: #f9f5ff; /* خلفية بلون بنفسجي فاتح جدًا */
+            }
+            /* تعديل لون الخلفية الرمادية الأصلية */
+            body.light-mode .continue-item.flex {
+                background-color: transparent !important; /* لضمان عدم تعارض الألوان */
+            }
+
+        /* تحسين أداء التأثيرات الحركية على الأجهزة الضعيفة */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* شاشات صغيرة جداً (أقل من 480px) */
+        @media (max-width: 480px) {
+            .luxury-header {
+                height: 50px;
+            }
+            
+            .header-content {
+                padding: 0.4rem 0.5rem;
+                gap: 0.25rem;
+            }
+            
+            .logo-container {
+                width: 28px;
+                height: 28px;
+            }
+            
+            .logo-text {
+                font-size: 0.9rem !important;
+            }
+            
+            .logo-subtitle {
+                font-size: 0.6rem !important;
+            }
+            
+            .mobile-menu-toggle {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .pro-button {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.6rem;
+            }
+            
+            .main-content {
+                margin-top: 50px !important;
+                padding: 0.75rem !important;
+            }
+        }
+
+        /* تحسين الفوتر للموبايل */
+        @media (max-width: 640px) {
+            .footer-sections {
+                grid-template-columns: 1fr !important;
+                gap: 1.5rem !important;
+            }
+
+            .footer-logo-section {
+                margin-bottom: 1.5rem !important;
+            }
+
+            .social-icons {
+                justify-content: center !important;
+            }
+        }
+        /* --- Professional Price Display Styles (shared) --- */
+        .price-display {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .new-price {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gold, #FFD700);
+        }
+        body.light-mode .new-price {
+            color: var(--accent, #FFD700);
+        }
+        .old-price {
+            position: relative;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-secondary, #e2e8f0);
+            padding: .15rem .5rem;
+            border-radius: 999px;
+            background: rgba(255, 215, 0, 0.06);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            line-height: 1.1;
+        }
+        body.light-mode .old-price {
+            background: rgba(255, 215, 0, 0.10);
+            border-color: rgba(255, 215, 0, 0.45);
+        }
+        .old-price::after {
+            content: '';
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent, #FFD700), transparent);
+            transform: translateY(-50%) rotate(-12deg);
+            box-shadow: 0 0 6px rgba(255, 215, 0, 0.35);
+            pointer-events: none;
+        }
+
+        /* === Golden Scrollbar (global) === */
+        html, body { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.6) transparent; }
+        body.light-mode { scrollbar-color: rgba(100,116,139,0.7) transparent; }
+        body::-webkit-scrollbar { width: 10px; height: 10px; }
+        body::-webkit-scrollbar-track { background: transparent; border-left: none; }
+        body::-webkit-scrollbar-thumb {
+          background: rgba(255,255,255,0.22);
+          border: 1px solid rgba(255,255,255,0.18);
+          border-radius: 12px;
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 1px 8px rgba(0,0,0,0.25);
+          backdrop-filter: blur(3px);
+        }
+        body.light-mode::-webkit-scrollbar-thumb {
+          background: rgba(0,0,0,0.18);
+          border: 1px solid rgba(0,0,0,0.12);
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 1px 6px rgba(0,0,0,0.12);
+        }
+        body::-webkit-scrollbar-thumb:hover {
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 0 0 1px rgba(255,215,0,0.45), 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* === Neutral Glass Scrollbar for PRO modal content === */
+        .pro-modal-content { scrollbar-width: thin; }
+        .pro-modal-content::-webkit-scrollbar { width: 10px; height: 10px; }
+        .pro-modal-content::-webkit-scrollbar-track { background: transparent; border-left: none; }
+        .pro-modal-content::-webkit-scrollbar-thumb {
+          background: rgba(255,255,255,0.22);
+          border: 1px solid rgba(255,255,255,0.18);
+          border-radius: 12px;
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 1px 8px rgba(0,0,0,0.25);
+          backdrop-filter: blur(3px);
+        }
+        body.light-mode .pro-modal-content::-webkit-scrollbar-thumb {
+          background: rgba(0,0,0,0.18);
+          border: 1px solid rgba(0,0,0,0.12);
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 1px 6px rgba(0,0,0,0.12);
+        }
+        .pro-modal-content::-webkit-scrollbar-thumb:hover {
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 0 0 1px rgba(255,215,0,0.45), 0 2px 10px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="scroll-smooth no-select">
+    <div class="luxury-bg"></div>
+    <header class="luxury-header">
+        <div class="header-content flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text">منصة سلام</span>
+                        <div class="logo-subtitle">طريقك نحو التفوق</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="control-tools hidden sm:flex">
+                    <button class="control-btn" title="إعادة تعيين" aria-label="إعادة تعيين">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="theme-toggle-header" onclick="toggleTheme()" title="الوضع المظلم/المضيء" aria-label="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="pro-section">
+                    <button id="proButton" class="pro-button" aria-label="ترقية إلى PRO">
+                        <i class="fas fa-crown pro-crown"></i>
+                        <span>PRO</span>
+                    </button>
+                </div>
+                <div class="notification-section">
+                    <button class="notification-btn" aria-label="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" aria-hidden="true">3</span>
+                    </button>
+                </div>
+                <div class="user-section">
+                    <div class="user-info">
+                        <span class="user-name" id="header-user-name">أحمد محمد</span>
+                        <span class="user-status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            متصل
+                        </span>
+                    </div>
+                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- تحسين هيكل القائمة الجانبية -->
+    <aside id="sidebar" class="luxury-sidebar" aria-label="القائمة الجانبية">
+        <div class="p-4">
+            <nav>
+                <ul class="space-y-2">
+                    <li>
+                        <div class="text-xs font-bold text-[var(--accent)] mb-2 px-2">الرحلة التعليمية</div>
+                        <ul class="space-y-1 pr-2">
+                            <li>
+                                <a href="#" class="luxury-nav active" aria-current="page">
+                                    <i class="fas fa-home ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">الصفحة الرئيسية</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../الخطة التعليمية/index.html" class="luxury-nav">
+                                    <i class="fas fa-route ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">الخطة التعليمية</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../صفحة الكورسات/index.html" class="luxury-nav">
+                                    <i class="fas fa-book ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">كورساتي</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="luxury-nav">
+                                    <i class="fas fa-trophy ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">إنجازاتي</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <div class="text-xs font-bold text-[var(--accent)] mb-2 px-2">المواد الدراسية</div>
+                        <ul class="space-y-1 pr-2">
+                            <li>
+                                <a href="#" class="luxury-nav">
+                                    <i class="fas fa-atom ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">العلوم المتكاملة</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="luxury-nav">
+                                    <i class="fas fa-bolt ml-3" aria-hidden="true"></i>
+                                    <span class="text-sm">الفيزياء</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <div class="text-xs font-bold text-[var(--accent)] mb-2 px-2">الدعم والمساعدة</div>
+                        <ul class="space-y-1 pr-2">
+                            <ul class="space-y-1 pr-2">
+                                <li>
+                                    <a href="#" class="luxury-nav">
+                                        <i class="fas fa-comments ml-3" aria-hidden="true"></i>
+                                        <span class="text-sm">النقاشات</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="luxury-nav">
+                                        <i class="fas fa-users ml-3" aria-hidden="true"></i>
+                                        <span class="text-sm">مجموعات الدراسة</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="luxury-nav">
+                                        <i class="fas fa-medal ml-3" aria-hidden="true"></i>
+                                        <span class="text-sm">لوحة الصدارة</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="luxury-nav">
+                                        <i class="fas fa-headset ml-3" aria-hidden="true"></i>
+                                        <span class="text-sm">التواصل والدعم الفني</span>
+                                    </a>
+                                </li>
+                            </ul>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="luxury-card mb-4 sm:mb-6">
+            <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-reverse sm:space-x-6">
+                <div class="relative">
+                    <img src="https://picsum.photos/seed/user123/100/100.jpg" alt="صورة المستخدم" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-3 border-[var(--accent)]/50">
+                    <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-gray-900 flex items-center justify-center">
+                        <i class="fas fa-check text-white text-xs"></i>
+                    </div>
+                </div>
+                <div class="flex-1 text-center sm:text-right">
+                    <h2 class="text-lg sm:text-xl font-black mb-2 luxury-title" id="user-display-name">أحمد محمد</h2>
+                    <p class="text-sm sm:text-base mb-3">طالب متفوق - المرحلة الثانوية</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-center sm:justify-start">
+                            <span class="text-xs sm:text-sm ml-2">مستوى التقدم العام</span>
+                            <span class="text-sm font-bold text-[var(--accent)]" id="user-progress-text">78%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2 sm:h-3 overflow-hidden progress-container">
+                            <div class="luxury-progress h-full rounded-full" id="user-progress-bar" style="width: 78%"></div>
+                        </div>
+                        <div class="flex items-center justify-center sm:justify-start text-xs sm:text-sm">
+                            <i class="fas fa-star text-yellow-400 ml-1"></i>
+                            <span class="ml-2">نقاط الخبرة (XP)</span>
+                            <span class="font-bold text-yellow-400" id="user-xp">2,450 XP</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 mb-4 sm:mb-6">
+            <div class="luxury-card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm sm:text-base font-bold">المسارات المكتملة</h3>
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-400 text-lg sm:text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xl sm:text-2xl font-black text-[var(--success)] stat-number" id="completed-courses-count">12</p>
+                <p class="text-xs sm:text-sm">مسار تعليمي</p>
+            </div>
+            <div class="luxury-card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm sm:text-base font-bold">المسارات الجارية</h3>
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-play-circle text-blue-400 text-lg sm:text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xl sm:text-2xl font-black text-[var(--info)] stat-number" id="inprogress-courses-count">5</p>
+                <p class="text-xs sm:text-sm">مسار تعليمي</p>
+            </div>
+            <div class="luxury-card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm sm:text-base font-bold">المسارات المتبقية</h3>
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-clock text-orange-400 text-lg sm:text-xl"></i>
+                    </div>
+                </div>
+                <p class="text-xl sm:text-2xl font-black text-orange-400 stat-number" id="remaining-courses-count">8</p>
+                <p class="text-xs sm:text-sm">مسار تعليمي</p>
+            </div>
+        </div>
+        <div class="luxury-card p-4 sm:p-6 mb-4 sm:mb-6">
+            <h3 class="text-lg sm:text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-play text-[var(--accent)] ml-3" aria-hidden="true"></i>
+                استمر من حيث توقفت
+            </h3>
+            <div class="space-y-3">
+                <!-- تحسين قسم المهام بإضافة أزرار تفاعلية -->
+                <div class="continue-item task-math flex items-center p-3 bg-gray-800/30 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer">
+                    <div class="continue-icon w-8 h-8 sm:w-12 sm:h-12 bg-blue-500/20 rounded-lg flex items-center justify-center ml-3">
+                        <i class="fas fa-video text-blue-400" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-semibold">محاضرة التفاضل والتكامل - الدرس 5</h4>
+                        <p class="text-xs sm:text-sm">الرياضيات • متبقي 15 دقيقة</p>
+                    </div>
+                    <div class="continue-progress w-16 sm:w-20 bg-gray-700 rounded-full h-2">
+                        <div class="bg-blue-500 h-full rounded-full" style="width: 65%"></div>
+                    </div>
+                    <button class="continue-btn ml-2 px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs transition-colors" aria-label="استمر في محاضرة التفاضل والتكامل">
+                        استمر
+                    </button>
+                </div>
+
+                <div class="continue-item task-physics flex items-center p-3 bg-gray-800/30 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer">
+                    <div class="continue-icon w-8 h-8 sm:w-12 sm:h-12 bg-green-500/20 rounded-lg flex items-center justify-center ml-3">
+                        <i class="fas fa-tasks text-green-400" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-semibold">واجب الفيزياء الحديثة</h4>
+                        <p class="text-xs sm:text-sm">الفيزياء • الموعد النهائي: غداً</p>
+                    </div>
+                    <div class="continue-progress w-16 sm:w-20 bg-gray-700 rounded-full h-2">
+                        <div class="bg-green-500 h-full rounded-full" style="width: 40%"></div>
+                    </div>
+                    <button class="continue-btn ml-2 px-3 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs transition-colors" aria-label="استمر في واجب الفيزياء">
+                        استمر
+                    </button>
+                </div>
+
+                <div class="continue-item task-chemistry flex items-center p-3 bg-gray-800/30 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer">
+                    <div class="continue-icon w-8 h-8 sm:w-12 sm:h-12 bg-purple-500/20 rounded-lg flex items-center justify-center ml-3">
+                        <i class="fas fa-clipboard-check text-purple-400" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-sm sm:text-base font-semibold">اختبار الكيمياء العضوية</h4>
+                        <p class="text-xs sm:text-sm">الكيمياء • 10 أسئلة متبقية</p>
+                    </div>
+                    <div class="continue-progress w-16 sm:w-20 bg-gray-700 rounded-full h-2">
+                        <div class="bg-purple-500 h-full rounded-full" style="width: 80%"></div>
+                    </div>
+                    <button class="continue-btn ml-2 px-3 py-1 bg-purple-500 hover:bg-purple-600 text-white rounded-lg text-xs transition-colors" aria-label="استمر في اختبار الكيمياء">
+                        استمر
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div class="luxury-stat rounded-lg p-3 text-center">
+                <div class="gold-icon">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <p class="text-lg sm:text-xl font-black stat-number" id="certificates-count">24</p>
+                <p class="text-xs sm:text-sm">شهادة</p>
+            </div>
+            <div class="luxury-stat rounded-lg p-3 text-center">
+                <div class="gold-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <p class="text-lg sm:text-xl font-black stat-number" id="quizzes-count">156</p>
+                <p class="text-xs sm:text-sm">اختبار منجز</p>
+            </div>
+            <div class="luxury-stat rounded-lg p-3 text-center">
+                <div class="gold-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <p class="text-lg sm:text-xl font-black stat-number" id="study-hours-count">342</p>
+                <p class="text-xs sm:text-sm">ساعة دراسة</p>
+            </div>
+            <div class="luxury-stat rounded-lg p-3 text-center">
+                <div class="gold-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <p class="text-lg sm:text-xl font-black stat-number">15</p>
+                <p class="text-xs sm:text-sm">يوم متواصل</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6 mb-20">
+            <div class="luxury-card p-4 sm:p-6">
+                <h3 class="text-lg sm:text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-lightbulb text-[var(--accent)] ml-3"></i>
+                    توصيات ذكية
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-start p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
+                        <i class="fas fa-book-reader text-yellow-400 mt-1 ml-3"></i>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-semibold">محاضرة مقترحة: مقدمة في الإحصاء</h4>
+                            <p class="text-xs sm:text-sm">بناءً على تقدمك في الرياضيات</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
+                        <i class="fas fa-plus-circle text-blue-400 mt-1 ml-3"></i>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-semibold">واجب إضافي: تمارين متقدمة</h4>
+                            <p class="text-xs sm:text-sm">لتعزيز مهاراتك في الفيزياء</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="luxury-card p-4 sm:p-6">
+                <h3 class="text-lg sm:text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-bell text-[var(--accent)] ml-3"></i>
+                    إشعارات حديثة
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-start p-3 border-b border-gray-700">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full mt-2 ml-3"></div>
+                        <div class="flex-1">
+                            <p class="text-sm">تم تقييم واجب الرياضيات</p>
+                            <p class="text-xs">منذ ساعتين</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-3 border-b border-gray-700">
+                        <div class="w-2 h-2 bg-green-400 rounded-full mt-2 ml-3"></div>
+                        <div class="flex-1">
+                            <p class="text-sm">شهادة جديدة متاحة</p>
+                            <p class="text-xs">منذ 5 ساعات</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start p-3">
+                        <div class="w-2 h-2 bg-orange-400 rounded-full mt-2 ml-3"></div>
+                        <div class="flex-1">
+                            <p class="text-sm">تذكير: اختبار الكيمياء غداً</p>
+                            <p class="text-xs">منذ يوم</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="luxury-footer">
+        <div class="footer-content">
+            <div class="footer-logo-section">
+                <div class="footer-logo-container">
+                    <div class="footer-logo-bg">
+                        <div class="footer-logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <span class="footer-logo-text">منصة سلام التعليمية</span>
+                </div>
+                <p class="footer-tagline">منصتك التعليمية الموثوقة للمستقبل</p>
+            </div>
+            <div class="footer-sections">
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        من نحن
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">عن المنصة</a></li>
+                        <li><a href="#">رؤيتنا ورسالتنا</a></li>
+                        <li><a href="#">فريق العمل</a></li>
+                        <li><a href="#">الشراكات</a></li>
+                        <li><a href="#">الوظائف</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-cogs"></i>
+                        خدماتنا
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">الكورسات التعليمية</a></li>
+                        <li><a href="#">الشهادات المعتمدة</a></li>
+                        <li><a href="#">التدريب المباشر</a></li>
+                        <li><a href="#">الاستشارات التعليمية</a></li>
+                        <li><a href="#">برامج المؤسسات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-headset"></i>
+                        الدعم الفني
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">مركز المساعدة</a></li>
+                        <li><a href="#">الأسئلة الشائعة</a></li>
+                        <li><a href="#">دليل المستخدم</a></li>
+                        <li><a href="#">تواصل معنا</a></li>
+                        <li><a href="#">الإبلاغ عن مشكلة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-phone-alt"></i>
+                        تواصل معنا
+                    </h3>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-phone"></i>
+                            <span>20100123456+</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-envelope"></i>
+                            <span>info@salam.edu.eg</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>القاهرة، جمهورية مصر العربية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="social-section">
+                <h3 class="social-title">تابعنا على وسائل التواصل الاجتماعي</h3>
+                <div class="social-icons">
+                    <div class="luxury-social whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="luxury-social youtube">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="luxury-social instagram">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="luxury-social facebook">
+                        <i class="fab fa-facebook"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2024 منصة سلام التعليمية. جميع الحقوق محفوظة.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">سياسة الخصوصية</a>
+                    <a href="#">الشروط والأحكام</a>
+                    <a href="#">سياسة الاستخدام</a>
+                    <a href="#">سياسة الإرجاع</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="proModal" class="pro-modal">
+        <div class="pro-modal-content">
+            <div class="pro-close" onclick="closeProModal()">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="pro-modal-header">
+                <h2 class="pro-modal-title">ارتقِ لتجربة PRO</h2>
+                <p>احصل على كل المميزات ووصول غير محدود لجميع المحتويات</p>
+            </div>
+            <div class="pro-plans">
+                <div class="pro-plan">
+                    <h3 class="pro-plan-name">أساسي</h3>
+                    <div class="price-display">
+                        <span class="new-price">99</span>
+                        <span class="old-price">150</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>وصول لجميع الكورسات</li>
+                        <li>دعم فني 24/7</li>
+                        <li>شهادات معتمدة</li>
+                        <li>محتوى حصري</li>
+                    </ul>
+                    <button class="pro-plan-button secondary">اختر الباقة</button>
+                </div>
+                <div class="pro-plan featured">
+                    <h3 class="pro-plan-name">احترافي</h3>
+                    <div class="price-display">
+                        <span class="new-price">199</span>
+                        <span class="old-price">300</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>كل مميزات الباقة الأساسية</li>
+                        <li>جلسات تدريبية خصوصية</li>
+                        <li>متابعة شخصية</li>
+                        <li>محتوى VIP حصري</li>
+                        <li>دعم متميز</li>
+                    </ul>
+                    <button class="pro-plan-button primary">اختر الباقة</button>
+                </div>
+                <div class="pro-plan">
+                    <h3 class="pro-plan-name">مميز</h3>
+                    <div class="price-display">
+                        <span class="new-price">399</span>
+                        <span class="old-price">500</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>كل مميزات الباقة الاحترافية</li>
+                        <li>مدرب شخصي متخصص</li>
+                        <li>خطط تعليمية مخصصة</li>
+                        <li>وصول لجميع الفعاليات</li>
+                        <li>أولوية في كل شيء</li>
+                    </ul>
+                    <button class="pro-plan-button secondary">اختر الباقة</button>
+                </div>
+            </div>
+            <div class="pro-features">
+                <h3 class="pro-features-title">لماذا تختار PRO؟</h3>
+                <div class="pro-features-grid">
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                        <h4 class="pro-feature-title">وصول غير محدود</h4>
+                        <p class="pro-feature-desc">احصل على كل المحتويات بدون قيود</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4 class="pro-feature-title">شهادات معتمدة</h4>
+                        <p class="pro-feature-desc">شهادات دولية معترف بها</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="pro-feature-title">دعم على مدار الساعة</h4>
+                        <p class="pro-feature-desc">فريق دعم متخصص جاهز للمساعدة</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h4 class="pro-feature-title">محتوى حصري</h4>
+                        <p class="pro-feature-desc">محاضرات ودورات حصرية للأعضاء</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // نظام الوضع المضيء
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.add('light-mode');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // تحميل الوضع المحفوظ
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        });
+
+        // تبديل القائمة الجانبية
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const sidebar = document.getElementById('sidebar');
+        let sidebarOpen = false;
+
+        mobileMenuToggle.addEventListener('click', () => {
+            sidebarOpen = !sidebarOpen;
+            if (sidebarOpen) {
+                sidebar.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                mobileMenuToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                sidebar.classList.remove('active');
+                document.body.style.overflow = 'auto';
+                mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // إغلاق القائمة عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            if (sidebarOpen &&
+                !sidebar.contains(e.target) &&
+                !mobileMenuToggle.contains(e.target)) {
+                sidebarOpen = false;
+                sidebar.classList.remove('active');
+                document.body.style.overflow = 'auto';
+                mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // إصلاح المشاكل عند تغيير حجم الشاشة
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1025) {
+                sidebar.classList.remove('active');
+                sidebarOpen = false;
+                document.body.style.overflow = 'auto';
+                mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // تحسين الأداء على الهاتف
+        if ('ontouchstart' in window) {
+            document.body.classList.add('touch-device');
+        }
+
+        // نظام PRO
+        const proButton = document.getElementById('proButton');
+        const proModal = document.getElementById('proModal');
+
+        // فتح Modal PRO
+        proButton.addEventListener('click', () => {
+            proModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // إغلاق Modal PRO
+        function closeProModal() {
+            proModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // إغلاق Modal عند النقر خارجها
+        proModal.addEventListener('click', (e) => {
+            if (e.target === proModal) {
+                closeProModal();
+            }
+        });
+
+        // معالجة اختيار الباقات
+        document.querySelectorAll('.pro-plan-button').forEach(button => {
+            button.addEventListener('click', function () {
+                const planName = this.closest('.pro-plan').querySelector('.pro-plan-name').textContent;
+                const planPrice = this.closest('.pro-plan').querySelector('.new-price')?.textContent || this.closest('.pro-plan').querySelector('.pro-plan-price')?.textContent;
+                // هنا يمكن إضافة منطق الدفع الفعلي
+                alert(`تم اختيار باقة ${planName} بسعر ${planPrice} جنيه مصري`);
+                closeProModal();
+            });
+        });
+
+        // إضافة تأثيرات حركية للأزرار
+        document.querySelectorAll('.pro-plan-button, .pro-button, .continue-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+
+        // تحسين تجربة المستخدم على الموبايل
+        if ('ontouchstart' in window) {
+            // إضافة لمسة خفيفة للعناصر القابلة للنقر
+            document.querySelectorAll('button, .luxury-nav, .luxury-card, .continue-item').forEach(element => {
+                element.addEventListener('touchstart', function () {
+                    this.style.transform = 'scale(0.98)';
+                });
+                element.addEventListener('touchend', function () {
+                    this.style.transform = '';
+                });
+            });
+        }
+
+        // تحسين أداء التحميل - Lazy Loading للصور
+        if ('IntersectionObserver' in window) {
+            const imgOptions = {
+                threshold: 0,
+                rootMargin: "0px 0px 50px 0px"
+            };
+
+            const imgObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        img.classList.remove('lazy');
+                        imgObserver.unobserve(img);
+                    }
+                });
+            }, imgOptions);
+
+            document.querySelectorAll('img[data-src]').forEach(img => {
+                imgObserver.observe(img);
+            });
+        }
+
+        // زر الإشعارات
+        const notificationBtn = document.querySelector('.notification-btn');
+        if (notificationBtn) {
+            notificationBtn.addEventListener('click', () => {
+                window.location.href = '../صفحة الإشعارات/index.html';
+            });
+        }
+
+        // قسم المستخدم - الانتقال للبروفايل
+        const userSection = document.querySelector('.user-section');
+        if (userSection) {
+            userSection.addEventListener('click', () => {
+                window.location.href = '../صفحة البروفايل/index.html';
+            });
+        }
+
+        // زر إعادة التعيين
+        const resetBtn = document.querySelector('.control-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                if (confirm('هل تريد إعادة تعيين جميع الإعدادات؟')) {
+                    location.reload();
+                }
+            });
+        }
+
+        // إغلاق Modal PRO عند الضغط على "لاحقاً"
+        const secondaryBtn = document.querySelector('.pro-modal-btn.secondary');
+        if (secondaryBtn) {
+            secondaryBtn.addEventListener('click', () => {
+                if (proModal) {
+                    proModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+    </script>
+
+    <script>
+        // ===== تهيئة Supabase (مرة واحدة فقط) =====
+        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co'; // تم التعيين حسب طلب المستخدم
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s'; // تم التعيين حسب طلب المستخدم
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+        // ===== الكود الديناميكي للداشبورد =====
+        window.addEventListener('DOMContentLoaded', () => {
+            // هذه الدالة الرئيسية ستقوم بتشغيل كل شيء بالترتيب
+            async function initializeDashboard() {
+                const userInfoString = localStorage.getItem('user_info');
+                
+                if (!userInfoString) {
+                    console.error('المستخدم غير مسجل!');
+                    // window.location.href = '../تسجيل-دخول/index.html';
+                    return;
+                }
+                
+                const userInfo = JSON.parse(userInfoString);
+
+                // استدعاء كل الدوال لتحديث أجزاء الصفحة
+                updateUserInfo(userInfo);
+                await fetchCourseStats(userInfo); // await لضمان حساب التقدم العام بشكل صحيح
+                await fetchGoldenStats(userInfo);
+            }
+
+            function updateUserInfo(userInfo) {
+                const userMetadata = userInfo.user_metadata;
+                const displayName = (userMetadata.first_name && userMetadata.last_name) 
+                    ? `${userMetadata.first_name} ${userMetadata.last_name}` 
+                    : userInfo.email;
+
+                const userDisplayNameElement = document.getElementById('user-display-name');
+                const headerUserNameElement = document.getElementById('header-user-name');
+                if (userDisplayNameElement) userDisplayNameElement.textContent = displayName;
+                if (headerUserNameElement) headerUserNameElement.textContent = displayName;
+            }
+
+            async function fetchCourseStats(userInfo) {
+                // جلب عدد المسارات الجارية
+                const { count: inProgressCount, error: inProgressError } = await supabaseClient
+                    .from('enrollments').select('*', { count: 'exact', head: true })
+                    .eq('user_id', userInfo.id).eq('status', 'in_progress');
+
+                // جلب عدد المسارات المكتملة
+                const { count: completedCount, error: completedError } = await supabaseClient
+                    .from('enrollments').select('*', { count: 'exact', head: true })
+                    .eq('user_id', userInfo.id).eq('status', 'completed');
+                    
+                // جلب العدد الكلي للمسارات
+                const { count: totalCoursesCount, error: totalCoursesError } = await supabaseClient
+                    .from('courses').select('*', { count: 'exact', head: true });
+
+                if (inProgressError || completedError || totalCoursesError) {
+                    console.error('خطأ في جلب إحصائيات المسارات:', inProgressError || completedError || totalCoursesError);
+                    return;
+                }
+
+                const remainingCount = totalCoursesCount - (inProgressCount + completedCount);
+
+                document.getElementById('completed-courses-count').textContent = completedCount;
+                document.getElementById('inprogress-courses-count').textContent = inProgressCount;
+                document.getElementById('remaining-courses-count').textContent = Math.max(0, remainingCount);
+            }
+
+            async function fetchGoldenStats(userInfo) {
+                // جلب XP
+                const { data: xpData, error: xpError } = await supabaseClient
+                    .from('quiz_attempts').select('xp_earned').eq('user_id', userInfo.id);
+                
+                // جلب عدد الاختبارات
+                const { count: quizzesCount, error: quizError } = await supabaseClient
+                    .from('quiz_attempts').select('*', { count: 'exact', head: true }).eq('user_id', userInfo.id);
+
+                // جلب الدروس المكتملة لحساب ساعات الدراسة والتقدم
+                const { data: completedLessonsData, error: lessonsError, count: completedLessonsCount } = await supabaseClient
+                    .from('lesson_progress').select('lessons(duration_in_minutes)', { count: 'exact' }).eq('user_id', userInfo.id);
+                
+                // جلب العدد الإجمالي للدروس
+                const { count: totalLessonsCount, error: totalLessonsError } = await supabaseClient
+                    .from('lessons').select('id', { count: 'exact' });
+
+                // التعامل مع الأخطاء
+                if (xpError || quizError || lessonsError || totalLessonsError) {
+                    console.error('Error fetching golden stats', xpError || quizError || lessonsError || totalLessonsError);
+                    return;
+                }
+
+                // حساب وعرض XP
+                const totalXp = xpData.reduce((sum, attempt) => sum + attempt.xp_earned, 0);
+                document.getElementById('user-xp').textContent = `${totalXp} XP`;
+
+                // حساب وعرض التقدم العام
+                const progressPercentage = (totalLessonsCount > 0) ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
+                document.getElementById('user-progress-text').textContent = `${progressPercentage}%`;
+                document.getElementById('user-progress-bar').style.width = `${progressPercentage}%`;
+
+                // تحديث الكروت الذهبية
+                document.getElementById('certificates-count').textContent = document.getElementById('completed-courses-count').textContent; // عدد الشهادات = عدد الكورسات المكتملة
+                document.getElementById('quizzes-count').textContent = quizzesCount;
+                const totalMinutes = completedLessonsData.reduce((sum, progress) => sum + (progress.lessons ? progress.lessons.duration_in_minutes : 0), 0);
+                const totalHours = Math.floor(totalMinutes / 60);
+                document.getElementById('study-hours-count').textContent = totalHours;
+            }
+
+            // تشغيل كل شيء
+            initializeDashboard();
+        });
+    </script>
+</body>
+</html>

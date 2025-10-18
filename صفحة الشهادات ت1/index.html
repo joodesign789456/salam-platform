@@ -1,0 +1,3052 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الشهادات - منصة سلام</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* نفس أنماط صفحة الخطة التعليمية */
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --primary: #1a1f36;
+            --secondary: #2d3561;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --info: #3b82f6;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --gold: #FFD700;
+            --gold-light: #FFED4E;
+            --gold-dark: #B8860B;
+            --header-height: 80px;
+            --header-height-mobile: 60px;
+        }
+        /* الوضع المضيء */
+        body.light-mode {
+            --primary: #fdfbf7;
+            --secondary: #ffffff;
+            --accent: #5F0F40;
+            --accent-light: #7D2E5C;
+            --success: #16a34a;
+            --info: #2563eb;
+            --danger: #dc2626;
+            --text-primary: #2a2a2a;
+            --text-secondary: #5c5c5c;
+            --text-muted: #9a9a9a;
+            --border: rgba(42, 42, 42, 0.1);
+            --shadow: rgba(95, 15, 64, 0.08);
+            --gold: var(--accent);
+            --gold-light: var(--accent-light);
+            --gold-dark: #4b0c32;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+            body.light-mode {
+                background: linear-gradient(135deg, var(--primary) 0%, #fefefe 100%);
+            }
+        /* خلفية فاخرة */
+        .luxury-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 25% 25%, rgba(245, 158, 11, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-bg {
+            background: radial-gradient(circle at 25% 25%, rgba(95, 15, 64, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(95, 15, 64, 0.05) 0%, transparent 50%);
+        }
+        /* الهيدر الفاخر */
+        .luxury-header {
+            height: var(--header-height);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-header {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .luxury-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(245, 158, 11, 0.1) 90deg, transparent 180deg, rgba(59, 130, 246, 0.1) 270deg, transparent 360deg );
+            animation: header-glow 20s linear infinite;
+            opacity: 0.5;
+        }
+
+        body.light-mode .luxury-header::before {
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(95, 15, 64, 0.1) 90deg, transparent 180deg, rgba(95, 15, 64, 0.1) 270deg, transparent 360deg );
+        }
+
+        @keyframes header-glow {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding: 1rem 1rem;
+        }
+        /* شعار المنصة */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-container {
+            position: relative;
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--accent-light));
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4), 0 0 30px rgba(245, 158, 11, 0.2);
+            animation: logo-pulse 3s ease-in-out infinite;
+        }
+
+        body.light-mode .logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        @keyframes logo-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .logo-icon {
+            position: absolute;
+            inset: 2px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.2rem;
+        }
+
+        body.light-mode .logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .logo-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            margin-top: -2px;
+        }
+
+        body.light-mode .logo-subtitle {
+            color: var(--text-secondary);
+            text-shadow: none;
+        }
+        /* أدوات التحكم */
+        .tools-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-tools {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .control-tools {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .control-btn::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), transparent);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .control-btn:hover::before {
+                opacity: 1;
+            }
+
+            .control-btn:hover {
+                color: var(--gold-light);
+                transform: translateY(-2px);
+            }
+        /* زر PRO */
+        .pro-section {
+            position: relative;
+        }
+
+        .pro-button {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem 0.75rem;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--primary);
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4), 0 0 25px rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .pro-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .pro-button:hover::before {
+                left: 100%;
+            }
+
+            .pro-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6), 0 0 35px rgba(255, 215, 0, 0.3);
+            }
+
+        body.light-mode .pro-button {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+            body.light-mode .pro-button:hover {
+                box-shadow: 0 6px 25px var(--shadow);
+            }
+
+        .pro-crown {
+            animation: crown-float 2s ease-in-out infinite;
+        }
+
+        @keyframes crown-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+        /* الإشعارات */
+        .notification-section {
+            position: relative;
+        }
+
+        .notification-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        body.light-mode .notification-btn {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .notification-btn:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+            animation: notification-pulse 2s ease-in-out infinite;
+        }
+
+        body.light-mode .notification-badge {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        @keyframes notification-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        /* المستخدم */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-section {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .user-section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .user-section:hover {
+            background: rgba(95, 15, 64, 0.08);
+            border-color: rgba(95, 15, 64, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.7rem;
+        }
+
+        .user-status {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        body.light-mode .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(245, 158, 11, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-avatar {
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .user-avatar:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+        /* زر القائمة */
+        .menu-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .menu-toggle {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+        }
+
+        body.light-mode .menu-toggle:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+        /* القائمة الجانبية */
+        .plan-sidebar {
+            position: fixed;
+            top: var(--header-height-mobile);
+            right: 0;
+            width: 280px;
+            height: calc(100vh - var(--header-height-mobile));
+            background: linear-gradient(180deg, rgba(26, 31, 54, 0.98) 0%, rgba(15, 23, 42, 0.99) 100%);
+            border-left: 1px solid var(--border);
+            box-shadow: -4px 0 30px var(--shadow);
+            z-index: 999;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        body.light-mode .plan-sidebar {
+            background: linear-gradient(180deg, #fdfbf7 0%, #fcf9f4 100%);
+        }
+
+        .plan-sidebar.active {
+            transform: translateX(0);
+        }
+
+        /* طبقة تغميق عند فتح القائمة */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 998;
+            display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+
+        .sidebar-content {
+            padding: 1.5rem;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-item {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            height: 100%;
+            text-decoration: none;
+            color: inherit;
+        }
+
+            .sidebar-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateX(-5px);
+            }
+
+            .sidebar-item.active {
+                background: rgba(245, 158, 11, 0.2);
+                border-right: 3px solid var(--accent);
+            }
+
+            .sidebar-item i {
+                width: 20px;
+                color: var(--text-secondary);
+            }
+
+            .sidebar-item.active i {
+                color: var(--accent);
+            }
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-right: 0;
+            padding: 2rem;
+            margin-top: var(--header-height);
+            transition: margin-right 0.3s ease;
+        }
+
+        /* الفوتر */
+        .luxury-footer {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-footer {
+            background: #f9f6f1;
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(to left, var(--accent-light), var(--accent)) 1;
+            box-shadow: 0 -10px 30px -15px var(--shadow);
+        }
+
+        .luxury-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(245, 158, 11, 0.03) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(59, 130, 246, 0.03) 50%, transparent 70%);
+            animation: footer-bg-move 30s linear infinite;
+        }
+
+        body.light-mode .luxury-footer::before {
+            background: linear-gradient(45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%);
+        }
+
+        @keyframes footer-bg-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .footer-content {
+            position: relative;
+            z-index: 10;
+            padding: 2rem 1rem 1rem;
+        }
+
+        .footer-logo-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .footer-logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-logo-bg {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3);
+            position: relative;
+            animation: footer-logo-pulse 4s ease-in-out infinite;
+        }
+
+        body.light-mode .footer-logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        @keyframes footer-logo-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .footer-logo-icon {
+            position: absolute;
+            inset: 3px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+
+        body.light-mode .footer-logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .footer-logo-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.light-mode .footer-logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-tagline {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .footer-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section {
+            text-align: right;
+        }
+
+        .footer-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.light-mode .footer-section-title {
+            color: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold-light);
+            transform: translateX(-5px);
+        }
+
+        body.light-mode .footer-links a:hover {
+            color: var(--accent-light);
+        }
+
+        .footer-links a i {
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .contact-info i {
+            width: 20px;
+            color: var(--gold);
+        }
+
+        .social-section {
+            text-align: center;
+        }
+
+        .social-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .luxury-social {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .luxury-social:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow);
+            border-color: var(--gold);
+        }
+
+        .luxury-social i {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .luxury-social:hover i {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .footer-copyright {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        body.light-mode .footer-copyright {
+            color: var(--text-secondary);
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-bottom-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-bottom-links a:hover {
+            color: var(--gold);
+        }
+
+        body.light-mode .footer-bottom-links a {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        body.light-mode .footer-bottom-links a:hover {
+            color: var(--accent);
+        }
+
+        /* التجاوب */
+        @media (max-width: 768px) {
+            .footer-sections {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .footer-section {
+                text-align: center !important;
+            }
+
+            .social-icons {
+                justify-content: center !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .footer-sections {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Modal PRO */
+        .pro-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .pro-modal.active {
+            display: flex;
+        }
+
+        .pro-modal-content {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 1rem;
+            max-width: 600px;
+            width: 100%;
+            padding: 2rem;
+            position: relative;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalAppear 0.3s ease-out;
+        }
+
+        body.light-mode .pro-modal-content {
+            background: var(--secondary);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .pro-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .pro-modal-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.light-mode .pro-modal-title {
+            color: var(--accent);
+        }
+
+        .pro-modal-close {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .pro-modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        body.light-mode .pro-modal-close {
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+        }
+
+        body.light-mode .pro-modal-close:hover {
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .pro-modal-body {
+            margin-bottom: 2rem;
+        }
+
+        .pro-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pro-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .pro-feature i {
+            color: var(--gold);
+            margin-top: 0.25rem;
+        }
+
+        body.light-mode .pro-feature i {
+            color: var(--accent);
+        }
+
+        .pro-modal-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pro-modal-btn {
+            padding: 0.8rem 2rem;
+            border-radius: 0.6rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 0.9rem;
+        }
+
+        .pro-modal-btn.primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--primary);
+        }
+
+        .pro-modal-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        body.light-mode .pro-modal-btn.primary {
+            color: white;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-radius: 12px;
+            border: none;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+        }
+
+        body.light-mode .pro-modal-btn.primary:hover {
+            box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+        }
+
+        .pro-modal-btn.secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .pro-modal-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .pro-modal-btn.secondary {
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+        }
+
+        body.light-mode .pro-modal-btn.secondary:hover {
+            background: transparent;
+            box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+        }
+
+            .main-content.sidebar-open {
+                margin-right: 280px;
+            }
+        /* البطاقات */
+        .luxury-card {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.8) 0%, rgba(45, 53, 97, 0.6) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .luxury-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        body.light-mode .luxury-card:hover {
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+        /* الشهادات */
+        .certificates-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .certificates-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .certificates-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .certificates-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+            .certificates-btn.primary {
+                background: var(--accent);
+                color: var(--primary);
+            }
+
+                .certificates-btn.primary:hover {
+                    background: var(--accent-light);
+                }
+
+            .certificates-btn.secondary {
+                background: transparent;
+                color: var(--text-secondary);
+                border: 1px solid var(--border);
+            }
+
+                .certificates-btn.secondary:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+
+        .certificates-filter {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.25rem;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+            .certificates-filter button {
+                background: none;
+                border: none;
+                color: var(--text-secondary);
+                padding: 0.5rem 1rem;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                .certificates-filter button.active {
+                    background: rgba(245, 158, 11, 0.2);
+                    color: var(--accent);
+                }
+
+                .certificates-filter button:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+        /* قائمة الشهادات */
+        .certificates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .certificate-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .certificate-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateY(-2px);
+            }
+
+        .certificate-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .certificate-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+        }
+
+        .certificate-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .certificate-details {
+            margin-bottom: 1rem;
+        }
+
+        .certificate-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+            .certificate-detail i {
+                color: var(--accent);
+            }
+
+        .certificate-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .certificate-action {
+            flex: 1;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+            .certificate-action.primary {
+                background: rgba(245, 158, 11, 0.2);
+                color: var(--accent);
+            }
+
+                .certificate-action.primary:hover {
+                    background: rgba(245, 158, 11, 0.3);
+                }
+
+            .certificate-action.secondary {
+                background: rgba(255, 255, 255, 0.05);
+                color: var(--text-secondary);
+                border: 1px solid var(--border);
+            }
+
+                .certificate-action.secondary:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+        /* إحصائيات الشهادات */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+            .stat-card:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateY(-2px);
+            }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+            .stat-icon.total {
+                background: rgba(59, 130, 246, 0.2);
+                color: var(--info);
+            }
+
+            .stat-icon.completed {
+                background: rgba(16, 185, 129, 0.2);
+                color: var(--success);
+            }
+
+            .stat-icon.pending {
+                background: rgba(245, 158, 11, 0.2);
+                color: var(--accent);
+            }
+
+            .stat-icon.shared {
+                background: rgba(139, 92, 246, 0.2);
+                color: #8b5cf6;
+            }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        /* نافذة عرض الشهادة */
+        .certificate-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .certificate-modal-content {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalAppear 0.3s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .certificate-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .certificate-modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .certificate-modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+            .certificate-modal-close:hover {
+                background: rgba(255, 255, 255, 0.2);
+                color: var(--text-primary);
+            }
+
+        .certificate-preview {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+            .certificate-preview h2 {
+                font-size: 1.8rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+                color: #1a1f36;
+            }
+
+            .certificate-preview .recipient {
+                font-size: 1.2rem;
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+            }
+
+            .certificate-preview .course {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .certificate-preview .date {
+                font-size: 0.9rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .certificate-preview .signature {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 2rem;
+            }
+
+                .certificate-preview .signature div {
+                    text-align: center;
+                }
+
+                .certificate-preview .signature .name {
+                    font-weight: 600;
+                    margin-bottom: 0.25rem;
+                }
+
+                .certificate-preview .signature .title {
+                    font-size: 0.8rem;
+                }
+
+        .certificate-modal-footer {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .certificate-modal-btn {
+            padding: 0.8rem 2rem;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+            .certificate-modal-btn.primary {
+                background: linear-gradient(135deg, var(--gold), var(--gold-light));
+                color: var(--primary);
+            }
+
+                .certificate-modal-btn.primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+                }
+
+            .certificate-modal-btn.secondary {
+                background: transparent;
+                color: var(--text-secondary);
+                border: 1px solid var(--border);
+            }
+
+                .certificate-modal-btn.secondary:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+        /* التجاوب */
+        @media (max-width: 1024px) {
+            .header-content {
+                padding: 1rem 0.75rem;
+            }
+
+            .logo-section {
+                gap: 0.5rem;
+            }
+
+            .logo-container {
+                width: 36px;
+                height: 36px;
+            }
+
+            .logo-text {
+                font-size: 1.1rem;
+            }
+
+            .logo-subtitle {
+                font-size: 0.65rem;
+            }
+
+            .control-tools {
+                gap: 0.2rem;
+                padding: 0.2rem;
+            }
+
+            .control-btn {
+                width: 30px;
+                height: 30px;
+            }
+
+            .pro-button {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.65rem;
+            }
+
+            .notification-btn {
+                width: 34px;
+                height: 34px;
+            }
+
+            .user-section {
+                padding: 0.2rem 0.4rem;
+                gap: 0.4rem;
+            }
+
+            .user-avatar {
+                width: 30px;
+                height: 30px;
+            }
+
+            .user-name {
+                font-size: 0.65rem;
+            }
+
+            .user-status {
+                font-size: 0.55rem;
+            }
+
+            .main-content {
+                padding: 1.5rem;
+            }
+
+            .certificates-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .stat-card {
+                padding: 1.25rem;
+            }
+
+            .stat-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+
+            .stat-label {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .luxury-header {
+                height: var(--header-height-mobile);
+            }
+
+            .header-content {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .logo-container {
+                width: 32px;
+                height: 32px;
+            }
+
+            .logo-text {
+                font-size: 1rem;
+            }
+
+            .logo-subtitle {
+                font-size: 0.6rem;
+            }
+
+            .control-tools {
+                display: none;
+            }
+
+            .pro-button {
+                padding: 0.35rem 0.5rem;
+                font-size: 0.6rem;
+            }
+
+            .notification-btn {
+                width: 32px;
+                height: 32px;
+            }
+
+            .notification-badge {
+                width: 14px;
+                height: 14px;
+                font-size: 0.5rem;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .plan-sidebar {
+                width: 100%;
+                transform: translateX(100%);
+            }
+
+            .main-content {
+                padding: 1rem;
+                margin-top: var(--header-height-mobile);
+            }
+
+            .certificates-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .certificates-title {
+                font-size: 1.3rem;
+            }
+
+            .certificates-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .certificates-filter {
+                flex: 1;
+                justify-content: center;
+            }
+
+                .certificates-filter button {
+                    padding: 0.4rem 0.8rem;
+                    font-size: 0.85rem;
+                }
+
+            .certificates-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .certificates-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .certificate-item {
+                padding: 1.25rem;
+            }
+
+            .certificate-header {
+                gap: 0.75rem;
+            }
+
+            .certificate-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+
+            .certificate-title {
+                font-size: 1rem;
+            }
+
+            .certificate-detail {
+                font-size: 0.85rem;
+            }
+
+            .certificate-action {
+                padding: 0.4rem;
+                font-size: 0.85rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .stat-card {
+                padding: 1rem;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+
+            .stat-value {
+                font-size: 1.6rem;
+            }
+
+            .stat-label {
+                font-size: 0.8rem;
+            }
+
+            .certificate-modal-content {
+                padding: 1.5rem;
+            }
+
+            .certificate-modal-title {
+                font-size: 1.3rem;
+            }
+
+            .certificate-preview {
+                padding: 1.5rem;
+            }
+
+                .certificate-preview h2 {
+                    font-size: 1.5rem;
+                }
+
+                .certificate-preview .recipient {
+                    font-size: 1.1rem;
+                }
+
+                .certificate-preview .signature {
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+
+            .certificate-modal-footer {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .certificate-modal-btn {
+                width: 100%;
+                padding: 0.7rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .logo-container {
+                width: 28px;
+                height: 28px;
+            }
+
+            .logo-text {
+                font-size: 0.9rem;
+            }
+
+            .pro-button {
+                padding: 0.3rem 0.4rem;
+                font-size: 0.55rem;
+            }
+
+            .notification-btn {
+                width: 30px;
+                height: 30px;
+            }
+
+            .main-content {
+                padding: 0.75rem;
+            }
+
+            .certificates-title {
+                font-size: 1.2rem;
+            }
+
+            .certificates-filter {
+                gap: 0.25rem;
+                padding: 0.2rem;
+            }
+
+                .certificates-filter button {
+                    padding: 0.35rem 0.7rem;
+                    font-size: 0.8rem;
+                }
+
+            .certificates-btn {
+                padding: 0.35rem 0.7rem;
+                font-size: 0.8rem;
+            }
+
+            .certificate-item {
+                padding: 1rem;
+            }
+
+            .certificate-header {
+                gap: 0.5rem;
+            }
+
+            .certificate-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+
+            .certificate-title {
+                font-size: 0.95rem;
+            }
+
+            .certificate-detail {
+                font-size: 0.8rem;
+                margin-bottom: 0.4rem;
+            }
+
+            .certificate-action {
+                padding: 0.35rem;
+                font-size: 0.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .stat-card {
+                padding: 0.9rem;
+            }
+
+            .stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1.1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+            }
+
+            .certificate-modal-content {
+                padding: 1rem;
+            }
+
+            .certificate-modal-title {
+                font-size: 1.2rem;
+            }
+
+            .certificate-preview {
+                padding: 1rem;
+            }
+
+                .certificate-preview h2 {
+                    font-size: 1.3rem;
+                }
+
+                .certificate-preview .recipient {
+                    font-size: 1rem;
+                }
+        }
+
+        @media (min-width: 1025px) {
+            .plan-sidebar {
+                transform: translateX(0);
+                top: var(--header-height);
+                height: calc(100vh - var(--header-height));
+            }
+
+            .main-content {
+                margin-right: 280px;
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+        }
+        /* تأثيرات الحركة */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            }
+        }
+
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* وضع قيد الإنشاء: إظهار شاشة "قريباً" وإخفاء باقي المحتوى */
+        body.coming-soon-active .main-content > *:not(.coming-soon-section) { display: none !important; }
+        .coming-soon-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            min-height: calc(100vh - var(--header-height));
+            text-align: center;
+        }
+        .coming-soon-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            font-weight: 700;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.2);
+        }
+        .coming-soon-card {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.75), rgba(45, 53, 97, 0.6));
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--shadow);
+            padding: 2rem;
+            max-width: 720px;
+            width: 100%;
+        }
+        body.light-mode .coming-soon-card { background: var(--secondary); box-shadow: 0 8px 24px var(--shadow); }
+        .coming-soon-title { font-size: 1.6rem; font-weight: 900; color: var(--text-primary); margin: 0.25rem 0 0.5rem; }
+        .coming-soon-subtitle { color: var(--text-secondary); line-height: 1.8; }
+        .coming-soon-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+        .coming-btn { padding: 0.7rem 1.2rem; border-radius: 10px; border: 1px solid var(--border); color: var(--text-secondary); background: rgba(255,255,255,0.05); cursor: pointer; transition: all 0.3s ease; }
+        .coming-btn:hover { background: rgba(255,255,255,0.1); }
+        .coming-btn.primary { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--primary); border: none; font-weight: 800; }
+        body.light-mode .coming-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: #fff; }
+
+        /* تحسينات الموبايل لقسم "قريباً" */
+        @media (max-width: 640px) {
+            .coming-soon-section { padding: 1rem; min-height: 100dvh; }
+            .coming-soon-card { padding: 1.25rem; border-radius: 12px; max-width: 95vw; }
+            .coming-soon-title { font-size: 1.25rem; }
+            .coming-soon-subtitle { font-size: 0.95rem; line-height: 1.7; }
+            .coming-soon-actions { gap: 0.5rem; }
+            .coming-btn { width: 100%; padding: 0.8rem 1rem; font-weight: 700; }
+            .coming-soon-badge { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+        }
+
+        /* إخفاء كل العناصر الأخرى أثناء وضع "قريباً" */
+        body.coming-soon-active .luxury-header,
+        body.coming-soon-active .plan-sidebar,
+        body.coming-soon-active .sidebar-overlay,
+        body.coming-soon-active .luxury-footer { display: none !important; }
+        body.coming-soon-active .main-content { margin: 0 !important; padding: 3.5rem 2rem 2rem !important; }
+
+        /* شريط علوي "قريباً" بعرض الصفحة */
+        .coming-soon-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1100;
+            width: 100%;
+            padding: 0.6rem 1rem;
+            background: linear-gradient(90deg, rgba(245,158,11,0.95), rgba(251,191,36,0.95));
+            color: #1a1f36;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            box-shadow: 0 6px 20px rgba(245,158,11,0.35);
+            overflow: hidden;
+            z-index: 1001;
+        }
+        .coming-soon-banner .banner-content { position: relative; z-index: 2; white-space: nowrap; }
+        .coming-soon-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -30%;
+            width: 60%; height: 100%;
+            background: linear-gradient(110deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%);
+            transform: skewX(-20deg);
+            animation: banner-shine-cert 3.2s linear infinite;
+        }
+        @keyframes banner-shine-cert {
+            0% { left: -30%; }
+            100% { left: 130%; }
+        }
+    </style>
+</head>
+<body class="no-select">
+    <div class="luxury-bg"></div>
+        <!-- شريط قريباً -->
+        <div class="coming-soon-banner"><div class="banner-content">قريباً</div></div>
+    <!-- الهيدر الثابت -->
+    <header class="luxury-header">
+        <div class="header-content flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text">منصة سلام</span>
+                        <div class="logo-subtitle">طريقك نحو التفوق</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="control-tools hidden sm:flex">
+                    <button class="control-btn" title="إعادة تعيين" aria-label="إعادة تعيين">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="theme-toggle-header" onclick="toggleTheme()" title="الوضع المظلم/المضيء" aria-label="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="pro-section">
+                    <button id="proButton" class="pro-button" aria-label="ترقية إلى PRO">
+                        <i class="fas fa-crown pro-crown"></i>
+                        <span>PRO</span>
+                    </button>
+                </div>
+                <div class="notification-section">
+                    <button class="notification-btn" aria-label="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" aria-hidden="true">3</span>
+                    </button>
+                </div>
+                <div class="user-section">
+                    <div class="user-info">
+                        <span class="user-name" id="header-user-name">أحمد محمد</span>
+                        <span class="user-status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            متصل
+                        </span>
+                    </div>
+                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- طبقة التغميق -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- القائمة الجانبية -->
+    <aside class="plan-sidebar" id="planSidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">التنقل</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../داشبورد/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-home"></i>
+                            <span>الصفحة الرئيسية</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../الخطة التعليمية/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الخطة التعليمية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">المسارات التعليمية</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../كورسات الخطة التعليمية/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>كورسات الخطة التعليمية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">أدوات الخطة</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../صفحة جدول الدراسة ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>جدول الدراسة</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة التقدم الشهري ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-chart-line"></i>
+                            <span>التقدم الشهري</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة الأهداف ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-bullseye"></i>
+                            <span>الأهداف</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item active">
+                        <a href="../صفحة الشهادات ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-certificate"></i>
+                            <span>الشهادات</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">التقييمات</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../صفحة الاختبارات القصيرة ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>الاختبارات القصيرة</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة الاختبارات النهائية ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الاختبارات النهائية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content" id="mainContent">
+        <!-- شاشة قيد الإنشاء للشهادات -->
+        <section class="coming-soon-section">
+            <span class="coming-soon-badge"><i class="fas fa-sparkles"></i> قريباً</span>
+            <div class="coming-soon-card">
+                <div style="display:flex;justify-content:center;margin-bottom:0.75rem;">
+                    <div class="footer-logo-bg" style="width:56px;height:56px;border-radius:14px;position:relative;">
+                        <div class="footer-logo-icon" style="inset:3px;position:absolute;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--gold);"><i class="fas fa-certificate"></i></div>
+                    </div>
+                </div>
+                <h2 class="coming-soon-title">الشهادات — قريباً بتصميم مميز</h2>
+                <p class="coming-soon-subtitle">نعيد ابتكار صفحة الشهادات بتصميم حديث، تحميل فوري، ومشاركة أنيقة عبر الشبكات الاجتماعية بخيارات تخصيص متعددة.</p>
+                <div class="coming-soon-actions">
+                    <button class="coming-btn primary" onclick="window.location.href='../داشبورد/index.html'"><i class="fas fa-home"></i> عودة للداشبورد</button>
+                    <button class="coming-btn" onclick="window.location.href='../الخطة التعليمية/index.html'"><i class="fas fa-graduation-cap"></i> الخطة التعليمية</button>
+                </div>
+            </div>
+        </section>
+        <div class="certificates-header">
+            <h1 class="certificates-title">
+                <i class="fas fa-certificate ml-2"></i>
+                الشهادات
+            </h1>
+            <div class="certificates-controls">
+                <div class="certificates-filter">
+                    <button class="active" onclick="filterCertificates('all')">الكل</button>
+                    <button onclick="filterCertificates('completed')">مكتملة</button>
+                    <button onclick="filterCertificates('pending')">قيد الإنجاز</button>
+                </div>
+                <button class="certificates-btn secondary" onclick="shareAllCertificates()">
+                    <i class="fas fa-share-alt"></i>
+                    <span>مشاركة الكل</span>
+                </button>
+            </div>
+        </div>
+        <!-- إحصائيات الشهادات -->
+        <div class="stats-grid">
+            <div class="luxury-card stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <div class="stat-value">8</div>
+                <div class="stat-label">إجمالي الشهادات</div>
+            </div>
+            <div class="luxury-card stat-card">
+                <div class="stat-icon completed">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value">5</div>
+                <div class="stat-label">الشهادات المكتملة</div>
+            </div>
+            <div class="luxury-card stat-card">
+                <div class="stat-icon pending">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value">3</div>
+                <div class="stat-label">قيد الإنجاز</div>
+            </div>
+            <div class="luxury-card stat-card">
+                <div class="stat-icon shared">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">مرات المشاركة</div>
+            </div>
+        </div>
+        <!-- قائمة الشهادات -->
+        <div class="certificates-grid" id="certificatesGrid">
+            <!-- شهادة 1 -->
+            <div class="luxury-card certificate-item" data-status="completed" onclick="viewCertificate('physics-basic')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div class="certificate-title">أساسيات الفيزياء</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الإصدار: 28 أبريل 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-percentage"></i>
+                        <span>الدرجة: 92%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. أحمد خالد</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="downloadCertificate('physics-basic', event)">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('physics-basic', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 2 -->
+            <div class="luxury-card certificate-item" data-status="completed" onclick="viewCertificate('chemistry-general')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="certificate-title">الكيمياء العامة</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الإصدار: 5 مايو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-percentage"></i>
+                        <span>الدرجة: 85%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. سارة محمد</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="downloadCertificate('chemistry-general', event)">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('chemistry-general', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 3 -->
+            <div class="luxury-card certificate-item" data-status="completed" onclick="viewCertificate('math-advanced')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="certificate-title">الرياضيات المتقدمة</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الإصدار: 12 مايو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-percentage"></i>
+                        <span>الدرجة: 88%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. محمد علي</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="downloadCertificate('math-advanced', event)">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('math-advanced', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 4 -->
+            <div class="luxury-card certificate-item" data-status="completed" onclick="viewCertificate('biology-intro')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-dna"></i>
+                    </div>
+                    <div class="certificate-title">مقدمة في الأحياء</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الإصدار: 18 مايو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-percentage"></i>
+                        <span>الدرجة: 90%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. فاطمة أحمد</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="downloadCertificate('biology-intro', event)">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('biology-intro', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 5 -->
+            <div class="luxury-card certificate-item" data-status="completed" onclick="viewCertificate('problem-solving')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="certificate-title">حل المشكلات</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الإصدار: 22 مايو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-percentage"></i>
+                        <span>الدرجة: 95%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. خالد عبدالله</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="downloadCertificate('problem-solving', event)">
+                        <i class="fas fa-download"></i>
+                        <span>تحميل</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('problem-solving', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 6 -->
+            <div class="luxury-card certificate-item" data-status="pending" onclick="viewCertificate('physics-advanced')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div class="certificate-title">الفيزياء المتقدمة</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الاستحقاق: 15 يونيو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-chart-line"></i>
+                        <span>التقدم: 65%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. أحمد خالد</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="continueCourse('physics-advanced', event)">
+                        <i class="fas fa-play"></i>
+                        <span>استمر</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('physics-advanced', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 7 -->
+            <div class="luxury-card certificate-item" data-status="pending" onclick="viewCertificate('research-methods')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-microscope"></i>
+                    </div>
+                    <div class="certificate-title">مناهج البحث العلمي</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الاستحقاق: 30 يونيو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-chart-line"></i>
+                        <span>التقدم: 40%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. نورة سالم</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="continueCourse('research-methods', event)">
+                        <i class="fas fa-play"></i>
+                        <span>استمر</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('research-methods', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+            <!-- شهادة 8 -->
+            <div class="luxury-card certificate-item" data-status="pending" onclick="viewCertificate('data-analysis')">
+                <div class="certificate-header">
+                    <div class="certificate-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="certificate-title">تحليل البيانات</div>
+                </div>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>تاريخ الاستحقاق: 20 يوليو 2023</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-chart-line"></i>
+                        <span>التقدم: 25%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>المدرب: د. عمر عبدالله</span>
+                    </div>
+                </div>
+                <div class="certificate-actions">
+                    <button class="certificate-action primary" onclick="continueCourse('data-analysis', event)">
+                        <i class="fas fa-play"></i>
+                        <span>استمر</span>
+                    </button>
+                    <button class="certificate-action secondary" onclick="shareCertificate('data-analysis', event)">
+                        <i class="fas fa-share-alt"></i>
+                        <span>مشاركة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- نافذة عرض الشهادة -->
+    <div class="certificate-modal" id="certificateModal">
+        <div class="certificate-modal-content">
+            <div class="certificate-modal-header">
+                <h2 class="certificate-modal-title" id="certificateModalTitle">عرض الشهادة</h2>
+                <button class="certificate-modal-close" onclick="closeCertificateModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="certificate-preview" id="certificatePreview">
+                <h2>شهادة إتمام دورة</h2>
+                <div class="recipient" id="user-display-name">يُشهد بأن الطالب: أحمد محمد</div>
+                <div class="course">قد أتم بنجاح دورة: أساسيات الفيزياء</div>
+                <div class="date">بتاريخ: 28 أبريل 2023</div>
+                <div class="grade">بدرجة: 92%</div>
+                <div class="signature">
+                    <div>
+                        <div class="name">د. أحمد خالد</div>
+                        <div class="title">مدرب الدورة</div>
+                    </div>
+                    <div>
+                        <div class="name">منصة سلام التعليمية</div>
+                        <div class="title">مؤسسة تعليمية معتمدة</div>
+                    </div>
+                </div>
+            </div>
+            <div class="certificate-modal-footer">
+                <button class="certificate-modal-btn secondary" onclick="closeCertificateModal()">إغلاق</button>
+                <button class="certificate-modal-btn primary" onclick="downloadFromModal()">تحميل الشهادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الفوتر -->
+    <footer class="luxury-footer">
+        <div class="footer-content">
+            <div class="footer-logo-section">
+                <div class="footer-logo-container">
+                    <div class="footer-logo-bg">
+                        <div class="footer-logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <span class="footer-logo-text">منصة سلام التعليمية</span>
+                </div>
+                <p class="footer-tagline">منصتك التعليمية الموثوقة للمستقبل</p>
+            </div>
+            <div class="footer-sections">
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        من نحن
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">عن المنصة</a></li>
+                        <li><a href="#">رؤيتنا ورسالتنا</a></li>
+                        <li><a href="#">فريق العمل</a></li>
+                        <li><a href="#">الشراكات</a></li>
+                        <li><a href="#">الوظائف</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-cogs"></i>
+                        خدماتنا
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">الكورسات التعليمية</a></li>
+                        <li><a href="#">الشهادات المعتمدة</a></li>
+                        <li><a href="#">التدريب المباشر</a></li>
+                        <li><a href="#">الاستشارات التعليمية</a></li>
+                        <li><a href="#">برامج المؤسسات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-headset"></i>
+                        الدعم الفني
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">مركز المساعدة</a></li>
+                        <li><a href="#">الأسئلة الشائعة</a></li>
+                        <li><a href="#">دليل المستخدم</a></li>
+                        <li><a href="#">تواصل معنا</a></li>
+                        <li><a href="#">الإبلاغ عن مشكلة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-phone-alt"></i>
+                        تواصل معنا
+                    </h3>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-phone"></i>
+                            <span>20100123456+</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-envelope"></i>
+                            <span>info@salam.edu.eg</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>القاهرة، جمهورية مصر العربية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="social-section">
+                <h3 class="social-title">تابعنا على وسائل التواصل الاجتماعي</h3>
+                <div class="social-icons">
+                    <div class="luxury-social whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="luxury-social youtube">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="luxury-social instagram">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="luxury-social facebook">
+                        <i class="fab fa-facebook"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2024 منصة سلام التعليمية. جميع الحقوق محفوظة.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">سياسة الخصوصية</a>
+                    <a href="#">الشروط والأحكام</a>
+                    <a href="#">سياسة الاسترداد</a>
+                    <a href="#">دليل الاستخدام</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal PRO -->
+    <div id="proModal" class="pro-modal">
+        <div class="pro-modal-content">
+            <div class="pro-modal-header">
+                <h2 class="pro-modal-title">
+                    <i class="fas fa-crown"></i>
+                    ترقية إلى PRO
+                </h2>
+                <button class="pro-modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="pro-modal-body">
+                <p>احصل على ميزات إضافية مع خطة PRO:</p>
+                <ul class="pro-features">
+                    <li class="pro-feature">
+                        <i class="fas fa-check"></i>
+                        <span>وصول غير محدود لجميع الكورسات</span>
+                    </li>
+                    <li class="pro-feature">
+                        <i class="fas fa-check"></i>
+                        <span>شهادات معتمدة</span>
+                    </li>
+                    <li class="pro-feature">
+                        <i class="fas fa-check"></i>
+                        <span>دعم فني 24/7</span>
+                    </li>
+                    <li class="pro-feature">
+                        <i class="fas fa-check"></i>
+                        <span>محتوى حصري</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="pro-modal-footer">
+                <button class="pro-modal-btn primary">اشترك الآن</button>
+                <button class="pro-modal-btn secondary">لاحقاً</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تفعيل وضع "قريباً" تلقائياً
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.classList.add('coming-soon-active');
+        });
+
+        // تبديل القائمة الجانبية
+        function toggleSidebar() {
+            const sidebar = document.getElementById('planSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-open');
+        }
+
+        // إغلاق القائمة عند النقر على التغميق
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            toggleSidebar();
+        });
+        // زر القائمة للموبايل
+        document.getElementById('mobileMenuToggle').addEventListener('click', function () {
+            toggleSidebar();
+        });
+        // وظائف القائمة الجانبية
+        function selectCourse(element, courseId) {
+            // تحديث العنصر النشط
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            // تحديث المحتوى بناءً على المادة المختارة
+            console.log('تم اختيار المادة:', courseId);
+            // إغلاق القائمة الجانبية في الموبايل
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+        function showTool(toolId) {
+            console.log('عرض الأداة:', toolId);
+            // إغلاق القائمة الجانبية في الموبايل
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+        function showAssessment(assessmentId) {
+            console.log('عرض التقييم:', assessmentId);
+            // إغلاق القائمة الجانبية في الموبايل
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+        // وظائف الشهادات
+        function filterCertificates(filter) {
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.certificates-filter button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            // فلترة الشهادات
+            const certificates = document.querySelectorAll('.certificate-item');
+            certificates.forEach(certificate => {
+                if (filter === 'all') {
+                    certificate.style.display = 'block';
+                } else {
+                    const status = certificate.getAttribute('data-status');
+                    if (status === filter) {
+                        certificate.style.display = 'block';
+                    } else {
+                        certificate.style.display = 'none';
+                    }
+                }
+            });
+        }
+        function viewCertificate(certificateId) {
+            console.log('عرض الشهادة:', certificateId);
+            // تحديث محتوى نافذة العرض بناءً على الشهادة
+            const certificateData = {
+                'physics-basic': {
+                    title: 'أساسيات الفيزياء',
+                    recipient: 'أحمد محمد',
+                    course: 'أساسيات الفيزياء',
+                    date: '28 أبريل 2023',
+                    grade: '92%',
+                    instructor: 'د. أحمد خالد'
+                },
+                'chemistry-general': {
+                    title: 'الكيمياء العامة',
+                    recipient: 'أحمد محمد',
+                    course: 'الكيمياء العامة',
+                    date: '5 مايو 2023',
+                    grade: '85%',
+                    instructor: 'د. سارة محمد'
+                },
+                'math-advanced': {
+                    title: 'الرياضيات المتقدمة',
+                    recipient: 'أحمد محمد',
+                    course: 'الرياضيات المتقدمة',
+                    date: '12 مايو 2023',
+                    grade: '88%',
+                    instructor: 'د. محمد علي'
+                },
+                'biology-intro': {
+                    title: 'مقدمة في الأحياء',
+                    recipient: 'أحمد محمد',
+                    course: 'مقدمة في الأحياء',
+                    date: '18 مايو 2023',
+                    grade: '90%',
+                    instructor: 'د. فاطمة أحمد'
+                },
+                'problem-solving': {
+                    title: 'حل المشكلات',
+                    recipient: 'أحمد محمد',
+                    course: 'حل المشكلات',
+                    date: '22 مايو 2023',
+                    grade: '95%',
+                    instructor: 'د. خالد عبدالله'
+                },
+                'physics-advanced': {
+                    title: 'الفيزياء المتقدمة',
+                    recipient: 'أحمد محمد',
+                    course: 'الفيزياء المتقدمة',
+                    date: 'قيد الإنجاز',
+                    grade: '65%',
+                    instructor: 'د. أحمد خالد'
+                },
+                'research-methods': {
+                    title: 'مناهج البحث العلمي',
+                    recipient: 'أحمد محمد',
+                    course: 'مناهج البحث العلمي',
+                    date: 'قيد الإنجاز',
+                    grade: '40%',
+                    instructor: 'د. نورة سالم'
+                },
+                'data-analysis': {
+                    title: 'تحليل البيانات',
+                    recipient: 'أحمد محمد',
+                    course: 'تحليل البيانات',
+                    date: 'قيد الإنجاز',
+                    grade: '25%',
+                    instructor: 'د. عمر عبدالله'
+                }
+            };
+            const certificate = certificateData[certificateId];
+            if (certificate) {
+                document.getElementById('certificateModalTitle').textContent = certificate.title;
+                const preview = document.getElementById('certificatePreview');
+                preview.innerHTML = `
+                            <h2>شهادة إتمام دورة</h2>
+                            <div class="recipient">يُشهد بأن الطالب: ${certificate.recipient}</div>
+                            <div class="course">قد أتم بنجاح دورة: ${certificate.course}</div>
+                            <div class="date">بتاريخ: ${certificate.date}</div>
+                            <div class="grade">بدرجة: ${certificate.grade}</div>
+                            <div class="signature">
+                                <div>
+                                    <div class="name">${certificate.instructor}</div>
+                                    <div class="title">مدرب الدورة</div>
+                                </div>
+                                <div>
+                                    <div class="name">منصة سلام التعليمية</div>
+                                    <div class="title">مؤسسة تعليمية معتمدة</div>
+                                </div>
+                            </div>
+                        `;
+                document.getElementById('certificateModal').style.display = 'flex';
+            }
+        }
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').style.display = 'none';
+        }
+        function downloadCertificate(certificateId, event) {
+            event.stopPropagation();
+            console.log('تحميل الشهادة:', certificateId);
+            alert('جاري تحميل الشهادة...');
+        }
+        function downloadFromModal() {
+            alert('جاري تحميل الشهادة...');
+        }
+        function shareCertificate(certificateId, event) {
+            event.stopPropagation();
+            console.log('مشاركة الشهادة:', certificateId);
+            alert('جاري مشاركة الشهادة...');
+        }
+        function shareAllCertificates() {
+            console.log('مشاركة جميع الشهادات');
+            alert('جاري مشاركة جميع الشهادات...');
+        }
+        function continueCourse(courseId, event) {
+            event.stopPropagation();
+            console.log('الاستمرار في الدورة:', courseId);
+            alert('جاري تحويلك إلى صفحة الدورة...');
+        }
+        // تبديل الوضع المظلم/المضيء
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        // تحميل الوضع المحفوظ
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('themeIconHeader').classList.remove('fa-sun');
+                document.getElementById('themeIconHeader').classList.add('fa-moon');
+            }
+            // إظهار القائمة الجانبية في الشاشات الكبيرة
+            if (window.innerWidth > 768) {
+                document.getElementById('planSidebar').classList.add('active');
+                document.getElementById('mainContent').classList.add('sidebar-open');
+            }
+        });
+        // معالجة تغيير حجم الشاشة
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                document.getElementById('planSidebar').classList.add('active');
+                document.getElementById('mainContent').classList.add('sidebar-open');
+            } else {
+                document.getElementById('planSidebar').classList.remove('active');
+                document.getElementById('mainContent').classList.remove('sidebar-open');
+            }
+        });
+
+        // نظام PRO
+        const proButton = document.getElementById('proButton');
+        const proModal = document.getElementById('proModal');
+
+        // فتح Modal PRO
+        if (proButton) {
+            proButton.addEventListener('click', () => {
+                if (proModal) {
+                    proModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            });
+        }
+
+        // إغلاق Modal PRO
+        if (proModal) {
+            const closeProModal = proModal.querySelector('.pro-modal-close');
+            if (closeProModal) {
+                closeProModal.addEventListener('click', () => {
+                    proModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                });
+            }
+        }
+
+        // زر الإشعارات
+        const notificationBtn = document.querySelector('.notification-btn');
+        if (notificationBtn) {
+            notificationBtn.addEventListener('click', () => {
+                window.location.href = '../صفحة الإشعارات/index.html';
+            });
+        }
+
+        // قسم المستخدم - الانتقال للبروفايل
+        const userSection = document.querySelector('.user-section');
+        if (userSection) {
+            userSection.addEventListener('click', () => {
+                window.location.href = '../صفحة البروفايل/index.html';
+            });
+        }
+
+        // زر إعادة التعيين
+        const resetBtn = document.querySelector('.control-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                if (confirm('هل تريد إعادة تعيين جميع الإعدادات؟')) {
+                    location.reload();
+                }
+            });
+        }
+
+        // إغلاق Modal PRO عند الضغط على "لاحقاً"
+        const secondaryBtn = document.querySelector('.pro-modal-btn.secondary');
+        if (secondaryBtn) {
+            secondaryBtn.addEventListener('click', () => {
+                if (proModal) {
+                    proModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+    </script>
+
+    <script>
+        // انتظر حتى يتم تحميل كل عناصر الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. اقرأ بيانات المستخدم من الذاكرة المحلية
+            const userInfoString = localStorage.getItem('user_info');
+
+            // 2. تأكد من وجود بيانات
+            if (userInfoString) {
+                const userInfo = JSON.parse(userInfoString);
+                
+                // Supabase يخزن البيانات الإضافية مثل الاسم داخل user_metadata
+                const userMetadata = userInfo.user_metadata;
+
+                // 3. قم بتكوين الاسم الكامل
+                // استخدم الاسم الأول والأخير إذا كانا موجودين، وإلا استخدم البريد الإلكتروني
+                const displayName = (userMetadata.first_name && userMetadata.last_name) 
+                    ? `${userMetadata.first_name} ${userMetadata.last_name}` 
+                    : userInfo.email;
+
+                // 4. ابحث عن العناصر في الصفحة وقم بتحديثها
+                const userDisplayNameElement = document.getElementById('user-display-name');
+                const headerUserNameElement = document.getElementById('header-user-name');
+
+                if (userDisplayNameElement) {
+                    userDisplayNameElement.textContent = `يُشهد بأن الطالب: ${displayName}`;
+                }
+                if (headerUserNameElement) {
+                    headerUserNameElement.textContent = displayName;
+                }
+
+                console.log('تم تحديث الشهادات باسم:', displayName);
+            } else {
+                // في حالة عدم وجود بيانات مستخدم (ربما دخل الصفحة مباشرة)
+                console.log('لا يوجد مستخدم مسجل دخوله.');
+                // يمكننا لاحقاً إضافة كود هنا ليعيده إلى صفحة تسجيل الدخول
+                // window.location.href = '../تسجيل-دخول/index.html';
+            }
+        });
+    </script>
+</body>
+</html>

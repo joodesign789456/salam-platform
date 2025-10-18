@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النقاشات - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10/dist/framer-motion.js"></script>
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --accent-light: #1e4a72;
+            --accent-dark: #0a2a4a;
+            --text-primary: #e3e3e3;
+            --text-secondary: #b8b8b8;
+            --text-muted: #8a8a8a;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+        }
+
+        body {
+            background: var(--primary);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .chat-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 280px;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border);
+        }
+
+        .chat-sidebar {
+            background: var(--secondary);
+            border-left: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        .chat-main {
+            background: var(--primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-info {
+            background: var(--secondary);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+        }
+
+        /* Chat List Styles */
+        .chat-list {
+            padding: 1rem;
+        }
+
+        .chat-section-title {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 1.5rem 0 0.5rem 0;
+            padding: 0 0.5rem;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            margin: 0.25rem 0;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .chat-item:hover {
+            background: rgba(15, 52, 96, 0.1);
+            border-color: var(--accent);
+            transform: translateX(-2px);
+        }
+
+        .chat-item.active {
+            background: var(--accent);
+            border-color: var(--accent-light);
+        }
+
+        .chat-item::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 0;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: height 0.2s ease;
+        }
+
+        .chat-item:hover::before,
+        .chat-item.active::before {
+            height: 60%;
+        }
+
+        .chat-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin-left: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+            position: relative;
+        }
+
+        .chat-avatar.ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .chat-avatar.teacher {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .chat-avatar.group {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-last-message {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+
+        .chat-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .chat-unread {
+            background: var(--accent);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.75rem;
+            min-width: 1.25rem;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(15, 52, 96, 0.3);
+        }
+
+        .chat-unread.zero {
+            display: none;
+        }
+
+        /* Chat Window Styles */
+        .chat-window {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            background: var(--secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 70px;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .chat-header-avatar.ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .chat-header-avatar.teacher {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .chat-header-avatar.group {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .chat-header-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-header-details h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chat-header-details p {
+            margin: 0;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .chat-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chat-header-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .chat-header-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Message Area Styles */
+        .message-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            max-width: 70%;
+        }
+
+        .message.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.other {
+            align-self: flex-start;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .message-avatar.teacher {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .message-avatar.group {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.own .message-bubble {
+            background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent-light) 100%);
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message.other .message-bubble {
+            background: var(--secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message-sender {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .message-text {
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            align-self: flex-end;
+            margin-top: 0.25rem;
+        }
+
+        .message.own .message-time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Chat Input Styles */
+        .chat-input {
+            background: var(--secondary);
+            border-top: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-input-field {
+            flex: 1;
+            background: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(15, 52, 96, 0.2);
+        }
+
+        .chat-input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .chat-input-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .chat-input-btn.send {
+            background: var(--accent);
+            color: white;
+        }
+
+        .chat-input-btn.send:hover {
+            background: var(--accent-light);
+            transform: scale(1.05);
+        }
+
+        /* Placeholder Styles */
+        .placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            font-weight: 500;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .chat-container {
+                grid-template-columns: 280px 1fr 0;
+            }
+            
+            .chat-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            
+            .chat-sidebar {
+                height: 200px;
+                border-left: none;
+                border-bottom: 1px solid var(--border);
+            }
+            
+            .chat-list {
+                display: flex;
+                overflow-x: auto;
+                padding: 0.5rem;
+                gap: 0.5rem;
+            }
+            
+            .chat-item {
+                min-width: 200px;
+                flex-shrink: 0;
+            }
+
+            .chat-header {
+                padding: 0.75rem;
+                min-height: 60px;
+            }
+
+            .chat-header-avatar {
+                width: 36px;
+                height: 36px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .chat-input {
+                padding: 0.75rem;
+            }
+
+            .chat-input-field {
+                font-size: 1rem; /* منع التكبير في iOS */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-header-details h3 {
+                font-size: 0.875rem;
+            }
+
+            .chat-header-details p {
+                font-size: 0.7rem;
+            }
+
+            .message-bubble {
+                padding: 0.625rem 0.875rem;
+            }
+
+            .message-text {
+                font-size: 0.8rem;
+            }
+
+            .typing-indicator {
+                padding: 0.5rem 0.75rem;
+                margin: 0.25rem 0;
+            }
+
+            .typing-indicator-avatar {
+                width: 20px;
+                height: 20px;
+                font-size: 0.625rem;
+            }
+
+            .typing-indicator-text {
+                font-size: 0.75rem;
+            }
+
+            .typing-dot {
+                width: 4px;
+                height: 4px;
+            }
+        }
+
+        /* Scrollbar Styling */
+        .chat-sidebar::-webkit-scrollbar,
+        .chat-info::-webkit-scrollbar,
+        .message-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-sidebar::-webkit-scrollbar-track,
+        .chat-info::-webkit-scrollbar-track,
+        .message-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-sidebar::-webkit-scrollbar-thumb,
+        .chat-info::-webkit-scrollbar-thumb,
+        .message-area::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .chat-sidebar::-webkit-scrollbar-thumb:hover,
+        .chat-info::-webkit-scrollbar-thumb:hover,
+        .message-area::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Auto-scroll to bottom for new messages */
+        .message-area {
+            scroll-behavior: smooth;
+        }
+
+        /* Typing indicator animation */
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+            background: var(--secondary);
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            max-width: fit-content;
+        }
+
+        .typing-indicator-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .typing-indicator-avatar.ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .typing-indicator-avatar.teacher {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .typing-indicator-avatar.group {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .typing-indicator-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .typing-indicator-content {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-indicator-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* Typing indicator container */
+        .typing-indicator-container {
+            display: flex;
+            justify-content: flex-start;
+            padding: 0 1rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useReducer, useContext, createContext } = React;
+        const { motion, AnimatePresence } = Motion;
+
+        // Chat Context and Provider
+        const ChatContext = createContext(null);
+
+        // Initial dummy data for chats and messages
+        const initialChats = [
+            { 
+                id: 'ai1', type: 'ai', name: 'المساعد الذكي',
+                lastMessage: 'مرحباً! كيف يمكنني مساعدتك اليوم؟', unread: 1, time: 'الآن'
+            },
+            { 
+                id: 't1', type: 'teacher', name: 'أ. أحمد علي',
+                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face',
+                lastMessage: 'تم استلام الواجب، أحسنت.', unread: 0, time: '10:30 ص'
+            },
+            { 
+                id: 't2', type: 'teacher', name: 'أ. فاطمة السيد',
+                avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face',
+                lastMessage: 'لا تنس موعد الاختبار غداً.', unread: 2, time: '9:15 ص'
+            },
+            { 
+                id: 't3', type: 'teacher', name: 'د. محمد حسن',
+                avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face',
+                lastMessage: 'ممتاز! تقدمك في الرياضيات واضح.', unread: 0, time: 'أمس'
+            },
+            { 
+                id: 'g1', type: 'group', name: 'مجموعة فيزياء 101',
+                avatar: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=100&h=100&fit=crop',
+                lastMessage: 'علي: هل فهم أحدكم المسألة الأخيرة؟', unread: 5, time: '11:45 ص'
+            },
+            { 
+                id: 'g2', type: 'group', name: 'فريق مشروع الكيمياء',
+                avatar: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=100&h=100&fit=crop',
+                lastMessage: 'أنت: سأقوم بإرسال الجزء الخاص بي.', unread: 0, time: 'أمس'
+            },
+            { 
+                id: 'g3', type: 'group', name: 'مجموعة الرياضيات المتقدمة',
+                avatar: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=100&h=100&fit=crop',
+                lastMessage: 'سارة: شكراً على الشرح الواضح!', unread: 3, time: '10:20 ص'
+            }
+        ];
+
+        const initialMessages = {
+            'ai1': [
+                { id: 1, sender: 'المساعد الذكي', text: 'مرحباً! كيف يمكنني مساعدتك اليوم؟', time: 'الآن', type: 'ai' },
+                { id: 2, sender: 'أنا', text: 'أريد مساعدة في حل مسألة رياضية', time: 'الآن' },
+                { id: 3, sender: 'المساعد الذكي', text: 'بالطبع! سأكون سعيداً لمساعدتك. ما هي المسألة؟', time: 'الآن', type: 'ai' }
+            ],
+            't1': [
+                { id: 1, sender: 'أ. أحمد علي', text: 'تم استلام الواجب، أحسنت.', time: '10:30 ص', type: 'teacher', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face' },
+                { id: 2, sender: 'أنا', text: 'شكراً جزيلاً أستاذ أحمد!', time: '10:35 ص' },
+                { id: 3, sender: 'أ. أحمد علي', text: 'استمر في هذا المستوى الممتاز', time: '10:36 ص', type: 'teacher', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face' }
+            ],
+            't2': [
+                { id: 1, sender: 'أ. فاطمة السيد', text: 'لا تنس موعد الاختبار غداً.', time: '9:15 ص', type: 'teacher', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' },
+                { id: 2, sender: 'أنا', text: 'شكراً جزيلاً للتذكير أستاذة فاطمة!', time: '9:20 ص' },
+                { id: 3, sender: 'أ. فاطمة السيد', text: 'الاختبار سيكون في الفصل 3 و 4', time: '9:21 ص', type: 'teacher', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' },
+                { id: 4, sender: 'أنا', text: 'ممتاز، سأراجع هذه الفصول', time: '9:22 ص' }
+            ],
+            't3': [
+                { id: 1, sender: 'د. محمد حسن', text: 'ممتاز! تقدمك في الرياضيات واضح.', time: 'أمس', type: 'teacher', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face' },
+                { id: 2, sender: 'أنا', text: 'شكراً دكتور، هذا بفضل شرحك الواضح', time: 'أمس' }
+            ],
+            'g1': [
+                { id: 1, sender: 'علي', text: 'هل فهم أحدكم المسألة الأخيرة؟', time: '11:45 ص', type: 'group', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face' },
+                { id: 2, sender: 'أنا', text: 'أعتقد أنني فهمتها، سأشرحها.', time: '11:46 ص' },
+                { id: 3, sender: 'سارة', text: 'يا ليت والله، أنا ضعت تماماً في آخر خطوة.', time: '11:46 ص', type: 'group', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face' },
+                { id: 4, sender: 'سارة', text: 'خصوصاً عند حساب التكامل.', time: '11:47 ص', type: 'group', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face' },
+                { id: 5, sender: 'أنا', text: 'سارة، التكامل هنا بسيط. أولاً نطبق قاعدة القوة...', time: '11:48 ص' }
+            ],
+            'g2': [
+                { id: 1, sender: 'أنا', text: 'سأقوم بإرسال الجزء الخاص بي.', time: 'أمس' },
+                { id: 2, sender: 'خالد', text: 'ممتاز، أنا أيضاً انتهيت من جزئي', time: 'أمس', type: 'group', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face' }
+            ],
+            'g3': [
+                { id: 1, sender: 'سارة', text: 'شكراً على الشرح الواضح!', time: '10:20 ص', type: 'group', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face' },
+                { id: 2, sender: 'أنا', text: 'العفو سارة، هذا واجبنا تجاه بعضنا', time: '10:21 ص' },
+                { id: 3, sender: 'محمد', text: 'نعم، التعاون مهم جداً في الدراسة', time: '10:22 ص', type: 'group', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face' }
+            ]
+        };
+
+        const initialState = {
+            chats: initialChats,
+            messages: initialMessages,
+            currentUser: { name: 'أنا' }
+        };
+
+        function formatTime(date) {
+            try {
+                return new Intl.DateTimeFormat('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
+            } catch (e) {
+                return date.toLocaleTimeString();
+            }
+        }
+
+        function chatReducer(state, action) {
+            switch (action.type) {
+                case 'SEND_MESSAGE': {
+                    const { chatId, message } = action.payload;
+                    const existingMessages = state.messages[chatId] || [];
+                    const newId = (existingMessages[existingMessages.length - 1]?.id || 0) + 1;
+                    const now = new Date();
+                    const messageToAdd = {
+                        id: newId,
+                        sender: state.currentUser.name,
+                        time: message?.time || formatTime(now),
+                        text: message?.text || ''
+                    };
+                    const updatedMessages = {
+                        ...state.messages,
+                        [chatId]: [...existingMessages, messageToAdd]
+                    };
+                    const updatedChats = state.chats.map(c => {
+                        if (c.id !== chatId) return c;
+                        return {
+                            ...c,
+                            lastMessage: `${state.currentUser.name === 'أنا' ? 'أنت' : state.currentUser.name}: ${messageToAdd.text}`,
+                            time: messageToAdd.time
+                        };
+                    });
+                    return { ...state, messages: updatedMessages, chats: updatedChats };
+                }
+                default:
+                    return state;
+            }
+        }
+
+        const ChatProvider = ({ children }) => {
+            const initializer = () => {
+                try {
+                    const saved = localStorage.getItem('chatState');
+                    if (saved) return JSON.parse(saved);
+                } catch (e) {
+                    // ignore
+                }
+                return initialState;
+            };
+            const [state, dispatch] = useReducer(chatReducer, initialState, initializer);
+
+            useEffect(() => {
+                try {
+                    localStorage.setItem('chatState', JSON.stringify(state));
+                } catch (e) {
+                    // ignore
+                }
+            }, [state]);
+
+            return (
+                <ChatContext.Provider value={{ state, dispatch }}>
+                    {children}
+                </ChatContext.Provider>
+            );
+        };
+
+        // ChatPage Component
+        const ChatPage = () => {
+            const { state } = useContext(ChatContext);
+            const [selectedChat, setSelectedChat] = useState(null);
+
+            return (
+                <div className="chat-container">
+                    <div className="chat-sidebar">
+                        <ChatList 
+                            selectedChat={selectedChat} 
+                            onSelectChat={setSelectedChat} 
+                        />
+                    </div>
+                    <div className="chat-main">
+                        <ChatWindow selectedChat={selectedChat} />
+                    </div>
+                    <div className="chat-info">
+                        <ChatInfo selectedChat={selectedChat} />
+                    </div>
+                </div>
+            );
+        };
+
+        // ChatList Component
+        const ChatList = ({ selectedChat, onSelectChat }) => {
+            const { state } = useContext(ChatContext);
+            const chats = state.chats;
+            // تجميع المحادثات حسب النوع
+            const aiChats = chats.filter(chat => chat.type === 'ai');
+            const teacherChats = chats.filter(chat => chat.type === 'teacher');
+            const groupChats = chats.filter(chat => chat.type === 'group');
+
+            const renderChatItem = (chat) => (
+                <motion.div
+                    key={chat.id}
+                    className={`chat-item ${selectedChat?.id === chat.id ? 'active' : ''}`}
+                    onClick={() => onSelectChat(chat)}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                >
+                    <div className={`chat-avatar ${chat.type}`}>
+                        {chat.avatar ? (
+                            <img src={chat.avatar} alt={chat.name} />
+                        ) : (
+                            <i className={`fas ${chat.type === 'ai' ? 'fa-robot' : chat.type === 'teacher' ? 'fa-user-tie' : 'fa-users'}`}></i>
+                        )}
+                    </div>
+                    <div className="chat-content">
+                        <div className="chat-name">{chat.name}</div>
+                        <div className="chat-last-message">{chat.lastMessage}</div>
+                    </div>
+                    <div className="chat-meta">
+                        <div className="chat-time">{chat.time}</div>
+                        {chat.unread > 0 && (
+                            <motion.div 
+                                className="chat-unread"
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                            >
+                                {chat.unread}
+                            </motion.div>
+                        )}
+                    </div>
+                </motion.div>
+            );
+
+            return (
+                <div className="chat-list">
+                    {/* المساعد الذكي */}
+                    {aiChats.length > 0 && (
+                        <>
+                            <div className="chat-section-title">المساعد الذكي</div>
+                            {aiChats.map(renderChatItem)}
+                        </>
+                    )}
+
+                    {/* المدرسين */}
+                    {teacherChats.length > 0 && (
+                        <>
+                            <div className="chat-section-title">المدرسين</div>
+                            {teacherChats.map(renderChatItem)}
+                        </>
+                    )}
+
+                    {/* المجموعات */}
+                    {groupChats.length > 0 && (
+                        <>
+                            <div className="chat-section-title">المجموعات</div>
+                            {groupChats.map(renderChatItem)}
+                        </>
+                    )}
+                </div>
+            );
+        };
+
+        // TypingIndicator Component
+        const TypingIndicator = ({ user, chatType }) => {
+            return (
+                <motion.div
+                    className="typing-indicator-container"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                >
+                    <div className="typing-indicator">
+                        <div className={`typing-indicator-avatar ${chatType}`}>
+                            {user.avatar ? (
+                                <img src={user.avatar} alt={user.name} />
+                            ) : (
+                                <i className={`fas ${chatType === 'ai' ? 'fa-robot' : chatType === 'teacher' ? 'fa-user-tie' : 'fa-user'}`}></i>
+                            )}
+                        </div>
+                        <div className="typing-indicator-content">
+                            <span className="typing-indicator-text">{user.name} يكتب</span>
+                            <div className="typing-dots">
+                                <div className="typing-dot"></div>
+                                <div className="typing-dot"></div>
+                                <div className="typing-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // ChatWindow Component
+        const ChatWindow = ({ selectedChat }) => {
+            const { state, dispatch } = useContext(ChatContext);
+            const [messageText, setMessageText] = useState('');
+            const [isTyping, setIsTyping] = useState(false);
+            const [typingUsers, setTypingUsers] = useState([]);
+
+            const currentMessages = selectedChat ? state.messages[selectedChat.id] || [] : [];
+
+            // بيانات المستخدمين المحتملين للكتابة
+            const potentialTypingUsers = {
+                'g1': [
+                    { name: 'سارة', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face' },
+                    { name: 'علي', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face' },
+                    { name: 'محمد', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face' }
+                ],
+                'g2': [
+                    { name: 'خالد', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face' },
+                    { name: 'نورا', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }
+                ],
+                'g3': [
+                    { name: 'سارة', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face' },
+                    { name: 'محمد', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face' }
+                ],
+                't1': [
+                    { name: 'أ. أحمد علي', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face' }
+                ],
+                't2': [
+                    { name: 'أ. فاطمة السيد', avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }
+                ],
+                't3': [
+                    { name: 'د. محمد حسن', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face' }
+                ],
+                'ai1': [
+                    { name: 'المساعد الذكي' }
+                ]
+            };
+
+            // محاكاة أحداث الكتابة
+            useEffect(() => {
+                if (!selectedChat) {
+                    setTypingUsers([]);
+                    return;
+                }
+
+                const chatId = selectedChat.id;
+                const users = potentialTypingUsers[chatId] || [];
+                
+                if (users.length === 0) return;
+
+                // مسح أي مؤشرات كتابة سابقة
+                setTypingUsers([]);
+
+                // محاكاة بدء الكتابة للمستخدم الأول بعد 5 ثوانٍ
+                const firstUserTimer = setTimeout(() => {
+                    if (users[0]) {
+                        setTypingUsers(prev => [...prev, {
+                            name: users[0].name,
+                            avatar: users[0].avatar,
+                            startedAt: Date.now()
+                        }]);
+                    }
+                }, 5000);
+
+                // محاكاة توقف الكتابة للمستخدم الأول بعد 4 ثوانٍ إضافية
+                const firstUserStopTimer = setTimeout(() => {
+                    setTypingUsers(prev => prev.filter(user => user.name !== users[0]?.name));
+                }, 9000);
+
+                // محاكاة بدء الكتابة للمستخدم الثاني بعد 7 ثوانٍ (إذا كان موجوداً)
+                const secondUserTimer = setTimeout(() => {
+                    if (users[1]) {
+                        setTypingUsers(prev => [...prev, {
+                            name: users[1].name,
+                            avatar: users[1].avatar,
+                            startedAt: Date.now()
+                        }]);
+                    }
+                }, 7000);
+
+                // محاكاة توقف الكتابة للمستخدم الثاني بعد 3 ثوانٍ إضافية
+                const secondUserStopTimer = setTimeout(() => {
+                    setTypingUsers(prev => prev.filter(user => user.name !== users[1]?.name));
+                }, 10000);
+
+                // محاكاة بدء الكتابة للمستخدم الثالث بعد 12 ثانية (إذا كان موجوداً)
+                const thirdUserTimer = setTimeout(() => {
+                    if (users[2]) {
+                        setTypingUsers(prev => [...prev, {
+                            name: users[2].name,
+                            avatar: users[2].avatar,
+                            startedAt: Date.now()
+                        }]);
+                    }
+                }, 12000);
+
+                // محاكاة توقف الكتابة للمستخدم الثالث بعد 3 ثوانٍ إضافية
+                const thirdUserStopTimer = setTimeout(() => {
+                    setTypingUsers(prev => prev.filter(user => user.name !== users[2]?.name));
+                }, 15000);
+
+                // تنظيف المؤقتات عند تغيير المحادثة
+                return () => {
+                    clearTimeout(firstUserTimer);
+                    clearTimeout(firstUserStopTimer);
+                    clearTimeout(secondUserTimer);
+                    clearTimeout(secondUserStopTimer);
+                    clearTimeout(thirdUserTimer);
+                    clearTimeout(thirdUserStopTimer);
+                };
+            }, [selectedChat]);
+
+            // فرز الكاتبين حسب وقت البدء (الأقدم أولاً)
+            const sortedTypingUsers = [...typingUsers].sort((a, b) => a.startedAt - b.startedAt);
+            const currentTypingUser = sortedTypingUsers[0]; // عرض أول شخص فقط
+
+            const handleSendMessage = () => {
+                if (!messageText.trim()) return;
+                dispatch({
+                    type: 'SEND_MESSAGE',
+                    payload: {
+                        chatId: selectedChat.id,
+                        message: { text: messageText.trim() }
+                    }
+                });
+                setMessageText('');
+                setIsTyping(false);
+            };
+
+            const handleInputChange = (e) => {
+                setMessageText(e.target.value);
+                setIsTyping(e.target.value.length > 0);
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                }
+            };
+
+            if (!selectedChat) {
+                return (
+                    <div className="placeholder">
+                        <div>
+                            <i className="fas fa-comments text-4xl mb-4 text-[var(--text-muted)]"></i>
+                            <div>اختر محادثة للبدء</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="chat-window">
+                    {/* Chat Header */}
+                    <div className="chat-header">
+                        <div className="chat-header-info">
+                            <div className={`chat-header-avatar ${selectedChat.type}`}>
+                                {selectedChat.avatar ? (
+                                    <img src={selectedChat.avatar} alt={selectedChat.name} />
+                                ) : (
+                                    <i className={`fas ${selectedChat.type === 'ai' ? 'fa-robot' : selectedChat.type === 'teacher' ? 'fa-user-tie' : 'fa-users'}`}></i>
+                                )}
+                            </div>
+                            <div className="chat-header-details">
+                                <h3>{selectedChat.name}</h3>
+                                <p>
+                                    {selectedChat.type === 'ai' ? 'متاح الآن' : 
+                                     selectedChat.type === 'teacher' ? 'أستاذ متاح' : 
+                                     '5 حاضرين الآن'}
+                                </p>
+                            </div>
+                        </div>
+                        <div className="chat-header-actions">
+                            <button className="chat-header-btn">
+                                <i className="fas fa-search"></i>
+                            </button>
+                            <button className="chat-header-btn">
+                                <i className="fas fa-ellipsis-v"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Message Area */}
+                    <div className="message-area">
+                        <AnimatePresence>
+                            {currentMessages.map((message, index) => {
+                                const isOwn = message.sender === 'أنا';
+                                const showAvatar = index === 0 || currentMessages[index - 1].sender !== message.sender;
+                                
+                                return (
+                                    <motion.div
+                                        key={message.id}
+                                        className={`message ${isOwn ? 'own' : 'other'}`}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ 
+                                            type: "spring", 
+                                            stiffness: 300, 
+                                            damping: 30,
+                                            delay: index * 0.1 
+                                        }}
+                                    >
+                                        {showAvatar && !isOwn && (
+                                            <div className={`message-avatar ${selectedChat.type}`}>
+                                                {message.avatar ? (
+                                                    <img src={message.avatar} alt={message.sender} />
+                                                ) : (
+                                                    <i className={`fas ${selectedChat.type === 'ai' ? 'fa-robot' : selectedChat.type === 'teacher' ? 'fa-user-tie' : 'fa-user'}`}></i>
+                                                )}
+                                            </div>
+                                        )}
+                                        {!showAvatar && !isOwn && <div style={{ width: '32px' }}></div>}
+                                        
+                                        <div className="message-content">
+                                            {!isOwn && showAvatar && (
+                                                <div className="message-sender">{message.sender}</div>
+                                            )}
+                                            <div className="message-bubble">
+                                                <div className="message-text">{message.text}</div>
+                                            </div>
+                                            <div className="message-time">{message.time}</div>
+                                        </div>
+                                    </motion.div>
+                                );
+                            })}
+                        </AnimatePresence>
+                        
+                        {/* Typing Indicator */}
+                        <AnimatePresence>
+                            {currentTypingUser && (
+                                <TypingIndicator 
+                                    user={currentTypingUser} 
+                                    chatType={selectedChat.type}
+                                />
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Chat Input */}
+                    <div className="chat-input">
+                        <button className="chat-input-btn">
+                            <i className="fas fa-paperclip"></i>
+                        </button>
+                        <button className="chat-input-btn">
+                            <i className="fas fa-smile"></i>
+                        </button>
+                        <input
+                            type="text"
+                            className="chat-input-field"
+                            placeholder="اكتب رسالتك هنا..."
+                            value={messageText}
+                            onChange={handleInputChange}
+                            onKeyPress={handleKeyPress}
+                        />
+                        <AnimatePresence>
+                            {isTyping && (
+                                <motion.button
+                                    className="chat-input-btn send"
+                                    onClick={handleSendMessage}
+                                    initial={{ scale: 0, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    exit={{ scale: 0, opacity: 0 }}
+                                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                >
+                                    <i className="fas fa-paper-plane"></i>
+                                </motion.button>
+                            )}
+                        </AnimatePresence>
+                    </div>
+                </div>
+            );
+        };
+
+        // ChatInfo Component (Placeholder)
+        const ChatInfo = ({ selectedChat }) => {
+            return (
+                <div className="placeholder">
+                    {selectedChat ? (
+                        <div>
+                            <i className="fas fa-info-circle text-4xl mb-4 text-[var(--accent)]"></i>
+                            <div>معلومات المحادثة</div>
+                            <div className="text-sm mt-2">تفاصيل: {selectedChat.name}</div>
+                        </div>
+                    ) : (
+                        <div>
+                            <i className="fas fa-info-circle text-4xl mb-4 text-[var(--text-muted)]"></i>
+                            <div>معلومات المحادثة</div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // Render the app with Provider
+        ReactDOM.render(
+            <ChatProvider>
+                <ChatPage />
+            </ChatProvider>,
+            document.getElementById('root')
+        );
+    </script>
+</body>
+</html>

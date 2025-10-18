@@ -1,0 +1,158 @@
+/* Premium Admin Dashboard - Base Styles */
+
+/* === Reset & Base === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+body {
+    font-family: var(--font-family-primary);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    min-height: 100vh;
+    overflow-x: hidden;
+    max-width: 100vw;
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* === Background Effects === */
+.bg-effects {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+    isolation: isolate;
+}
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0;
+    animation: float 20s ease-in-out infinite;
+}
+.orb-1 { width: 300px; height: 300px; background: linear-gradient(135deg, var(--primary-500), var(--accent-500)); top: 10%; left: 10%; animation-delay: 0s; }
+.orb-2 { width: 200px; height: 200px; background: linear-gradient(135deg, var(--secondary-500), var(--warning-500)); top: 60%; right: 20%; animation-delay: -7s; }
+.orb-3 { width: 150px; height: 150px; background: linear-gradient(135deg, var(--accent-500), var(--primary-500)); bottom: 20%; left: 30%; animation-delay: -14s; }
+.particles-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+        radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.1), transparent),
+        radial-gradient(1px 1px at 90px 40px, rgba(255, 255, 255, 0.1), transparent);
+    background-repeat: repeat;
+    background-size: 200px 200px;
+    animation: particles 20s linear infinite;
+}
+
+/* === Layout Containers === */
+.main-container {
+    display: flex;
+    margin-top: var(--header-height);
+    min-height: calc(100vh - var(--header-height));
+    height: calc(100vh - var(--header-height));
+    overflow: hidden;
+}
+.main-content {
+    flex: 1;
+    padding: var(--space-8);
+    margin-right: var(--sidebar-width);
+    overflow-y: auto;
+    transition: margin-right var(--transition-normal);
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+.users-page { 
+    max-width: 1400px; 
+    margin: 0 auto; 
+    padding: var(--space-6);
+    margin-right: var(--sidebar-width); 
+    width: calc(100% - var(--sidebar-width));
+    position: relative;
+    z-index: 0;
+}
+
+/* === Utility Classes === */
+.hidden { display: none; }
+.text-lg { font-size: var(--text-lg); }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+
+/* === User Avatar === */
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #E0E0E0;
+    background: linear-gradient(180deg, #4a4a5a, #2a2a3a);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    text-transform: uppercase;
+}
+
+.user-avatar.lg { 
+    width: 120px; 
+    height: 120px; 
+    font-size: 48px 
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* === Scrollbar Styling === */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: var(--radius-full); }
+
+/* === Animations === */
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+    33% {
+        transform: translateY(-30px) rotate(120deg);
+    }
+    66% {
+        transform: translateY(30px) rotate(240deg);
+    }
+}
+
+@keyframes particles {
+    0% {
+        transform: translateY(0px);
+    }
+    100% {
+        transform: translateY(-200px);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}

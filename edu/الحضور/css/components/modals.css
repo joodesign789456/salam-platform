@@ -1,0 +1,615 @@
+/* Premium Admin Dashboard - Modal Styles */
+
+/* === Modal Styles === */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: var(--z-modal-backdrop);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-glass-border);
+    border-radius: var(--radius-2xl);
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: var(--shadow-2xl);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--dark-glass-border);
+}
+
+.modal-header h2 {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--dark-text-primary);
+}
+
+.modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--dark-glass-bg);
+    color: var(--dark-text-muted);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.modal-close:hover {
+    background: var(--error-500);
+    color: white;
+    transform: scale(1.1);
+}
+
+.modal-body {
+    padding: var(--space-6);
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+/* === Drawer Styles === */
+.drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: var(--z-modal-backdrop);
+    display: none;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.drawer-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+.drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 100%;
+    background: var(--dark-surface);
+    border-left: 1px solid var(--dark-glass-border);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
+    transform: translateX(100%);
+    transition: transform var(--transition-normal);
+    z-index: var(--z-modal);
+    overflow-y: auto;
+}
+
+.drawer.active {
+    transform: translateX(0);
+}
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--dark-glass-border);
+}
+
+.drawer-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--dark-text-primary);
+}
+
+.drawer-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--dark-glass-bg);
+    color: var(--dark-text-muted);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.drawer-close:hover {
+    background: var(--error-500);
+    color: white;
+    transform: scale(1.1);
+}
+
+.drawer-body {
+    padding: var(--space-6);
+}
+
+/* === Dialog Styles === */
+.dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: var(--z-modal-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-normal);
+}
+
+.dialog-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.dialog {
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-glass-border);
+    border-radius: var(--radius-2xl);
+    max-width: 400px;
+    width: 90%;
+    box-shadow: var(--shadow-2xl);
+    transform: scale(0.9);
+    transition: transform var(--transition-normal);
+}
+
+.dialog-overlay.active .dialog {
+    transform: scale(1);
+}
+
+.dialog-header {
+    padding: var(--space-6);
+    border-bottom: 1px solid var(--dark-glass-border);
+}
+
+.dialog-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--dark-text-primary);
+    margin: 0;
+}
+
+.dialog-body {
+    padding: var(--space-6);
+}
+
+.dialog-footer {
+    padding: var(--space-6);
+    border-top: 1px solid var(--dark-glass-border);
+    display: flex;
+    gap: var(--space-3);
+    justify-content: flex-end;
+}
+
+/* === Confirm Dialog Styles === */
+.confirm-dialog {
+    text-align: center;
+}
+
+.confirm-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto var(--space-4);
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-primary);
+}
+
+.confirm-icon i {
+    font-size: var(--text-2xl);
+    color: white;
+}
+
+.confirm-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--dark-text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.confirm-message {
+    font-size: var(--text-sm);
+    color: var(--dark-text-secondary);
+    line-height: var(--leading-relaxed);
+    margin-bottom: var(--space-6);
+}
+
+.confirm-actions {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: center;
+}
+
+.confirm-btn {
+    padding: var(--space-3) var(--space-5);
+    border: none;
+    border-radius: var(--radius-lg);
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.confirm-btn.primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-primary);
+}
+
+.confirm-btn.primary:hover {
+    transform: var(--button-hover-scale);
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+}
+
+.confirm-btn.secondary {
+    background: var(--dark-glass-bg);
+    color: var(--dark-text-primary);
+    border: 1px solid var(--dark-glass-border);
+}
+
+.confirm-btn.secondary:hover {
+    background: var(--dark-glass-border);
+    transform: var(--button-hover-scale);
+}
+
+/* === Form Dialog Styles === */
+.form-dialog .form-group {
+    margin-bottom: var(--space-4);
+}
+
+.form-dialog .form-label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--dark-text-primary);
+    margin-bottom: var(--space-2);
+}
+
+.form-dialog .form-input {
+    width: 100%;
+    padding: var(--space-3);
+    background: var(--dark-glass-bg);
+    border: 1px solid var(--dark-glass-border);
+    border-radius: var(--radius-lg);
+    color: var(--dark-text-primary);
+    font-family: var(--font-family-primary);
+    transition: all var(--transition-fast);
+}
+
+.form-dialog .form-input:focus {
+    outline: none;
+    border-color: var(--primary-400);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.form-dialog .form-input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+.form-dialog .form-error {
+    font-size: var(--text-xs);
+    color: var(--error-500);
+    margin-top: var(--space-2);
+    display: none;
+}
+
+.form-dialog .form-error.show {
+    display: block;
+}
+
+/* === Image Modal Styles === */
+.image-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: var(--z-modal-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--transition-normal);
+}
+
+.image-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.image-modal-content {
+    max-width: 90%;
+    max-height: 90%;
+    transform: scale(0.9);
+    transition: transform var(--transition-normal);
+}
+
+.image-modal-overlay.active .image-modal-content {
+    transform: scale(1);
+}
+
+.image-modal-close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: var(--text-lg);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    z-index: 1;
+}
+
+.image-modal-close:hover {
+    background: var(--error-500);
+    transform: scale(1.1);
+}
+
+/* === Responsive Design === */
+@media (max-width: 768px) {
+    .modal-content {
+        margin: var(--space-4);
+        max-height: calc(100vh - 2rem);
+    }
+    
+    .drawer {
+        width: 100%;
+        max-width: none;
+    }
+    
+    .dialog {
+        width: 95%;
+        margin: var(--space-4);
+    }
+    
+    .confirm-actions {
+        flex-direction: column;
+    }
+    
+    .confirm-btn {
+        width: 100%;
+    }
+}
+
+/* === Scrollbar Styles === */
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: var(--dark-glass-border);
+    border-radius: var(--radius-full);
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-400);
+}
+
+.drawer::-webkit-scrollbar {
+    width: 6px;
+}
+
+.drawer::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.drawer::-webkit-scrollbar-thumb {
+    background: var(--dark-glass-border);
+    border-radius: var(--radius-full);
+}
+
+.drawer::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-400);
+}
+
+/* === Animation Classes === */
+.modal-enter {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+}
+
+.modal-enter-active {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-exit {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.modal-exit-active {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+    transition: all 0.3s ease-in;
+}
+
+.drawer-enter {
+    transform: translateX(100%);
+}
+
+.drawer-enter-active {
+    transform: translateX(0);
+    transition: transform 0.3s ease-out;
+}
+
+.drawer-exit {
+    transform: translateX(0);
+}
+
+.drawer-exit-active {
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in;
+}
+
+.dialog-enter {
+    opacity: 0;
+    transform: scale(0.9);
+}
+
+.dialog-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dialog-exit {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.dialog-exit-active {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.3s ease-in;
+}
+
+/* Components - Modals & Drawers Styles */
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--z-modal-backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* Modal Content Box */
+.modal-content {
+    border-radius: 16px;
+    width: 95%;
+    max-width: 900px; /* Set a max-width like the original */
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    transform: scale(0.95);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+    opacity: 1;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    flex-shrink: 0;
+}
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    line-height: 1;
+}
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+/* Drawer */
+.user-drawer-backdrop {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important;
+    width: 100% !important; height: 100% !important;
+    z-index: 999998 !important; /* Slightly lower than drawer */
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+.user-drawer-backdrop.show { opacity: 1 !important; visibility: visible !important; }
+.user-drawer {
+    position: fixed !important;
+    top: 0 !important; right: 0 !important;
+    width: 520px;
+    max-width: 100%;
+    height: 100% !important;
+    transform: translateX(100%);
+    transition: transform .3s ease;
+    z-index: 999999 !important;
+}
+.user-drawer.show { transform: translateX(0) !important; }
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    position: relative;
+}
+.drawer-header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.drawer-header strong { font-size: 18px; font-weight: 800; }
+.drawer-tabs { display: flex; gap: 8px; padding: 16px 20px; overflow-x: auto; }
+.drawer-tab { padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all var(--transition-normal); position: relative; overflow: hidden; }
+.drawer-content { padding: 24px; overflow: auto; height: calc(100% - 140px); }
+.drawer-user-info { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; margin-bottom: 24px; padding: 20px; border-radius: 16px; position: relative; overflow: hidden; }
+.drawer-user-info::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.drawer-user-details h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+.drawer-user-details p { margin-bottom: 8px; font-size: 14px; }
+.drawer-user-stats { display: flex; gap: 12px; margin-top: 12px; }
+.drawer-user-stats .stat-item { padding: 6px 12px; border-radius: 8px; font-size: 12px; }

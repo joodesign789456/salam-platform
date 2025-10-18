@@ -1,0 +1,65 @@
+﻿:root {
+    --primary: #1a1f36;
+    --secondary: #2d3561;
+    --accent: #f59e0b;
+    --accent-light: #fbbf24;
+    --success: #10b981;
+    --info: #3b82f6;
+    --danger: #ef4444;
+    --text-primary: #f8fafc;
+    --text-secondary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.1);
+    --shadow: rgba(0, 0, 0, 0.3);
+    --gold: #FFD700;
+    --gold-light: #FFED4E;
+    --gold-dark: #B8860B;
+    --glass-gold: rgba(255, 215, 0, 0.25);
+    --glass-gold-light: rgba(255, 237, 78, 0.15);
+    --header-height: clamp(3rem, 8vw, 5rem);
+    --header-height-mobile: clamp(2.5rem, 7vw, 4rem);
+    --sidebar-width: clamp(16rem, 25vw, 20rem);
+    --dropdown-bg: rgba(26, 31, 54, 0.98);
+    --dropdown-text: #f8fafc;
+    --dropdown-hover: rgba(245, 158, 11, 0.2);
+    --dropdown-border: rgba(245, 158, 11, 0.4);
+}
+
+/* الوضع المضيء - الذهبي الأكاديمي المطور */
+body.light-mode {
+    /* خلفيات فاخرة جداً - مزيج من الكريمي والعاجي */
+    --primary: #fafaf8;
+    --secondary: #ffffff;
+    /* لون رئيسي أزرق ذهبي - يميز بين البريميوم والعادي */
+    --accent: #1e40af;
+    --accent-light: #3b82f6;
+    /* ألوان داعمة أنيقة */
+    --success: #059669;
+    --info: #0891b2;
+    --danger: #dc2626;
+    /* نصوص داكنة واضحة */
+    --text-primary: #1f2937;
+    --text-secondary: #374151;
+    --text-muted: #6b7280;
+    /* حدود ذهبية خفيفة */
+    --border: #f3f4f6;
+    --shadow: rgba(30, 64, 175, 0.08);
+    /* Neumorphism مزدوج - أبيض وذهبي */
+    --shadow-light: #ffffff;
+    --shadow-dark: #f9fafb;
+    /* ألوان ذهبية حقيقية - منقحة */
+    --gold: #d97706;
+    --gold-light: #f59e0b;
+    --gold-dark: #b45309;
+    /* تأثيرات ذهبية ناعمة */
+    --glass-gold: rgba(217, 119, 6, 0.12);
+    --glass-gold-light: rgba(245, 158, 11, 0.08);
+    /* قوائم منسدلة */
+    --dropdown-bg: #ffffff;
+    --dropdown-text: #1f2937;
+    --dropdown-hover: rgba(30, 64, 175, 0.06);
+    --dropdown-border: rgba(30, 64, 175, 0.12);
+    /* تدرجات سحرية */
+    --gradient-primary: linear-gradient(135deg, #fafaf8 0%, #f5f5f1 100%);
+    --gradient-card: linear-gradient(135deg, #ffffff 0%, #fafaf8 100%);
+}

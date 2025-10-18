@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المساعد الذكي - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--dark-bg);
+            color: #f8fafc;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 0;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .back-button:hover {
+            background: rgba(59, 130, 246, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(15, 23, 42, 0.95);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .message {
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+            .message.user {
+                flex-direction: row-reverse;
+            }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            position: relative;
+        }
+
+        .message.ai .message-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top-right-radius: 0;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-gradient);
+            border-bottom-left-radius: 0;
+        }
+
+        .chat-input-container {
+            padding: 1.5rem;
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quick-action {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .quick-action:hover {
+                background: rgba(59, 130, 246, 0.2);
+                border-color: #60a5fa;
+            }
+
+        .typing-indicator {
+            display: flex;
+            gap: 0.25rem;
+            padding: 1rem;
+        }
+
+            .typing-indicator span {
+                width: 8px;
+                height: 8px;
+                background: #60a5fa;
+                border-radius: 50%;
+                animation: typing 1.4s infinite;
+            }
+
+                .typing-indicator span:nth-child(2) {
+                    animation-delay: 0.2s;
+                }
+
+                .typing-indicator span:nth-child(3) {
+                    animation-delay: 0.4s;
+                }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .feature-card:hover {
+                background: rgba(59, 130, 246, 0.1);
+                border-color: #60a5fa;
+            }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- زر الرجوع للخلف -->
+    <button class="back-button" onclick="history.back()" title="الرجوع للخلف">
+        <i class="fas fa-arrow-right"></i>
+    </button>
+    
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="dashboard.html" class="text-2xl hover:text-blue-400 transition">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold">المساعد الذكي</h1>
+                            <p class="text-sm text-gray-400">مرحبًا بك في مركز المساعدة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-history ml-2"></i>التاريخ
+                    </button>
+                    <button class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-cog ml-2"></i>الإعدادات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="chat-container">
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar">
+            <h3 class="text-lg font-semibold mb-4">ما يمكنني مساعدتك به</h3>
+
+            <div class="feature-card" onclick="askForHelp('شرح مفهوم')">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb text-white"></i>
+                </div>
+                <h4 class="font-medium mb-1">شرح المفاهيم</h4>
+                <p class="text-sm text-gray-400">اسأل عن أي مفهوم دراسي</p>
+            </div>
+
+            <div class="feature-card" onclick="askForHelp('حل مسألة')">
+                <div class="feature-icon">
+                    <i class="fas fa-calculator text-white"></i>
+                </div>
+                <h4 class="font-medium mb-1">حل المسائل</h4>
+                <p class="text-sm text-gray-400">احصل على مساعدة في حل التمارين</p>
+            </div>
+
+            <div class="feature-card" onclick="askForHelp('مراجعة')">
+                <div class="feature-icon">
+                    <i class="fas fa-book-reader text-white"></i>
+                </div>
+                <h4 class="font-medium mb-1">مراجعة سريعة</h4>
+                <p class="text-sm text-gray-400">مراجعة المواد الدراسية</p>
+            </div>
+
+            <div class="feature-card" onclick="askForHelp('اختبار')">
+                <div class="feature-icon">
+                    <i class="fas fa-clipboard-check text-white"></i>
+                </div>
+                <h4 class="font-medium mb-1">اختبار معرفتي</h4>
+                <p class="text-sm text-gray-400">اختبر فهمك للمواد</p>
+            </div>
+
+            <div class="feature-card" onclick="askForHelp('تخطيط')">
+                <div class="feature-icon">
+                    <i class="fas fa-calendar-alt text-white"></i>
+                </div>
+                <h4 class="font-medium mb-1">تخطيط الدراسة</h4>
+                <p class="text-sm text-gray-400">ساعدني في تنظيم وقتي</p>
+            </div>
+
+            <div class="mt-6">
+                <h4 class="font-medium mb-3">أسئلة مقترحة</h4>
+                <div class="space-y-2">
+                    <div class="quick-action" onclick="sendQuickQuestion('ما هي المشتقة؟')">
+                        ما هي المشتقة؟
+                    </div>
+                    <div class="quick-action" onclick="sendQuickQuestion('كيف أحل معادلة من الدرجة الثانية؟')">
+                        كيف أحل معادلة من الدرجة الثانية؟
+                    </div>
+                    <div class="quick-action" onclick="sendQuickQuestion('اشرح لي نظرية فيثاغورث')">
+                        اشرح لي نظرية فيثاغورث
+                    </div>
+                    <div class="quick-action" onclick="sendQuickQuestion('ما هي قوانين نيوتن؟')">
+                        ما هي قوانين نيوتن؟
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- منطقة الدردشة -->
+        <main class="chat-main">
+            <div class="chat-messages" id="chatMessages">
+                <!-- رسالة الترحيب -->
+                <div class="message ai">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white"></i>
+                    </div>
+                    <div class="message-content">
+                        <h4 class="font-semibold mb-2">مرحبًا بك في المساعد الذكي لمنصة سلام!</h4>
+                        <p class="text-gray-300">أنا هنا لمساعدتك في رحلتك التعليمية. يمكنني:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-gray-300">
+                            <li>شرح المفاهيم الدراسية المعقدة</li>
+                            <li>مساعدتك في حل المسائل والتمارين</li>
+                            <li>تقديم مراجعات سريعة للمواد</li>
+                            <li>إنشاء اختبارات لتقييم مستواك</li>
+                            <li>مساعدتك في تخطيط جدولك الدراسي</li>
+                        </ul>
+                        <p class="mt-3 text-gray-300">ما الذي يمكنني مساعدتك به اليوم؟</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <form onsubmit="sendMessage(event)">
+                    <div class="flex gap-3">
+                        <input type="text"
+                               id="messageInput"
+                               placeholder="اكتب سؤالك هنا..."
+                               class="flex-1 bg-gray-800 text-white px-4 py-3 rounded-lg border border-gray-700 focus:border-blue-500 focus:outline-none"
+                               autocomplete="off">
+                        <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition">
+                            <i class="fas fa-paper-plane ml-2"></i>إرسال
+                        </button>
+                    </div>
+                </form>
+
+                <div class="flex items-center gap-4 mt-3 text-sm text-gray-400">
+                    <span><i class="fas fa-keyboard ml-1"></i>اضغط Enter للإرسال</span>
+                    <span><i class="fas fa-microphone ml-1"></i>أو استخدم الميكروفون</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function sendMessage(event) {
+            event.preventDefault();
+
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // إضافة رسالة المستخدم
+            addMessage(message, 'user');
+
+            // مسح حقل الإدخال
+            input.value = '';
+
+            // إظهار مؤشر الكتابة
+            showTypingIndicator();
+
+            // محاكاة استجابة المساعد الذكي
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = generateAIResponse(message);
+                addMessage(response, 'ai');
+            }, 1500);
+        }
+
+        function addMessage(content, type) {
+            const chatMessages = document.getElementById('chatMessages');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            if (type === 'ai') {
+                messageDiv.innerHTML = `
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <div class="message-content">${content}</div>
+                    `;
+            } else {
+                messageDiv.innerHTML = `
+                        <div class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="message-content">${content}</div>
+                    `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typingIndicator';
+
+            typingDiv.innerHTML = `
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                `;
+
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function generateAIResponse(userMessage) {
+            const responses = {
+                'ما هي المشتقة؟': `
+                        <h4 class="font-semibold mb-2">المشتقة (Derivative)</h4>
+                        <p class="text-gray-300 mb-3">المشتقة هي مفهوم أساسي في الرياضيات تُستخدم لقياس معدل تغير دالة ما بالنسبة لمتغير آخر. ببساطة، هي تخبرنا بسرعة تغير قيمة الدالة عند نقطة معينة.</p>
+
+                        <h5 class="font-medium mb-2">التعريف الرياضي:</h5>
+                        <p class="text-gray-300 mb-3">إذا كانت f(x) دالة، فإن مشتقتها عند النقطة x=a هي:</p>
+                        <p class="text-gray-300 mb-3 font-mono bg-gray-800 p-2 rounded">f'(a) = lim[h→0] (f(a+h) - f(a)) / h</p>
+
+                        <h5 class="font-medium mb-2">أمثلة عملية:</h5>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1">
+                            <li>في الفيزياء: السرعة هي مشتقة الموضع بالنسبة للزمن</li>
+                            <li>في الاقتصاد: المشتقة تمثل معدل التغير في التكلفة أو الإيراد</li>
+                            <li>في الأحياء: معدل نمو السكان</li>
+                        </ul>
+
+                        <p class="text-blue-400 mt-3">هل تود أن أشرح لك كيفية حساب المشتقات خطوة بخطوة؟</p>
+                    `,
+
+                'كيف أحل معادلة من الدرجة الثانية؟': `
+                        <h4 class="font-semibold mb-2">حل المعادلات التربيعية (الدرجة الثانية)</h4>
+                        <p class="text-gray-300 mb-3">المعادلة التربيعية لها الشكل العام: ax² + bx + c = 0 حيث a ≠ 0</p>
+
+                        <h5 class="font-medium mb-2">الخطوات لحل المعادلة التربيعية:</h5>
+                        <ol class="list-decimal list-inside text-gray-300 space-y-2">
+                            <li>
+                                <strong>حدد قيم a, b, c</strong><br>
+                                مثال: للمعادلة 2x² + 5x - 3 = 0<br>
+                                a = 2, b = 5, c = -3
+                            </li>
+                            <li>
+                                <strong>احسب المميز (Δ)</strong><br>
+                                Δ = b² - 4ac<br>
+                                Δ = (5)² - 4(2)(-3) = 25 + 24 = 49
+                            </li>
+                            <li>
+                                <strong>حدد عدد الحلول بناءً على قيمة Δ</strong><br>
+                                • إذا Δ > 0: حلان حقيقيان مختلفان<br>
+                                • إذا Δ = 0: حل حقيقي واحد (مزدوج)<br>
+                                • إذا Δ < 0: لا توجد حلول حقيقية
+                            </li>
+                            <li>
+                                <strong>استخدم صيغة الحل العام</strong><br>
+                                x = [-b ± √Δ] / (2a)<br>
+                                x = [-5 ± √49] / (2×2)<br>
+                                x = [-5 ± 7] / 4
+                            </li>
+                            <li>
+                                <strong>احسب الحلين</strong><br>
+                                الحل الأول: x = (-5 + 7) / 4 = 2/4 = 0.5<br>
+                                الحل الثاني: x = (-5 - 7) / 4 = -12/4 = -3
+                            </li>
+                        </ol>
+
+                        <p class="text-green-400 mt-3">الحلول النهائية: x = 0.5 و x = -3</p>
+                    `,
+
+                'اشرح لي نظرية فيثاغورث': `
+                        <h4 class="font-semibold mb-2">نظرية فيثاغورث</h4>
+                        <p class="text-gray-300 mb-3">نظرية فيثاغورث هي إحدى أهم النظريات في الهندسة، وتنص على أن:</p>
+
+                        <div class="bg-gray-800 p-4 rounded-lg mb-3 text-center">
+                            <p class="text-xl font-bold">في المثلث القائم الزاوية، مربع الوتر يساوي مجموع مربعي الضلعين القائمين</p>
+                            <p class="text-lg mt-2">أ² + ب² = ج²</p>
+                        </div>
+
+                        <h5 class="font-medium mb-2">شرح المصطلحات:</h5>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1">
+                            <li><strong>الوتر</strong>: هو الضلع المقابل للزاوية القائمة (أطول ضلع)</li>
+                            <li><strong>الضلعان القائمان</strong>: الضلعان المحيطان بالزاوية القائمة</li>
+                        </ul>
+
+                        <h5 class="font-medium mb-2">أمثلة تطبيقية:</h5>
+                        <div class="space-y-2">
+                            <div class="bg-gray-800 p-3 rounded">
+                                <p class="font-medium">مثال 1:</p>
+                                <p class="text-gray-300">إذا كان طول أحد الضلعين القائمين = 3م والآخر = 4م، فإن طول الوتر = √(3² + 4²) = √(9 + 16) = √25 = 5م</p>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded">
+                                <p class="font-medium">مثال 2:</p>
+                                <p class="text-gray-300">سلم طوله 5م، كم يجب أن يكون بعده عن الحائط؟</p>
+                                <p class="text-gray-300">إذا كان ارتفاع الحائط = 3م، فإن البعد = √(5² - 3²) = √(25 - 9) = √16 = 4م</p>
+                            </div>
+                        </div>
+
+                        <h5 class="font-medium mb-2">تطبيقات النظرية:</h5>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1">
+                            <li>البناء والهندسة المعمارية</li>
+                            <li>الملاحة الجوية والبحرية</li>
+                            <li>الفيزياء (حساب المتجهات)</li>
+                            <li>رسومات الكمبيوتر والألعاب</li>
+                        </ul>
+                    `,
+
+                'ما هي قوانين نيوتن؟': `
+                        <h4 class="font-semibold mb-2">قوانين نيوتن للحركة</h4>
+                        <p class="text-gray-300 mb-3">قوانين نيوتن الثلاثة هي أساس الميكانيكا الكلاسيكية وصف حركة الأجسام تحت تأثير القوى.</p>
+
+                        <h5 class="font-medium mb-2">القانون الأول: قانون القصور الذاتي</h5>
+                        <div class="bg-gray-800 p-4 rounded-lg mb-3">
+                            <p class="text-lg font-bold mb-2">يبقى الجسم في حالة سكون أو حركة منتظمة في خط مستقيم ما لم تؤثر عليه قوة خارجية</p>
+                        </div>
+                        <p class="text-gray-300 mb-3">هذا القانون يوضح أن الأجسام تميل إلى الحفاظ على حالتها الحركية ما لم تتغير بواسطة قوة خارجية.</p>
+
+                        <h5 class="font-medium mb-2">القانون الثاني: العلاقة بين القوة والتسارع</h5>
+                        <div class="bg-gray-800 p-4 rounded-lg mb-3">
+                            <p class="text-lg font-bold mb-2">F = ma</p>
+                            <p class="text-sm">حيث F: القوة (نيوتن)، m: الكتلة (كجم)، a: التسارع (م/ث²)</p>
+                        </div>
+                        <p class="text-gray-300 mb-3">هذا القانون يوضح أن القوة المؤثرة على جسم تتناسب طرديًا مع تسارعه وتتناسب عكسيًا مع كتلته.</p>
+
+                        <h5 class="font-medium mb-2">القانون الثالث: قانون الفعل ورد الفعل</h5>
+                        <div class="bg-gray-800 p-4 rounded-lg mb-3">
+                            <p class="text-lg font-bold mb-2">لكل فعل رد فعل مساوٍ له في المقدار ومضاد له في الاتجاه</p>
+                        </div>
+                        <p class="text-gray-300 mb-3">عندما يؤثر جسم A بقوة على جسم B، فإن جسم B يؤثر بقوة مساوية في المقدار ومضادة في الاتجاه على جسم A.</p>
+
+                        <h5 class="font-medium mb-2">أمثلة عملية:</h5>
+                        <ul class="list-disc list-inside text-gray-300 space-y-2">
+                            <li>
+                                <strong>القانون الأول:</strong> راكب الدراجة يستمر في الحركة حتى يضغط على الفرامل
+                            </li>
+                            <li>
+                                <strong>القانون الثاني:</strong> سيارة أثقل تحتاج إلى قوة أكبر لتسريعها بنفس المقدار
+                            </li>
+                            <li>
+                                <strong>القانون الثالث:</strong> عندما تدفع جدارًا، يدفعك الجدار بقوة مساوية
+                            </li>
+                        </ul>
+                    `,
+
+                'ساعدني في الرياضيات': `
+                        <h4 class="font-semibold mb-2">كيف يمكنني مساعدتك في الرياضيات؟</h4>
+                        <p class="text-gray-300 mb-3">يمكنني مساعدتك في العديد من المواضيع الرياضية:</p>
+
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="bg-gray-800 p-3 rounded">
+                                <h5 class="font-medium mb-1">الجبر</h5>
+                                <p class="text-sm text-gray-400">المعادلات، الدوال، المتجهات</p>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded">
+                                <h5 class="font-medium mb-1">الهندسة</h5>
+                                <p class="text-sm text-gray-400">الأشكال، الزوايا، النظريات</p>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded">
+                                <h5 class="font-medium mb-1">التفاضل والتكامل</h5>
+                                <p class="text-sm text-gray-400">المشتقات، التكاملات، التطبيقات</p>
+                            </div>
+                            <div class="bg-gray-800 p-3 rounded">
+                                <h5 class="font-medium mb-1">الإحصاء والاحتمالات</h5>
+                                <p class="text-sm text-gray-400">البيانات، التوزيعات، التوقعات</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-300 mb-3">ما هو الموضوع المحدد الذي تريد المساعدة فيه؟</p>
+
+                        <div class="space-y-2">
+                            <button class="block w-full text-right bg-gray-800 hover:bg-gray-700 p-2 rounded transition">
+                                شرح مفهوم رياضي معين
+                            </button>
+                            <button class="block w-full text-right bg-gray-800 hover:bg-gray-700 p-2 rounded transition">
+                                حل مسألة رياضية خطوة بخطوة
+                            </button>
+                            <button class="block w-full text-right bg-gray-800 hover:bg-gray-700 p-2 rounded transition">
+                                مراجعة موضوع للامتحان
+                            </button>
+                            <button class="block w-full text-right bg-gray-800 hover:bg-gray-700 p-2 rounded transition">
+                                تمارين إضافية للتدريب
+                            </button>
+                        </div>
+                    `,
+
+                'default': `
+                        <p class="text-gray-300 mb-3">أفهم أنك تحتاج إلى مساعدة. دعني أساعدك بشكل أفضل:</p>
+
+                        <div class="space-y-3">
+                            <div class="bg-blue-500/10 border border-blue-500/30 p-3 rounded">
+                                <h5 class="font-medium text-blue-400">📚 شرح المفاهيم</h5>
+                                <p class="text-sm text-gray-300">يمكنني شرح أي مفهوم دراسي بأسلوب بسيط وواضح</p>
+                            </div>
+
+                            <div class="bg-green-500/10 border border-green-500/30 p-3 rounded">
+                                <h5 class="font-medium text-green-400">🧮 حل المسائل</h5>
+                                <p class="text-sm text-gray-300">سأساعدك في حل التمارين والمسائل الرياضية خطوة بخطوة</p>
+                            </div>
+
+                            <div class="bg-purple-500/10 border border-purple-500/30 p-3 rounded">
+                                <h5 class="font-medium text-purple-400">📝 المراجعة</h5>
+                                <p class="text-sm text-gray-300">يمكنني تقديم ملخصات سريعة ومراجعات للمواد الدراسية</p>
+                            </div>
+
+                            <div class="bg-orange-500/10 border border-orange-500/30 p-3 rounded">
+                                <h5 class="font-medium text-orange-400">🎯 الاختبارات</h5>
+                                <p class="text-sm text-gray-300">سأنشئ لك اختبارات لتقييم مستواك وتحديد نقاط القوة</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-300 mt-4">ما هو المجال المحدد الذي تريد المساعدة فيه؟ يمكنك أن تسأل عن:</p>
+                        <ul class="list-disc list-inside text-gray-300 space-y-1 mt-2">
+                            <li>مفهوم رياضي محدد (مثل: المشتقات، التكامل، المصفوفات)</li>
+                            <li>حل مسألة أو تمرين</li>
+                            <li>مراجعة موضوع للامتحان</li>
+                            <li>تخطيط جدول دراسي</li>
+                            <li>أي استفسار دراسي آخر</li>
+                        </ul>
+                    `
+            };
+
+            return responses[userMessage] || responses['default'];
+        }
+
+        function askForHelp(topic) {
+            const questions = {
+                'شرح مفهوم': 'شرح لي مفهوم رياضي معين',
+                'حل مسألة': 'ساعدني في حل مسألة رياضية',
+                'مراجعة': 'أريد مراجعة سريعة لموضوع معين',
+                'اختبار': 'اخبرني كيف يمكنني اختبار معرفتي',
+                'تخطيط': 'ساعدني في تخطيط جدولي الدراسي'
+            };
+
+            const input = document.getElementById('messageInput');
+            input.value = questions[topic];
+            input.focus();
+        }
+
+        function sendQuickQuestion(question) {
+            const input = document.getElementById('messageInput');
+            input.value = question;
+            input.focus();
+
+            // إرسال الرسالة تلقائيًا
+            const event = new Event('submit', { bubbles: true, cancelable: true });
+            input.form.dispatchEvent(event);
+        }
+
+        // التركيز التلقائي على حقل الإدخال عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>

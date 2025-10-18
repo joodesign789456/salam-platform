@@ -1,0 +1,256 @@
+/* === Print Styles for Student Codes - Professional Design === */
+@media print {
+    /* إخفاء كل شيء بشكل افتراضي */
+    body * {
+        visibility: hidden;
+    }
+
+    /* إظهار منطقة الطباعة ومحتوياتها فقط */
+    .printable-area, .printable-area * {
+        visibility: visible;
+    }
+
+    /* تهيئة منطقة الطباعة لتأخذ كامل الصفحة */
+    .printable-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 15mm;
+        font-family: 'Cairo', sans-serif;
+        background: white;
+        color: #1a1a1a;
+        line-height: 1.4;
+    }
+
+    /* تصميم رأس الصفحة المطبوعة - احترافي */
+    .print-header {
+        text-align: center;
+        margin-bottom: 25px;
+        padding: 20px 0;
+        border-bottom: 3px solid #2563eb;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: 8px;
+        position: relative;
+    }
+
+    .print-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #2563eb, #3b82f6, #2563eb);
+    }
+
+    .print-header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        letter-spacing: 1px;
+    }
+
+    .print-header .subtitle {
+        font-size: 18px;
+        color: #475569;
+        margin-top: 8px;
+        font-weight: 600;
+    }
+
+    .print-header .date-info {
+        font-size: 14px;
+        color: #64748b;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    /* تصميم معلومات الطالب - مدمج */
+    .student-info {
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        padding: 15px 20px;
+        border-radius: 8px;
+        border: 2px solid #cbd5e1;
+        border-right: 6px solid #2563eb;
+    }
+
+    .student-info h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .student-info h2::before {
+        content: '👤';
+        font-size: 18px;
+    }
+
+    /* تصميم جدول الأكواد - محسن */
+    .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        font-size: 13px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .print-table th, .print-table td {
+        border: 1px solid #d1d5db;
+        padding: 10px 8px;
+        text-align: center;
+        color: #374151;
+    }
+
+    .print-table th {
+        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .print-table tr:nth-child(even) {
+        background-color: #f8fafc;
+    }
+
+    .print-table tr:nth-child(odd) {
+        background-color: white;
+    }
+
+    .print-table tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    /* تصميم أكواد الدخول - مميز */
+    .print-code {
+        font-family: 'Courier New', monospace;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 2px solid #f59e0b;
+        color: #92400e;
+        font-size: 14px;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    /* تصميم حاوية كل اختبار - محسن */
+    .test-print-container {
+        margin-bottom: 30px;
+        page-break-inside: avoid;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .test-print-container h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        padding: 12px 20px;
+        margin: 0;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .test-print-container h3::before {
+        content: '📝';
+        font-size: 16px;
+    }
+
+    /* تصميم الحالة - محسن */
+    .status-active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-used {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* تصميم نوع الاختبار - محسن */
+    .test-type-short {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .test-type-final {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* تصميم التذييل */
+    .print-footer {
+        margin-top: 30px;
+        text-align: center;
+        padding: 15px;
+        border-top: 2px solid #e2e8f0;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+
+    .print-footer p {
+        font-size: 12px;
+        color: #64748b;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* تحسينات إضافية للطباعة */
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    /* منع تقسيم الجداول بين الصفحات */
+    .print-table {
+        page-break-inside: avoid;
+    }
+
+    /* تحسين الخطوط للطباعة */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+}

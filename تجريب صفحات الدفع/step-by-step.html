@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدفع الآمن - منصة سلام التعليمية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f36 50%, #2d3561 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #fafaf8 0%, #f5f5f1 50%, #ffffff 100%);
+        }
+
+        /* متغيرات الألوان - هوية البرنامج */
+        :root {
+            --primary: #1a1f36;
+            --secondary: #2d3561;
+            --accent: #FFD700;
+            --accent-light: #FFED4E;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --bg-primary: rgba(26, 31, 54, 0.95);
+            --bg-secondary: rgba(45, 53, 97, 0.8);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 60px rgba(255, 215, 0, 0.2);
+            --gold: #FFD700;
+            --gold-light: #FFED4E;
+            --gold-dark: #B8860B;
+            --glass-gold: rgba(255, 215, 0, 0.25);
+            --glass-gold-light: rgba(255, 237, 78, 0.15);
+        }
+
+        body.light-mode {
+            --primary: #fafaf8;
+            --secondary: #ffffff;
+            --accent: #1e40af;
+            --accent-light: #3b82f6;
+            --text-primary: #1f2937;
+            --text-secondary: #374151;
+            --text-muted: #6b7280;
+            --border: #f3f4f6;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --gold: #d97706;
+            --gold-light: #f59e0b;
+            --gold-dark: #b45309;
+            --glass-gold: rgba(217, 119, 6, 0.12);
+            --glass-gold-light: rgba(245, 158, 11, 0.08);
+        }
+
+        /* التخطيط الرئيسي */
+        .payment-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* خطوات الدفع */
+        .payment-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+            gap: 1rem;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .step.completed {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .step:not(:last-child)::after {
+            content: '→';
+            margin-left: 1rem;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        /* المراحل */
+        .step-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* المرحلة الأولى - اختيار الباقة */
+        .plans-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .plan-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        body.light-mode .plan-card {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .plan-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .plan-card.featured {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .plan-card.featured::before {
+            content: 'الأكثر شعبية';
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 0 20px 0 20px;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .plan-price {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-display {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .new-price {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold, #FFD700);
+        }
+
+        body.light-mode .new-price {
+            color: var(--accent, #FFD700);
+        }
+
+        .old-price {
+            position: relative;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-secondary, #e2e8f0);
+            padding: .15rem .5rem;
+            border-radius: 999px;
+            background: rgba(255, 215, 0, 0.06);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            line-height: 1.1;
+        }
+
+        body.light-mode .old-price {
+            background: rgba(255, 215, 0, 0.10);
+            border-color: rgba(255, 215, 0, 0.45);
+        }
+
+        .old-price::after {
+            content: '';
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent, #FFD700), transparent);
+            transform: translateY(-50%) rotate(-12deg);
+            box-shadow: 0 0 6px rgba(255, 215, 0, 0.35);
+            pointer-events: none;
+        }
+
+        .plan-period {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .plan-features li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .plan-features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .plan-button {
+            width: 100%;
+            padding: 1rem 2rem;
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: var(--accent);
+        }
+
+        .plan-button:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .plan-button.primary {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .plan-button.primary:hover {
+            background: var(--accent-light);
+        }
+
+        .plan-button:active {
+            transform: scale(0.95);
+            transition: transform 0.1s ease;
+        }
+
+        .plan-button.selected {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        .plan-button.selected:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+        }
+
+        /* المرحلة الثانية - طرق الدفع */
+        .payment-methods-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .payment-methods-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-mode .payment-methods-card {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-form-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-mode .payment-form-card {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* طرق الدفع */
+        .payment-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            position: relative;
+        }
+
+        .payment-method input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-method-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 0.75rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .payment-method input[type="radio"]:checked + .payment-method-label {
+            border-color: var(--accent);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .payment-method-icon {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .payment-method input[type="radio"]:checked + .payment-method-label .payment-method-icon {
+            color: var(--accent);
+        }
+
+        .payment-method-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* طرق الدفع المحلية */
+        .local-payment-methods {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .local-payment-methods-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .local-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .local-method {
+            position: relative;
+        }
+
+        .local-method input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .local-method-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .local-method input[type="radio"]:checked + .local-method-label {
+            border-color: var(--accent);
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .local-method-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .fawry-icon {
+            background: #1e40af;
+        }
+
+        .vodafone-icon {
+            background: #dc2626;
+        }
+
+        .etisalat-icon {
+            background: #059669;
+        }
+
+        .local-method-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* المرحلة الثالثة - الملخص النهائي */
+        .summary-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .order-summary-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-mode .order-summary-card {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .features-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-mode .features-card {
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info h4 {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .item-price.discount {
+            color: var(--success);
+        }
+
+        .total-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--border);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .total-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .total-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .grand-total {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .features-list {
+            list-style: none;
+        }
+
+        .features-list li {
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .features-list li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* أزرار التنقل */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3rem;
+        }
+
+        .nav-button {
+            padding: 1rem 2rem;
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: var(--accent);
+        }
+
+        .nav-button:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-button.primary {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .nav-button.primary:hover {
+            background: var(--accent-light);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* زر تبديل الوضع */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 44px;
+            height: 44px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 1001;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* متجاوب */
+        @media (max-width: 768px) {
+            .payment-methods-section,
+            .summary-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .plans-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .payment-steps {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .step:not(:last-child)::after {
+                content: '↓';
+                margin-left: 0;
+                margin-top: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- زر تبديل الوضع -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="payment-container">
+        <!-- خطوات الدفع -->
+        <div class="payment-steps">
+            <div class="step active" id="step1">
+                <i class="fas fa-crown"></i>
+                <span>اختيار الباقة</span>
+            </div>
+            <div class="step" id="step2">
+                <i class="fas fa-credit-card"></i>
+                <span>طرق الدفع</span>
+            </div>
+            <div class="step" id="step3">
+                <i class="fas fa-check-circle"></i>
+                <span>تأكيد الدفع</span>
+            </div>
+        </div>
+
+        <!-- المرحلة الأولى - اختيار الباقة -->
+        <div class="step-content active" id="step1-content">
+            <div class="plans-container">
+                <!-- الباقة الأساسية -->
+                <div class="plan-card" data-plan="basic" data-price="99">
+                    <h3 class="plan-name">أساسي</h3>
+                    <div class="plan-price">
+                        <div class="price-display">
+                            <span class="new-price">99</span>
+                            <span class="old-price">150</span>
+                        </div>
+                        <div class="plan-period">جنيه مصري / شهر</div>
+                    </div>
+                    <ul class="plan-features">
+                        <li>وصول لجميع الكورسات</li>
+                        <li>دعم فني 24/7</li>
+                        <li>شهادات معتمدة</li>
+                        <li>محتوى حصري</li>
+                    </ul>
+                    <button class="plan-button">اختر الباقة</button>
+                </div>
+
+                <!-- الباقة الاحترافية -->
+                <div class="plan-card featured" data-plan="professional" data-price="199">
+                    <h3 class="plan-name">احترافي</h3>
+                    <div class="plan-price">
+                        <div class="price-display">
+                            <span class="new-price">199</span>
+                            <span class="old-price">300</span>
+                        </div>
+                        <div class="plan-period">جنيه مصري / شهر</div>
+                    </div>
+                    <ul class="plan-features">
+                        <li>كل مميزات الباقة الأساسية</li>
+                        <li>جلسات تدريبية خصوصية</li>
+                        <li>متابعة شخصية</li>
+                        <li>محتوى VIP حصري</li>
+                        <li>دعم متميز</li>
+                    </ul>
+                    <button class="plan-button primary">اختر الباقة</button>
+                </div>
+
+                <!-- الباقة المميزة -->
+                <div class="plan-card" data-plan="premium" data-price="399">
+                    <h3 class="plan-name">مميز</h3>
+                    <div class="plan-price">
+                        <div class="price-display">
+                            <span class="new-price">399</span>
+                            <span class="old-price">500</span>
+                        </div>
+                        <div class="plan-period">جنيه مصري / شهر</div>
+                    </div>
+                    <ul class="plan-features">
+                        <li>كل مميزات الباقة الاحترافية</li>
+                        <li>مدرب شخصي متخصص</li>
+                        <li>خطط تعليمية مخصصة</li>
+                        <li>وصول لجميع الفعاليات</li>
+                        <li>أولوية في كل شيء</li>
+                    </ul>
+                    <button class="plan-button">اختر الباقة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- المرحلة الثانية - طرق الدفع -->
+        <div class="step-content" id="step2-content">
+            <div class="payment-methods-section">
+                <!-- طرق الدفع -->
+                <div class="payment-methods-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-credit-card"></i>
+                        طرق الدفع
+                    </h2>
+                    
+                    <!-- طرق الدفع الدولية -->
+                    <div class="payment-methods">
+                        <h3 class="payment-methods-title">طرق الدفع الدولية</h3>
+                        <div class="payment-methods-grid">
+                            <div class="payment-method">
+                                <input type="radio" name="paymentMethod" value="visa" id="visa" checked>
+                                <label for="visa" class="payment-method-label">
+                                    <i class="fab fa-cc-visa payment-method-icon"></i>
+                                    <span class="payment-method-text">Visa</span>
+                                </label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" name="paymentMethod" value="mastercard" id="mastercard">
+                                <label for="mastercard" class="payment-method-label">
+                                    <i class="fab fa-cc-mastercard payment-method-icon"></i>
+                                    <span class="payment-method-text">Mastercard</span>
+                                </label>
+                            </div>
+                            <div class="payment-method">
+                                <input type="radio" name="paymentMethod" value="paypal" id="paypal">
+                                <label for="paypal" class="payment-method-label">
+                                    <i class="fab fa-paypal payment-method-icon"></i>
+                                    <span class="payment-method-text">PayPal</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- طرق الدفع المحلية -->
+                    <div class="local-payment-methods">
+                        <h3 class="local-payment-methods-title">
+                            <i class="fas fa-mobile-alt"></i>
+                            طرق الدفع المحلية
+                        </h3>
+                        <div class="local-methods-grid">
+                            <div class="local-method">
+                                <input type="radio" name="paymentMethod" value="fawry" id="fawry">
+                                <label for="fawry" class="local-method-label">
+                                    <div class="local-method-icon fawry-icon">
+                                        <i class="fas fa-store"></i>
+                                    </div>
+                                    <span class="local-method-text">فوري</span>
+                                </label>
+                            </div>
+                            <div class="local-method">
+                                <input type="radio" name="paymentMethod" value="vodafone" id="vodafone">
+                                <label for="vodafone" class="local-method-label">
+                                    <div class="local-method-icon vodafone-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <span class="local-method-text">فودافون كاش</span>
+                                </label>
+                            </div>
+                            <div class="local-method">
+                                <input type="radio" name="paymentMethod" value="etisalat" id="etisalat">
+                                <label for="etisalat" class="local-method-label">
+                                    <div class="local-method-icon etisalat-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <span class="local-method-text">اتصالات كاش</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نموذج الدفع -->
+                <div class="payment-form-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-user"></i>
+                        معلومات الدفع
+                    </h2>
+                    
+                    <form id="paymentForm">
+                        <div class="form-group">
+                            <label class="form-label">اسم حامل البطاقة</label>
+                            <input type="text" class="form-input" placeholder="أدخل الاسم كما هو مكتوب على البطاقة" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">رقم البطاقة</label>
+                            <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">تاريخ الانتهاء</label>
+                                <input type="text" class="form-input" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">رمز الأمان (CVV)</label>
+                                <input type="text" class="form-input" placeholder="123" maxlength="4" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">البريد الإلكتروني</label>
+                            <input type="email" class="form-input" placeholder="example@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">رقم الهاتف</label>
+                            <input type="tel" class="form-input" placeholder="+20 10 1234 5678" required>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- المرحلة الثالثة - الملخص النهائي -->
+        <div class="step-content" id="step3-content">
+            <div class="summary-container">
+                <!-- ملخص الطلب -->
+                <div class="order-summary-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-shopping-cart"></i>
+                        ملخص الطلب
+                    </h2>
+                    
+                    <div class="order-item">
+                        <div class="item-info">
+                            <h4 id="selected-plan-name">باقة PRO الاحترافية</h4>
+                            <p>وصول كامل لجميع المميزات</p>
+                        </div>
+                        <div class="item-price" id="selected-plan-price">199 جنيه</div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="item-info">
+                            <h4>خصم الطالب</h4>
+                            <p>خصم خاص للطلاب</p>
+                        </div>
+                        <div class="item-price discount">-50 جنيه</div>
+                    </div>
+                    
+                    <div class="order-item">
+                        <div class="item-info">
+                            <h4>ضريبة القيمة المضافة</h4>
+                            <p>14% ضريبة القيمة المضافة</p>
+                        </div>
+                        <div class="item-price" id="tax-amount">21 جنيه</div>
+                    </div>
+                    
+                    <div class="total-section">
+                        <div class="total-row">
+                            <span class="total-label">المجموع الفرعي:</span>
+                            <span class="total-value" id="subtotal">149 جنيه</span>
+                        </div>
+                        <div class="total-row">
+                            <span class="total-label">الضريبة:</span>
+                            <span class="total-value" id="tax-total">21 جنيه</span>
+                        </div>
+                        <div class="grand-total">
+                            <span>المجموع الكلي:</span>
+                            <span id="grand-total">170 جنيه</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مميزات الباقة -->
+                <div class="features-card">
+                    <h2 class="section-title">
+                        <i class="fas fa-star"></i>
+                        مميزات الباقة
+                    </h2>
+                    
+                    <ul class="features-list" id="plan-features-list">
+                        <li>وصول لجميع الكورسات</li>
+                        <li>دعم فني 24/7</li>
+                        <li>شهادات معتمدة</li>
+                        <li>محتوى حصري</li>
+                        <li>جلسات تدريبية خصوصية</li>
+                        <li>متابعة شخصية</li>
+                        <li>محتوى VIP حصري</li>
+                        <li>دعم متميز</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التنقل -->
+        <div class="navigation-buttons">
+            <button class="nav-button" id="prevBtn" onclick="previousStep()" disabled>
+                <i class="fas fa-arrow-right"></i>
+                <span>السابق</span>
+            </button>
+            
+            <button class="nav-button primary" id="nextBtn" onclick="nextStep()">
+                <span>التالي</span>
+                <i class="fas fa-arrow-left"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 1. تهيئة Supabase =====
+        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+        // ===== 2. متغيرات الحالة =====
+        let currentStep = 1;
+        let selectedPlan = null;
+        let currentUser = null;
+
+        // ===== 3. جلب عناصر الصفحة =====
+        const stepContents = document.querySelectorAll('.step-content');
+        const stepIndicators = document.querySelectorAll('.step');
+        const nextBtn = document.getElementById('nextBtn');
+        const prevBtn = document.getElementById('prevBtn');
+
+        // ===== 4. تحميل البيانات عند فتح الصفحة =====
+        window.addEventListener('DOMContentLoaded', async () => {
+            // جلب بيانات المستخدم
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (user) {
+                currentUser = user;
+            } else {
+                // إذا لم يكن المستخدم مسجلاً، أعده لصفحة الدخول
+                window.location.href = '../تسجيل-دخول/index.html';
+                return;
+            }
+
+            // ربط الأحداث بالباقات
+            document.querySelectorAll('.plan-card').forEach(card => {
+                card.addEventListener('click', () => selectPlan(card));
+            });
+
+            document.querySelectorAll('.plan-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const card = button.closest('.plan-card');
+                    selectPlan(card);
+                    setTimeout(nextStep, 300); // الانتقال تلقائيا بعد الاختيار
+                });
+            });
+        });
+
+        // ===== 5. منطق اختيار الباقات والتنقل =====
+        function selectPlan(card) {
+            document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedPlan = {
+                name: card.querySelector('.plan-name').textContent,
+                price: parseInt(card.dataset.price, 10),
+                type: card.dataset.plan // 'basic', 'professional', 'premium'
+            };
+            updateSummary();
+        }
+
+        function updateSummary() {
+            if (!selectedPlan) return;
+            document.getElementById('selected-plan-name').textContent = `باقة ${selectedPlan.name}`;
+            document.getElementById('selected-plan-price').textContent = `${selectedPlan.price} جنيه`;
+            const total = selectedPlan.price; // يمكن إضافة منطق للضرائب هنا
+            document.getElementById('subtotal').textContent = `${total} جنيه`;
+            document.getElementById('grand-total').textContent = `${total} جنيه`;
+        }
+
+
+        function nextStep() {
+            if (currentStep === 1 && !selectedPlan) {
+                alert('يرجى اختيار باقة أولاً');
+                return;
+            }
+            if (currentStep < 3) {
+                currentStep++;
+                updateStepUI();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function updateStepUI() {
+            stepContents.forEach(content => content.classList.remove('active'));
+            stepIndicators.forEach(indicator => indicator.classList.remove('active', 'completed'));
+
+            document.getElementById(`step${currentStep}-content`)?.classList.add('active');
+            
+            for (let i = 1; i <= 3; i++) {
+                const stepIndicator = document.getElementById(`step${i}`);
+                if (i < currentStep) {
+                    stepIndicator.classList.add('completed');
+                } else if (i === currentStep) {
+                    stepIndicator.classList.add('active');
+                }
+            }
+
+            prevBtn.disabled = currentStep === 1;
+            if (currentStep === 3) {
+                nextBtn.innerHTML = '<i class="fas fa-check"></i><span>تأكيد الاشتراك</span>';
+                nextBtn.onclick = confirmSubscription;
+            } else {
+                nextBtn.innerHTML = '<span>التالي</span><i class="fas fa-arrow-left"></i>';
+                nextBtn.onclick = nextStep;
+            }
+        }
+
+        // ===== 6. دالة تأكيد الاشتراك النهائية =====
+        async function confirmSubscription() {
+            if (!selectedPlan || !currentUser) {
+                alert('خطأ: الرجاء اختيار باقة والتأكد من تسجيل الدخول.');
+                return;
+            }
+
+            nextBtn.disabled = true;
+            nextBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري المعالجة...</span>';
+
+            // حساب تاريخ انتهاء الاشتراك (بعد 30 يومًا)
+            const endDate = new Date();
+            endDate.setDate(endDate.getDate() + 30);
+
+            const { error } = await supabaseClient
+                .from('subscriptions')
+                .insert({
+                    user_id: currentUser.id,
+                    plan_type: selectedPlan.type,
+                    end_date: endDate.toISOString(),
+                    status: 'active'
+                });
+
+            if (error) {
+                console.error('Error creating subscription:', error);
+                alert(`حدث خطأ أثناء تسجيل اشتراكك: ${error.message}`);
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = '<i class="fas fa-check"></i><span>تأكيد الاشتراك</span>';
+            } else {
+                alert('تهانينا! تم اشتراكك بنجاح. سيتم توجيهك الآن إلى الكورسات المدفوعة.');
+                window.location.href = '../صفحة الكورسات/الكورسات المدفوعة/index.html';
+            }
+        }
+
+        // تبديل الوضع المظلم/المضيء
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('light-mode');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // تحميل الوضع المحفوظ
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('light-mode');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        });
+
+        // تنسيق رقم البطاقة
+        document.querySelector('input[placeholder="1234 5678 9012 3456"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+
+        // تنسيق تاريخ الانتهاء
+        document.querySelector('input[placeholder="MM/YY"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // تنسيق رقم الهاتف
+        document.querySelector('input[placeholder="+20 10 1234 5678"]')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.startsWith('20')) {
+                value = '+20 ' + value.substring(2);
+            } else if (value.startsWith('0')) {
+                value = '+20 ' + value.substring(1);
+            }
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>

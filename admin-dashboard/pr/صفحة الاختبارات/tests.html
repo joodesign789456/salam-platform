@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الاختبارات - مركز القيادة التعليمي</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/quiz-modal.css">
+    <link rel="stylesheet" href="../css/enhanced-header.css">
+    
+    <!-- Custom Notification System CSS -->
+    <style>
+        /* === Modern Notification System === */
+        .custom-notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            min-width: 380px;
+            max-width: 450px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95) 0%, 
+                rgba(248, 250, 252, 0.98) 50%,
+                rgba(241, 245, 249, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                0 8px 16px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.6;
+            transform: translateX(120%) scale(0.9);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .custom-notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                rgba(99, 102, 241, 0.8) 0%, 
+                rgba(168, 85, 247, 0.8) 50%,
+                rgba(99, 102, 241, 0.8) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .custom-notification.show {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+
+        .custom-notification.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .custom-notification.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .custom-notification.warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .custom-notification.info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .notification-icon.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .notification-icon.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .notification-icon.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .notification-icon.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .notification-content {
+            flex: 1;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .notification-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #374151;
+        }
+
+        @media (max-width: 768px) {
+            .custom-notification {
+                top: 20px;
+                right: 20px;
+                left: 20px;
+                min-width: auto;
+                max-width: none;
+            }
+        }
+    </style>
+    
+    <!-- Tests Page Specific CSS -->
+    <style>
+        /* Tests Page Specific Styles */
+        .tests-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-6);
+            min-height: calc(100vh - 120px);
+        }
+        
+        .tests-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-8);
+            padding: var(--space-6);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+        }
+        
+        .tests-title-section h1 {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            background: linear-gradient(135deg, var(--dark-text-primary), var(--admin-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-2);
+        }
+        
+        .tests-title-section p {
+            font-size: var(--text-lg);
+            color: var(--dark-text-muted);
+            font-weight: var(--font-medium);
+        }
+        
+        .tests-actions {
+            display: flex;
+            gap: var(--space-3);
+        }
+        
+        .create-test-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-5);
+            background: var(--gradient-admin-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--text-sm);
+            box-shadow: var(--glass-admin-shadow);
+            margin-top: var(--space-4);
+        }
+        
+        .create-test-btn:hover {
+            transform: var(--button-hover-scale);
+            box-shadow: 0 15px 35px -5px rgba(37, 99, 235, 0.4);
+            background: var(--gradient-admin-secondary);
+        }
+        
+        .search-filter-section {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: var(--space-3) var(--space-4) var(--space-3) var(--space-10);
+            background: var(--dark-glass-bg);
+            border: 1px solid var(--dark-glass-border);
+            border-radius: var(--radius-lg);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: var(--space-3);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark-text-muted);
+        }
+        
+        .filter-select {
+            padding: var(--space-3) var(--space-4);
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-glass-border);
+            border-radius: var(--radius-lg);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .filter-select option {
+            background: var(--dark-surface);
+            color: var(--dark-text-primary);
+            padding: var(--space-2);
+        }
+        
+        .filter-select option:hover {
+            background: var(--dark-glass-border);
+        }
+        
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: var(--space-5);
+            margin-bottom: var(--space-8);
+        }
+        
+        .test-card {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-5);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .test-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .test-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                var(--glass-admin-shadow),
+                0 0 20px rgba(37, 99, 235, 0.1);
+            border-color: var(--admin-primary);
+        }
+        
+        .test-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-4);
+            flex-shrink: 0;
+        }
+        
+        .test-info h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+            line-height: 1.3;
+        }
+        
+        .test-type {
+            display: inline-block;
+            padding: var(--space-1) var(--space-3);
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .test-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+            flex-grow: 1;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--admin-primary);
+            margin-bottom: var(--space-1);
+        }
+        
+        .stat-label {
+            font-size: var(--text-xs);
+            color: var(--dark-text-muted);
+            font-weight: var(--font-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .test-actions {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+        
+        .test-action-btn {
+            flex: 1;
+            padding: var(--space-2) var(--space-3);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: var(--text-xs);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-1);
+        }
+        
+        .edit-btn {
+            background: var(--gradient-primary);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            transform: var(--button-hover-scale);
+            box-shadow: 0 5px 15px -5px rgba(37, 99, 235, 0.3);
+        }
+        
+        .delete-btn {
+            background: var(--error-500);
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            transform: var(--button-hover-scale);
+            box-shadow: 0 5px 15px -5px rgba(239, 68, 68, 0.3);
+        }
+        
+        .view-btn {
+            background: var(--dark-glass-bg);
+            color: var(--dark-text-primary);
+            border: 1px solid var(--dark-glass-border);
+        }
+        
+        .view-btn:hover {
+            background: var(--dark-glass-border);
+            transform: var(--button-hover-scale);
+        }
+        
+        .student-code-section {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .student-code-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .student-code-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+        
+        .student-code-header h3 {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+        }
+        
+        .student-code-form {
+            display: flex;
+            gap: var(--space-3);
+            align-items: end;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-glass-border);
+            border-radius: var(--radius-lg);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .submit-btn {
+            padding: var(--space-3) var(--space-5);
+            background: var(--gradient-admin-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--text-sm);
+        }
+        
+        .submit-btn:hover {
+            transform: var(--button-hover-scale);
+            box-shadow: 0 5px 15px -5px rgba(37, 99, 235, 0.3);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--space-8);
+            color: var(--dark-text-muted);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            margin: var(--space-6) 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .empty-state::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.7;
+            color: var(--admin-primary);
+        }
+        
+        .empty-state h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+            color: var(--dark-text-primary);
+        }
+        
+        .empty-state p {
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-4);
+            color: var(--dark-text-muted);
+            line-height: 1.5;
+        }
+        
+        /* Quick Actions Styling */
+        .quick-actions-section {
+            margin-bottom: var(--space-8);
+        }
+        
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-6);
+        }
+        
+        .quick-action-card {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .quick-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                var(--glass-admin-shadow),
+                0 0 20px rgba(37, 99, 235, 0.1);
+            border-color: var(--admin-primary);
+        }
+        
+        .quick-action-card .action-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto var(--space-4);
+            background: var(--gradient-admin-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            color: white;
+        }
+        
+        .quick-action-card h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .quick-action-card p {
+            font-size: var(--text-sm);
+            color: var(--dark-text-muted);
+            line-height: 1.5;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Statistics Section */
+        .stats-section {
+            margin-bottom: var(--space-8);
+        }
+        
+        .section-title {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-6);
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+        
+        .stat-card {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                var(--glass-admin-shadow),
+                0 0 20px rgba(37, 99, 235, 0.1);
+            border-color: var(--admin-primary);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-admin-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-2xl);
+            color: white;
+            margin-bottom: var(--space-4);
+        }
+        
+        .stat-content h3 {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .stat-number {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--admin-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+        }
+        
+        .stat-change.positive {
+            color: var(--success-500);
+        }
+        
+        .stat-change.negative {
+            color: var(--error-500);
+        }
+        
+        /* Results Table Styling */
+        .results-table-container {
+            margin-top: var(--space-4);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th {
+            background: var(--gradient-admin-primary);
+            color: white;
+            padding: var(--space-3) var(--space-4);
+            text-align: right;
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+        }
+        
+        .results-table td {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--dark-glass-border);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+        }
+        
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .results-table tr:hover {
+            background: var(--dark-glass-border);
+        }
+        
+        @media (max-width: 768px) {
+            .tests-container {
+                padding: var(--space-4);
+            }
+            
+            .tests-header {
+                flex-direction: column;
+                gap: var(--space-4);
+                text-align: center;
+                padding: var(--space-4);
+            }
+            
+            .search-filter-section {
+                flex-direction: column;
+                gap: var(--space-3);
+            }
+            
+            .tests-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-4);
+            }
+            
+            .test-card {
+                min-height: 260px;
+                padding: var(--space-4);
+            }
+            
+            .student-code-form {
+                flex-direction: column;
+                gap: var(--space-3);
+            }
+            
+            .tabs-nav {
+                flex-direction: column;
+                gap: var(--space-2);
+                padding: var(--space-3);
+            }
+            
+            .tab-btn {
+                justify-content: flex-start;
+                min-height: 44px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .create-test-section,
+            .student-code-section {
+                padding: var(--space-4);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tests-container {
+                padding: var(--space-3);
+            }
+            
+            .tests-header {
+                padding: var(--space-3);
+            }
+            
+            .test-card {
+                min-height: 240px;
+                padding: var(--space-3);
+            }
+            
+            .test-info h3 {
+                font-size: var(--text-base);
+            }
+            
+            .test-stats {
+                gap: var(--space-2);
+            }
+            
+            .stat-number {
+                font-size: var(--text-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Premium Header -->
+    <header class="premium-header">
+        <div class="header-content">
+            <!-- Left Section: Logo & Navigation -->
+            <div class="header-left">
+                <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                    </div>
+                    <div class="logo-text-section">
+                        <span class="logo-text">مركز القيادة التعليمي</span>
+                        <div class="logo-subtitle">إدارة الاختبارات</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section: Tools & User -->
+            <div class="header-right">
+                <!-- Control Tools -->
+                <div class="control-tools">
+                    <button class="tool-btn" title="إشعارات" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="tool-btn" title="إعادة تعيين" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="tool-btn" title="تبديل الوضع" onclick="toggleTheme()">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+
+                <!-- User Profile -->
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://i.top4top.io/p_3556runai1.jpg" alt="صورة المدير">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">محمد سلام</span>
+                        <span class="user-role">مدير النظام</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-chart-bar"></i>
+                                التقارير
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <!-- Navigation -->
+                <nav class="sidebar-nav">
+                    <!-- Main Navigation -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToDashboard()">
+                                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                                    <span class="nav-text">لوحة التحكم</span>
+                                </a>
+                            </li>
+                            <li class="nav-item active">
+                                <a href="tests.html" class="nav-link">
+                                    <i class="fas fa-clipboard-check nav-icon"></i>
+                                    <span class="nav-text">الاختبارات</span>
+                                    <span class="nav-badge" id="testsCount">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tests Management Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>إدارة الاختبارات</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToStudentCodes === 'function') { navigateToStudentCodes(); } else { console.error('Function navigateToStudentCodes not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-user-graduate nav-icon"></i>
+                                    <span class="nav-text">كود الطالب</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToCreateTest === 'function') { navigateToCreateTest(); } else { console.error('Function navigateToCreateTest not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-plus-circle nav-icon"></i>
+                                    <span class="nav-text">إنشاء اختبار جديد</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- System Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>النظام</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#settings" class="nav-link">
+                                    <i class="fas fa-cog nav-icon"></i>
+                                    <span class="nav-text">الإعدادات</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#security" class="nav-link">
+                                    <i class="fas fa-shield-alt nav-icon"></i>
+                                    <span class="nav-text">الأمان</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#backups" class="nav-link">
+                                    <i class="fas fa-database nav-icon"></i>
+                                    <span class="nav-text">النسخ الاحتياطية</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- System Status Card -->
+                <div class="system-status-card">
+                    <div class="status-item">
+                        <span>الخادم الرئيسي</span>
+                        <span class="status-text">
+                            <span class="status-dot-small"></span>
+                            متصل
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="tests-container">
+                <!-- Tests Header -->
+                <div class="tests-header">
+                    <div class="tests-title-section">
+                        <h1>إدارة الاختبارات</h1>
+                        <p>نظرة شاملة على جميع الاختبارات والإحصائيات</p>
+                    </div>
+                    <div class="tests-actions">
+                        <button class="create-test-btn" onclick="navigateToCreateTest()">
+                            إنشاء اختبار جديد
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-section">
+                    <h2 class="section-title">إحصائيات الاختبارات</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>إجمالي الاختبارات</h3>
+                                <div class="stat-number" id="totalTests">0</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +5 هذا الشهر
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>الطلاب المشاركين</h3>
+                                <div class="stat-number" id="totalStudents">0</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +12% هذا الأسبوع
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>الاختبارات المكتملة</h3>
+                                <div class="stat-number" id="completedTests">0</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +18% هذا الأسبوع
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3>متوسط الدرجات</h3>
+                                <div class="stat-number" id="averageScore">0%</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    +3% هذا الشهر
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Removed quick actions - now using separate pages -->
+
+                <!-- Tests Overview -->
+                <div class="tests-overview">
+                    <!-- Search and Filter Section -->
+                    <div class="search-filter-section">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-input" placeholder="البحث في الاختبارات..." onkeyup="filterTests(this.value)">
+                        </div>
+                        <select class="filter-select" onchange="filterByType(this.value)">
+                            <option value="all">جميع الاختبارات</option>
+                            <option value="short">الاختبارات القصيرة</option>
+                            <option value="final">الاختبارات النهائية</option>
+                            <option value="plan">اختبارات الخطة التعليمية</option>
+                        </select>
+                    </div>
+
+                    <!-- Tests Grid -->
+                    <div class="tests-grid" id="testsGrid">
+                        <!-- Test cards will be dynamically generated here -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>لا توجد اختبارات</h3>
+                        <p>لم يتم إنشاء أي اختبارات بعد. ابدأ بإنشاء اختبار جديد.</p>
+                        <button class="create-test-btn" onclick="navigateToCreateTest()">
+                            إنشاء اختبار جديد
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <script src="../js/charts.js"></script>
+    <script src="../js/animations.js"></script>
+    <script src="../js/quiz-creator.js"></script>
+    <script src="../js/course-creator.js"></script>
+    
+    <!-- Tests Page JavaScript -->
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Global variables
+        let currentTests = [];
+        let allStudents = [];
+
+        // Initialize tests page
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                initializePage();
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                showEmptyState();
+            }
+        });
+        
+        // Show empty state
+        function showEmptyState() {
+            const testsGrid = document.getElementById('testsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (testsGrid && emptyState) {
+                testsGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+            }
+        }
+
+        // Initialize page
+        function initializePage() {
+            console.log('Initializing tests page...');
+            fetchAndRenderQuizzes();
+            updateTestsCount();
+        }
+        
+        // Update tests count in sidebar
+        function updateTestsCount() {
+            const testsCountElement = document.getElementById('testsCount');
+            if (testsCountElement) {
+                testsCountElement.textContent = currentTests.length;
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            // Update total tests
+            const totalTestsElement = document.getElementById('totalTests');
+            if (totalTestsElement) {
+                totalTestsElement.textContent = currentTests.length;
+            }
+            
+            // Calculate other statistics
+            const totalStudents = currentTests.reduce((sum, test) => sum + (test.students_count || 0), 0);
+            const completedTests = currentTests.filter(test => test.status === 'completed').length;
+            const averageScore = calculateAverageScore();
+            
+            // Update students count
+            const totalStudentsElement = document.getElementById('totalStudents');
+            if (totalStudentsElement) {
+                totalStudentsElement.textContent = totalStudents.toLocaleString();
+            }
+            
+            // Update completed tests
+            const completedTestsElement = document.getElementById('completedTests');
+            if (completedTestsElement) {
+                completedTestsElement.textContent = completedTests;
+            }
+            
+            // Update average score
+            const averageScoreElement = document.getElementById('averageScore');
+            if (averageScoreElement) {
+                averageScoreElement.textContent = averageScore + '%';
+            }
+        }
+        
+        // Calculate average score (mock function)
+        function calculateAverageScore() {
+            // This would typically calculate from actual test results
+            return Math.floor(Math.random() * 20) + 70; // Random score between 70-90%
+        }
+
+        // Fetch and render quizzes from Supabase
+        async function fetchAndRenderQuizzes() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('quizzes')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    showNotification('خطأ في جلب الاختبارات', 'error');
+                    return;
+                }
+
+                currentTests = data || [];
+                
+                // Update tests count in sidebar and statistics
+                updateTestsCount();
+                updateStatistics();
+                
+                if (currentTests.length === 0) {
+                    showEmptyState();
+                } else {
+                    renderTests();
+                }
+            } catch (error) {
+                showNotification('خطأ في الاتصال بقاعدة البيانات', 'error');
+                showEmptyState();
+            }
+        }
+        
+
+        // Render tests grid
+        function renderTests() {
+            const testsGrid = document.getElementById('testsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (currentTests.length === 0) {
+                testsGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            testsGrid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            
+            testsGrid.innerHTML = currentTests.map(test => `
+                <div class="test-card">
+                    <div class="test-header">
+                        <div class="test-info">
+                            <h3>${test.title || 'بدون عنوان'}</h3>
+                            <span class="test-type">${test.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}</span>
+                        </div>
+                        <div class="test-status">
+                            <span class="status-badge ${test.status || 'active'}">${(test.status || 'active') === 'active' ? 'نشط' : 'غير نشط'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="test-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">${test.questions_count || 0}</div>
+                            <div class="stat-label">أسئلة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${test.time_limit_minutes || 0}</div>
+                            <div class="stat-label">دقيقة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${test.students_count || 0}</div>
+                            <div class="stat-label">طالب</div>
+                        </div>
+                    </div>
+                    
+                    <div class="test-actions">
+                        <button class="test-action-btn view-btn" onclick="viewTest('${test.id}')">
+                            <i class="fas fa-eye"></i>
+                            عرض
+                        </button>
+                        <button class="test-action-btn edit-btn" onclick="editTest('${test.id}')">
+                            <i class="fas fa-edit"></i>
+                            تعديل
+                        </button>
+                        <button class="test-action-btn delete-btn" onclick="deleteTest('${test.id}')">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter tests by search
+        function filterTests(searchTerm) {
+            if (!searchTerm) {
+                renderTests();
+                return;
+            }
+            
+            const filteredTests = currentTests.filter(test => 
+                (test.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (test.description || '').toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            renderFilteredTests(filteredTests);
+        }
+
+        // Filter tests by type
+        function filterByType(type) {
+            if (type === 'all') {
+                renderTests();
+                return;
+            }
+            
+            let filteredTests = [];
+            
+            if (type === 'short') {
+                filteredTests = currentTests.filter(test => test.quiz_type === 'short');
+            } else if (type === 'final') {
+                filteredTests = currentTests.filter(test => test.quiz_type === 'final');
+            } else if (type === 'plan') {
+                // اختبارات الخطة التعليمية - يمكن إضافة خاصية category أو type
+                filteredTests = currentTests.filter(test => 
+                    test.category === 'plan' || test.quiz_type === 'plan'
+                );
+            }
+            
+            renderFilteredTests(filteredTests);
+        }
+
+        // Render filtered tests
+        function renderFilteredTests(tests) {
+            const testsGrid = document.getElementById('testsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (tests.length === 0) {
+                testsGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            testsGrid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            
+            testsGrid.innerHTML = tests.map(test => `
+                <div class="test-card">
+                    <div class="test-header">
+                        <div class="test-info">
+                            <h3>${test.title || 'بدون عنوان'}</h3>
+                            <span class="test-type">${test.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}</span>
+                        </div>
+                        <div class="test-status">
+                            <span class="status-badge ${test.status || 'active'}">${(test.status || 'active') === 'active' ? 'نشط' : 'غير نشط'}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="test-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">${test.questions_count || 0}</div>
+                            <div class="stat-label">أسئلة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${test.time_limit_minutes || 0}</div>
+                            <div class="stat-label">دقيقة</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${test.students_count || 0}</div>
+                            <div class="stat-label">طالب</div>
+                        </div>
+                    </div>
+                    
+                    <div class="test-actions">
+                        <button class="test-action-btn view-btn" onclick="viewTest('${test.id}')">
+                            <i class="fas fa-eye"></i>
+                            عرض
+                        </button>
+                        <button class="test-action-btn edit-btn" onclick="editTest('${test.id}')">
+                            <i class="fas fa-edit"></i>
+                            تعديل
+                        </button>
+                        <button class="test-action-btn delete-btn" onclick="deleteTest('${test.id}')">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Removed old functions - now using separate pages
+        
+
+        // Populate student select dropdown
+        function populateStudentSelect() {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            
+            allStudents.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = student.full_name || 'بدون اسم';
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Search by student code
+        async function searchByStudentCode(event) {
+            event.preventDefault();
+            
+            const studentId = document.getElementById('studentSelect').value;
+            const testType = document.getElementById('testTypeFilter').value;
+            
+            if (!studentId) {
+                showNotification('يرجى اختيار طالب', 'warning');
+                return;
+            }
+
+            try {
+                let query = supabaseClient
+                    .from('student_quiz_codes')
+                    .select(`
+                        access_code,
+                        quizzes!inner(title, quiz_type)
+                    `)
+                    .eq('student_id', studentId);
+
+                if (testType !== 'all') {
+                    query = query.eq('quizzes.quiz_type', testType);
+                }
+
+                const { data, error } = await query;
+
+                if (error) {
+                    showNotification('خطأ في جلب أكواد الطالب', 'error');
+                    return;
+                }
+
+                displayStudentCodes(data || []);
+                
+                if (data && data.length > 0) {
+                    showNotification(`تم العثور على ${data.length} كود اختبار`, 'success');
+                } else {
+                    showNotification('لم يتم العثور على أكواد لهذا الطالب', 'info');
+                }
+
+            } catch (error) {
+                showNotification('خطأ في البحث', 'error');
+            }
+        }
+        
+
+        // Display student codes in table
+        function displayStudentCodes(codes) {
+            const resultsContainer = document.getElementById('studentCodesResults');
+            const tableBody = document.getElementById('codesTableBody');
+            
+            if (codes.length === 0) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            resultsContainer.style.display = 'block';
+            
+            tableBody.innerHTML = codes.map(code => `
+                <tr>
+                    <td>${code.quizzes?.title || 'بدون عنوان'}</td>
+                    <td><code>${code.access_code}</code></td>
+                </tr>
+            `).join('');
+        }
+
+        // Create new test
+        async function createNewTest(event) {
+            event.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('testTitle').value,
+                description: document.getElementById('testDescription').value,
+                time_limit_minutes: parseInt(document.getElementById('testDuration').value),
+                quiz_type: document.getElementById('testType').value,
+                max_attempts: parseInt(document.getElementById('maxAttempts').value),
+                passing_score: parseInt(document.getElementById('passingScore').value),
+                status: 'active',
+                questions_count: 0,
+                students_count: 0
+            };
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('quizzes')
+                    .insert([formData])
+                    .select();
+
+                if (error) {
+                    showNotification('خطأ في إنشاء الاختبار', 'error');
+                    return;
+                }
+
+                showNotification('تم إنشاء الاختبار بنجاح!', 'success');
+                document.getElementById('createTestForm').reset();
+                
+                // Refresh tests list and switch to overview tab
+                await fetchAndRenderQuizzes();
+                switchToTab('overview');
+
+            } catch (error) {
+                showNotification('خطأ في الاتصال بقاعدة البيانات', 'error');
+            }
+        }
+
+        // Test actions
+        function viewTest(testId) {
+            const test = currentTests.find(t => t.id === testId);
+            showNotification(`عرض اختبار: ${test?.title || 'غير محدد'}`, 'info');
+            // Here you would navigate to test details page
+        }
+
+        function editTest(testId) {
+            const test = currentTests.find(t => t.id === testId);
+            showNotification(`تعديل اختبار: ${test?.title || 'غير محدد'}`, 'info');
+            // Here you would open edit modal or navigate to edit page
+        }
+
+        // Updated deleteTest function to use RPC delete_quiz_and_codes
+        // This ensures safe deletion of quiz and all related data (questions, student codes, etc.)
+        async function deleteTest(testId) {
+            // استخدام رسالة تأكيد واضحة للمستخدم
+            if (!confirm('هل أنت متأكد من حذف هذا الاختبار؟ سيتم حذف جميع أكواد الطلاب المرتبطة به بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.')) {
+                return;
+            }
+
+            try {
+                // استدعاء دالة RPC التي أنشأناها في Supabase بدلاً من الحذف المباشر
+                const { error } = await supabaseClient
+                    .rpc('delete_quiz_and_codes', {
+                        quiz_id_to_delete: testId
+                    });
+
+                // التعامل مع الأخطاء بشكل أفضل وإظهار إشعار للمستخدم
+                if (error) {
+                    console.error('Error deleting quiz via RPC:', error);
+                    createCustomNotification('حدث خطأ أثناء حذف الاختبار. قد يكون هناك مشكلة في الاتصال أو أن الدالة غير موجودة.', 'error');
+                    return;
+                }
+
+                // إظهار رسالة نجاح واضحة باستخدام نظام الإشعارات المخصص
+                createCustomNotification('تم حذف الاختبار وكل البيانات المرتبطة به بنجاح!', 'success');
+
+                // إعادة تحميل وعرض قائمة الاختبارات المحدثة
+                await fetchAndRenderQuizzes();
+
+            } catch (catchError) {
+                console.error('Catastrophic error in deleteTest function:', catchError);
+                createCustomNotification('حدث خطأ فادح وغير متوقع. يرجى مراجعة الـ console.', 'error');
+            }
+        }
+
+        // Setup form submission
+        document.getElementById('createTestForm').addEventListener('submit', createNewTest);
+
+        // Navigation functions
+        function navigateToDashboard() {
+            console.log('Navigating to dashboard...');
+            try {
+                window.location.href = '../صفحة داشبورد الادمن/index.html';
+            } catch (error) {
+                console.error('Navigation error:', error);
+                window.location.href = './صفحة داشبورد الادمن/index.html';
+            }
+        }
+
+        function navigateToStudentCodes() {
+            console.log('Navigating to student codes...');
+            try {
+                // Test if the function is being called
+                console.log('Function navigateToStudentCodes called successfully');
+                window.location.href = '../student-codes/index.html';
+            } catch (error) {
+                console.error('Error navigating to student codes:', error);
+                alert('خطأ في التنقل إلى صفحة كود الطالب: ' + error.message);
+            }
+        }
+
+        function navigateToCreateTest() {
+            console.log('Navigating to create test...');
+            try {
+                // Test if the function is being called
+                console.log('Function navigateToCreateTest called successfully');
+                window.location.href = '../create-test/index.html';
+            } catch (error) {
+                console.error('Error navigating to create test:', error);
+                alert('خطأ في التنقل إلى صفحة إنشاء اختبار: ' + error.message);
+            }
+        }
+
+        // Export functions for global use
+        window.filterTests = filterTests;
+        window.filterByType = filterByType;
+        window.viewTest = viewTest;
+        window.editTest = editTest;
+        window.deleteTest = deleteTest;
+        window.navigateToDashboard = navigateToDashboard;
+        window.navigateToStudentCodes = navigateToStudentCodes;
+        window.navigateToCreateTest = navigateToCreateTest;
+        
+        // Debug: Test if functions are available
+        console.log('Navigation functions loaded:', {
+            navigateToDashboard: typeof window.navigateToDashboard,
+            navigateToStudentCodes: typeof window.navigateToStudentCodes,
+            navigateToCreateTest: typeof window.navigateToCreateTest
+        });
+        
+        // Ensure functions are available immediately
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, checking navigation functions...');
+            console.log('Navigation functions status:', {
+                navigateToDashboard: typeof window.navigateToDashboard,
+                navigateToStudentCodes: typeof window.navigateToStudentCodes,
+                navigateToCreateTest: typeof window.navigateToCreateTest
+            });
+            
+            // Test if we can call the functions
+            if (typeof window.navigateToStudentCodes === 'function') {
+                console.log('✅ navigateToStudentCodes function is available');
+            } else {
+                console.error('❌ navigateToStudentCodes function is NOT available');
+            }
+            
+            if (typeof window.navigateToCreateTest === 'function') {
+                console.log('✅ navigateToCreateTest function is available');
+            } else {
+                console.error('❌ navigateToCreateTest function is NOT available');
+            }
+        });
+        
+        // Also test immediately when script loads
+        console.log('Script loaded, testing navigation functions immediately...');
+        console.log('Immediate test:', {
+            navigateToDashboard: typeof window.navigateToDashboard,
+            navigateToStudentCodes: typeof window.navigateToStudentCodes,
+            navigateToCreateTest: typeof window.navigateToCreateTest
+        });
+        
+        // Test navigation with direct function calls
+        window.testNavigation = function() {
+            console.log('Testing navigation functions...');
+            if (typeof window.navigateToStudentCodes === 'function') {
+                console.log('✅ navigateToStudentCodes is available');
+            } else {
+                console.error('❌ navigateToStudentCodes is NOT available');
+            }
+            
+            if (typeof window.navigateToCreateTest === 'function') {
+                console.log('✅ navigateToCreateTest is available');
+            } else {
+                console.error('❌ navigateToCreateTest is NOT available');
+            }
+        };
+        
+        // Call test function immediately
+        window.testNavigation();
+        
+        // Also test with a delay to ensure everything is loaded
+        setTimeout(() => {
+            console.log('Delayed test after 2 seconds...');
+            window.testNavigation();
+        }, 2000);
+
+        // === Custom Notification System ===
+        function createCustomNotification(message, type = 'info') {
+            // Remove any existing notifications
+            removeAllNotifications();
+
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `custom-notification ${type}`;
+            
+            // Get icon based on type
+            const iconClass = getNotificationIcon(type);
+            
+            notification.innerHTML = `
+                <div class="notification-icon ${type}">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="notification-content">
+                    ${message}
+                </div>
+                <button class="notification-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            // Add to body
+            document.body.appendChild(notification);
+
+            // Show notification with animation
+            setTimeout(() => {
+                notification.classList.add('show', 'slide-in');
+            }, 10);
+
+            // Auto remove after duration
+            const duration = type === 'error' ? 6000 : type === 'success' ? 4000 : 5000;
+            setTimeout(() => {
+                removeNotification(notification);
+            }, duration);
+
+            return notification;
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            return icons[type] || icons.info;
+        }
+
+        function removeNotification(notification) {
+            if (notification && notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }
+
+        function removeAllNotifications() {
+            const notifications = document.querySelectorAll('.custom-notification');
+            notifications.forEach(notification => {
+                removeNotification(notification);
+            });
+        }
+
+        // Enhanced functions with notifications
+        function showSuccessMessage(message) {
+            createCustomNotification(message, 'success');
+        }
+
+        function showErrorMessage(message) {
+            createCustomNotification(message, 'error');
+        }
+
+        function showWarningMessage(message) {
+            createCustomNotification(message, 'warning');
+        }
+
+        function showInfoMessage(message) {
+            createCustomNotification(message, 'info');
+        }
+
+        // Initialize notification system
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔔 Custom notification system initialized for tests page');
+            
+            // Test notification system
+            setTimeout(() => {
+                showInfoMessage('نظام الإشعارات جاهز!');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+

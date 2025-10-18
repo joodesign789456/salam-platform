@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كود الطالب - مركز القيادة التعليمي</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/enhanced-header.css">
+    
+    <!-- Print Libraries and Styles -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="../css/print-styles.css">
+    
+    <!-- Custom Notification Styles - Using Dashboard Style -->
+    <style>
+        /* Custom Notification Styles - Using Dashboard Style */
+        .custom-notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            min-width: 380px;
+            max-width: 450px;
+            padding: 20px 24px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95) 0%, 
+                rgba(248, 250, 252, 0.98) 50%,
+                rgba(241, 245, 249, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.1),
+                0 8px 16px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            line-height: 1.6;
+            transform: translateX(120%) scale(0.9);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .custom-notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                rgba(99, 102, 241, 0.8) 0%, 
+                rgba(168, 85, 247, 0.8) 50%,
+                rgba(99, 102, 241, 0.8) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .custom-notification.show {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+
+        .custom-notification.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .custom-notification.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .custom-notification.warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .custom-notification.info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.9) 0%, 
+                rgba(248, 250, 252, 0.8) 100%);
+            border-radius: 12px;
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                transparent 0%, 
+                transparent 50%,
+                rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 12px;
+        }
+
+        .notification-icon i {
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .notification-icon.success i {
+            color: #10b981;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .notification-icon.error i {
+            color: #ef4444;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .notification-icon.warning i {
+            color: #f59e0b;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .notification-icon.info i {
+            color: #3b82f6;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .notification-content {
+            flex: 1;
+            color: #1e293b;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .notification-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.8) 0%, 
+                rgba(248, 250, 252, 0.6) 100%);
+            border-radius: 10px;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-close::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                transparent 0%, 
+                transparent 50%,
+                rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 10px;
+        }
+
+        .notification-close i {
+            font-size: 14px;
+            color: #64748b;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        .notification-close:hover {
+            transform: scale(1.1);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .notification-close:hover i {
+            color: #1e293b;
+        }
+
+        .notification-close:active {
+            transform: scale(0.95);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .custom-notification {
+                top: 20px;
+                right: 20px;
+                left: 20px;
+                min-width: auto;
+                max-width: none;
+            }
+        }
+    </style>
+    
+    <!-- Student Codes Page Specific CSS -->
+    <style>
+        .student-codes-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-6);
+            min-height: calc(100vh - 120px);
+        }
+        
+        .student-codes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-8);
+            padding: var(--space-6);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .student-codes-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .student-codes-title-section h1 {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            background: linear-gradient(135deg, var(--dark-text-primary), var(--admin-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-2);
+        }
+        
+        .student-codes-title-section p {
+            font-size: var(--text-lg);
+            color: var(--dark-text-muted);
+            font-weight: var(--font-medium);
+        }
+        
+        .search-section {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            margin-bottom: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: var(--space-4);
+            align-items: end;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .form-group input,
+        .form-group select {
+            padding: var(--space-3) var(--space-4);
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-glass-border);
+            border-radius: var(--radius-lg);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-btn {
+            padding: var(--space-3) var(--space-5);
+            background: var(--gradient-admin-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--text-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .search-btn:hover {
+            transform: var(--button-hover-scale);
+            box-shadow: 0 5px 15px -5px rgba(37, 99, 235, 0.3);
+        }
+        
+        .results-section {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .results-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+        
+        .results-header h3 {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+        }
+        
+        .results-table-container {
+            background: var(--dark-glass-bg);
+            border: 1px solid var(--dark-glass-border);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .results-table th {
+            background: var(--gradient-admin-primary);
+            color: white;
+            padding: var(--space-3) var(--space-4);
+            text-align: right;
+            font-weight: var(--font-semibold);
+            font-size: var(--text-sm);
+        }
+        
+        .results-table td {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--dark-glass-border);
+            color: var(--dark-text-primary);
+            font-size: var(--text-sm);
+        }
+        
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .results-table tr:hover {
+            background: var(--dark-glass-border);
+        }
+        
+        .code-cell {
+            font-family: 'Courier New', monospace;
+            background: var(--dark-surface);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-weight: var(--font-bold);
+            color: var(--admin-primary);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: var(--space-12);
+            color: var(--dark-text-muted);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            margin: var(--space-6) 0;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.5;
+            color: var(--admin-primary);
+        }
+        
+        .empty-state h3 {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-2);
+            color: var(--dark-text-primary);
+        }
+        
+        .empty-state p {
+            font-size: var(--text-base);
+            margin-bottom: var(--space-4);
+            color: var(--dark-text-muted);
+        }
+        
+        /* تنسيقات الشارات والأحوال */
+        .test-type-badge, .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .test-type-badge.short {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .test-type-badge.final {
+            background-color: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .status-badge.active {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .status-badge.inactive {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .student-codes-container {
+                padding: var(--space-4);
+            }
+            
+            .student-codes-header {
+                flex-direction: column;
+                gap: var(--space-4);
+                text-align: center;
+                padding: var(--space-4);
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+                gap: var(--space-3);
+            }
+            
+            .search-section,
+            .results-section {
+                padding: var(--space-4);
+            }
+        }
+
+        /* نظام الإشعارات المحسن - نفس التصميم الموجود في صفحة إنشاء اختبار */
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Premium Header -->
+    <header class="premium-header">
+        <div class="header-content">
+            <!-- Left Section: Logo & Navigation -->
+            <div class="header-left">
+                <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                    </div>
+                    <div class="logo-text-section">
+                        <span class="logo-text">مركز القيادة التعليمي</span>
+                        <div class="logo-subtitle">كود الطالب</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section: Tools & User -->
+            <div class="header-right">
+                <!-- Control Tools -->
+                <div class="control-tools">
+                    <button class="tool-btn" title="إشعارات" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="tool-btn" title="إعادة تعيين" onclick="refreshPage()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="tool-btn" title="تبديل الوضع" onclick="toggleTheme()">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+
+                <!-- User Profile -->
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://i.top4top.io/p_3556runai1.jpg" alt="صورة المدير">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">محمد سلام</span>
+                        <span class="user-role">مدير النظام</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-chart-bar"></i>
+                                التقارير
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <!-- Navigation -->
+                <nav class="sidebar-nav">
+                    <!-- Main Navigation -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToDashboard()">
+                                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                                    <span class="nav-text">لوحة التحكم</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToTests === 'function') { navigateToTests(); } else { console.error('Function navigateToTests not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-clipboard-check nav-icon"></i>
+                                    <span class="nav-text">الاختبارات</span>
+                                    <span class="nav-badge" id="testsCount">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tests Management Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>إدارة الاختبارات</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item active">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToStudentCodes === 'function') { navigateToStudentCodes(); } else { console.error('Function navigateToStudentCodes not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-user-graduate nav-icon"></i>
+                                    <span class="nav-text">كود الطالب</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToCreateTest === 'function') { navigateToCreateTest(); } else { console.error('Function navigateToCreateTest not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-plus-circle nav-icon"></i>
+                                    <span class="nav-text">إنشاء اختبار جديد</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- System Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>النظام</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#settings" class="nav-link">
+                                    <i class="fas fa-cog nav-icon"></i>
+                                    <span class="nav-text">الإعدادات</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#security" class="nav-link">
+                                    <i class="fas fa-shield-alt nav-icon"></i>
+                                    <span class="nav-text">الأمان</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#backups" class="nav-link">
+                                    <i class="fas fa-database nav-icon"></i>
+                                    <span class="nav-text">النسخ الاحتياطية</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- System Status Card -->
+                <div class="system-status-card">
+                    <div class="status-item">
+                        <span>الخادم الرئيسي</span>
+                        <span class="status-text">
+                            <span class="status-dot-small"></span>
+                            متصل
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="student-codes-container">
+                <!-- Header -->
+                <div class="student-codes-header">
+                    <div class="student-codes-title-section">
+                        <h1>كود الطالب</h1>
+                        <p>البحث عن أكواد الطلاب وإدارتها</p>
+                    </div>
+                </div>
+
+                <!-- Search Section -->
+                <div class="search-section">
+                    <form class="search-form" onsubmit="searchByStudentCode(event)">
+                        <div class="form-group">
+                            <label for="studentSelect">اختر الطالب</label>
+                            <select id="studentSelect" required>
+                                <option value="">جاري تحميل الطلاب...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="testTypeFilter">نوع الاختبار</label>
+                            <select id="testTypeFilter">
+                                <option value="all">جميع الاختبارات</option>
+                                <option value="short">اختبارات قصيرة</option>
+                                <option value="final">اختبارات نهائية</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="search-btn">
+                            <i class="fas fa-search"></i>
+                            بحث
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="results-header">
+                        <div style="display: flex; align-items: center; gap: var(--space-3);">
+                            <i class="fas fa-list"></i>
+                            <h3>أكواد الاختبارات للطالب المحدد</h3>
+                        </div>
+                        <button class="search-btn" id="printAllBtn" style="background: var(--gradient-success); margin-right: auto;">
+                            <i class="fas fa-file-pdf"></i>
+                            تحويل الكل إلى PDF
+                        </button>
+                    </div>
+                    <div class="results-table-container" id="resultsContainer">
+                        <!-- Results will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>ابحث عن أكواد الطلاب</h3>
+                    <p>اختر طالب من القائمة أعلاه لعرض أكواد الاختبارات الخاصة به</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/animations.js"></script>
+    
+    <!-- Student Codes Page JavaScript -->
+    <script>
+        // تهيئة Supabase (يتم الآن عبر auth.js)
+        // supabaseClient متاح من ملف auth.js
+
+        // Global variables
+        let allStudents = [];
+
+        // نظام الإشعارات المحسن - نفس الوظائف الموجودة في صفحة إنشاء اختبار
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchStudents();
+        });
+
+        // Fetch students from Supabase
+        async function fetchStudents() {
+            try {
+                // الخطوة 1: الحصول على المستخدم الحالي
+                const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+                // الخطوة 2: التحقق من وجود مستخدم
+                if (userError || !user) {
+                    console.error('Error getting current user:', userError);
+                    showErrorMessage('لا يمكن تحديد المدرس الحالي. يرجى تسجيل الدخول مرة أخرى.');
+                    return;
+                }
+
+                const teacherId = user.id;
+
+                // الخطوة 3: تعديل الطلب لإضافة فلترة بـ teacher_id
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('id, full_name')
+                    .eq('role', 'student') // فلترة لجلب الطلاب فقط
+                    .eq('teacher_id', teacherId) // <<<--- هذا هو السطر الجديد والمهم
+                    .order('full_name', { ascending: true });
+
+                if (error) {
+                    console.error('Error fetching students:', error);
+                    showErrorMessage('خطأ في جلب قائمة الطلاب. تحقق من صلاحيات القراءة على جدول profiles.');
+                    return;
+                }
+
+                allStudents = data || [];
+                populateStudentSelect();
+                
+                // رسالة توضيحية بعد جلب الطلاب
+                if (allStudents.length > 0) {
+                    showSuccessMessage(`تم تحميل ${allStudents.length} طالب بنجاح.`);
+                } else {
+                    showInfoMessage('لا يوجد طلاب مرتبطين بحسابك حالياً.');
+                }
+
+            } catch (error) {
+                console.error('Catch Error fetching students:', error);
+                showErrorMessage('حدث خطأ غير متوقع أثناء جلب الطلاب.');
+            }
+        }
+
+        // Populate student select dropdown
+        function populateStudentSelect() {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">اختر الطالب</option>';
+            
+            allStudents.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = student.full_name || 'بدون اسم';
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Search by student code
+        async function searchByStudentCode(event) {
+            event.preventDefault();
+            
+            const studentId = document.getElementById('studentSelect').value;
+            const testType = document.getElementById('testTypeFilter').value;
+            
+            if (!studentId) {
+                showWarningMessage('يرجى اختيار طالب أولاً.');
+                return;
+            }
+
+            try {
+                let query = supabaseClient
+                    .from('student_quiz_codes')
+                    .select(`
+                        access_code,
+                        is_used,
+                        quizzes!inner(
+                            title, 
+                            quiz_type
+                        )
+                    `)
+                    .eq('student_id', studentId);
+
+                if (testType !== 'all') {
+                    query = query.eq('quizzes.quiz_type', testType);
+                }
+
+                const { data, error } = await query;
+
+                if (error) {
+                    console.error('Error fetching student codes:', error);
+                    showErrorMessage('خطأ في جلب أكواد الطالب. تحقق من صلاحيات القراءة على جدول student_quiz_codes.');
+                    return;
+                }
+
+                displayStudentCodes(data || []);
+                
+                if (data && data.length > 0) {
+                    showSuccessMessage(`تم العثور على ${data.length} كود اختبار.`);
+                } else {
+                    showInfoMessage('لم يتم العثور على أكواد لهذا الطالب.');
+                }
+
+            } catch (error) {
+                console.error('Catch Error searching codes:', error);
+                showErrorMessage('حدث خطأ غير متوقع أثناء البحث عن الأكواد.');
+            }
+        }
+
+        // استبدل الدالة القديمة بهذه
+        function displayStudentCodes(codes) {
+            const resultsSection = document.getElementById('resultsSection');
+            const emptyState = document.getElementById('emptyState');
+            const resultsContainer = document.getElementById('resultsContainer'); // استهداف الحاوية الجديدة
+            const studentName = document.getElementById('studentSelect').options[document.getElementById('studentSelect').selectedIndex].text;
+
+            if (codes.length === 0) {
+                resultsSection.style.display = 'none';
+                emptyState.style.display = 'block';
+                emptyState.querySelector('p').textContent = 'لم يتم العثور على أكواد لهذا الطالب بناءً على معايير البحث.';
+                return;
+            }
+
+            resultsSection.style.display = 'block';
+            emptyState.style.display = 'none';
+            resultsContainer.innerHTML = ''; // تفريغ الحاوية قبل إضافة الجديد
+
+            // تجميع الأكواد حسب الاختبار
+            const groupedByQuiz = codes.reduce((acc, code) => {
+                const quizTitle = code.quizzes?.title || 'اختبار محذوف';
+                if (!acc[quizTitle]) {
+                    acc[quizTitle] = {
+                        quiz_type: code.quizzes?.quiz_type,
+                        codes: []
+                    };
+                }
+                acc[quizTitle].codes.push(code);
+                return acc;
+            }, {});
+
+            // إنشاء "الورقة" المخفية للطباعة
+            let printableContent = `<div class="printable-area" id="printable-content-all">`;
+            printableContent += `
+                <div class="print-header">
+                    <h1>منصة سلام</h1>
+                    <div class="subtitle">تقرير أكواد الاختبارات</div>
+                    <div class="date-info">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+                </div>
+                <div class="student-info">
+                    <h2>الطالب: ${studentName}</h2>
+                </div>
+            `;
+
+            // عرض كل اختبار في جدول منفصل
+            Object.keys(groupedByQuiz).forEach((quizTitle, index) => {
+                const quizGroup = groupedByQuiz[quizTitle];
+                const tableId = `quiz-table-${index}`;
+
+                // إنشاء جدول للعرض في الصفحة
+                const tableHtml = `
+                    <div class="test-print-container" id="${tableId}-container">
+                        <div class="results-header" style="justify-content: space-between;">
+                             <h3>${quizTitle}</h3>
+                             <button class="search-btn print-single-btn" data-table-id="${tableId}" data-student-name="${studentName}" data-quiz-title="${quizTitle}">
+                                 <i class="fas fa-file-pdf"></i> تحويل إلى PDF
+                             </button>
+                        </div>
+                        <table class="results-table" id="${tableId}">
+                            <thead>
+                                <tr>
+                                    <th>كود الدخول</th>
+                                    <th>الحالة</th>
+                                    <th>نوع الاختبار</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${quizGroup.codes.map(code => `
+                                    <tr>
+                                        <td><span class="code-cell">${code.access_code}</span></td>
+                                        <td>
+                                            <span class="status-badge ${code.is_used ? 'inactive' : 'active'}">
+                                                ${code.is_used ? 'تم استخدامه' : 'نشط'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="test-type-badge ${quizGroup.quiz_type === 'short' ? 'short' : 'final'}">
+                                                ${quizGroup.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                resultsContainer.innerHTML += tableHtml;
+                
+                // إضافة نفس الجدول إلى المحتوى المخفي للطباعة الكاملة
+                printableContent += `
+                    <div class="test-print-container">
+                         <h3>${quizTitle}</h3>
+                         <table class="print-table">
+                            <thead>
+                                <tr>
+                                    <th>كود الدخول</th>
+                                    <th>الحالة</th>
+                                    <th>نوع الاختبار</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${quizGroup.codes.map(code => `
+                                    <tr>
+                                        <td><span class="print-code">${code.access_code}</span></td>
+                                        <td><span class="${code.is_used ? 'status-used' : 'status-active'}">${code.is_used ? 'تم استخدامه' : 'نشط'}</span></td>
+                                        <td><span class="${quizGroup.quiz_type === 'short' ? 'test-type-short' : 'test-type-final'}">${quizGroup.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+            
+            // إضافة التذييل
+            printableContent += `
+                <div class="print-footer">
+                    <p>تم إنشاء هذا التقرير بواسطة منصة سلام التعليمية</p>
+                    <p>جميع الحقوق محفوظة © ${new Date().getFullYear()}</p>
+                </div>
+            `;
+            
+            printableContent += `</div>`;
+            // إضافة المحتوى المخفي إلى الصفحة
+            const hiddenPrintDiv = document.createElement('div');
+            hiddenPrintDiv.style.display = 'none';
+            hiddenPrintDiv.innerHTML = printableContent;
+            document.body.appendChild(hiddenPrintDiv);
+            
+            // ربط زر الطباعة العام بالدالة الجديدة
+            document.getElementById('printAllBtn').onclick = generatePdfForAll;
+            
+            // ربط أزرار الطباعة الفردية
+            document.querySelectorAll('.print-single-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Print button clicked');
+                    const tableId = this.getAttribute('data-table-id');
+                    const studentName = this.getAttribute('data-student-name');
+                    const quizTitle = this.getAttribute('data-quiz-title');
+                    console.log('Button data:', { tableId, studentName, quizTitle });
+                    if (tableId && studentName && quizTitle) {
+                        generatePdfForSingle(tableId, studentName, quizTitle);
+                    } else {
+                        showErrorMessage('خطأ في بيانات الزر. يرجى المحاولة مرة أخرى.');
+                    }
+                });
+            });
+        }
+
+        // Navigation functions
+        function navigateToDashboard() {
+            console.log('Navigating to dashboard...');
+            try {
+                showInfoMessage('جاري الانتقال إلى لوحة التحكم...');
+                setTimeout(() => {
+                    window.location.href = '../صفحة داشبورد الادمن/index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to dashboard:', error);
+                showErrorMessage('خطأ في التنقل إلى لوحة التحكم: ' + error.message);
+            }
+        }
+
+        function navigateToTests() {
+            console.log('Navigating to tests...');
+            try {
+                showInfoMessage('جاري الانتقال إلى صفحة الاختبارات...');
+                setTimeout(() => {
+                    window.location.href = '../صفحة الاختبارات/tests.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to tests:', error);
+                showErrorMessage('خطأ في التنقل إلى صفحة الاختبارات: ' + error.message);
+            }
+        }
+
+        function navigateToStudentCodes() {
+            console.log('Navigating to student codes...');
+            try {
+                showInfoMessage('جاري الانتقال إلى صفحة كود الطالب...');
+                setTimeout(() => {
+                    window.location.href = '../student-codes/index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to student codes:', error);
+                showErrorMessage('خطأ في التنقل إلى صفحة كود الطالب: ' + error.message);
+            }
+        }
+
+        function navigateToCreateTest() {
+            console.log('Navigating to create test...');
+            try {
+                showInfoMessage('جاري الانتقال إلى صفحة إنشاء اختبار...');
+                setTimeout(() => {
+                    window.location.href = '../create-test/index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to create test:', error);
+                showErrorMessage('خطأ في التنقل إلى صفحة إنشاء اختبار: ' + error.message);
+            }
+        }
+
+        function refreshPage() {
+            showInfoMessage('جاري تحديث الصفحة...');
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // Export functions for global use
+        window.navigateToDashboard = navigateToDashboard;
+        window.navigateToTests = navigateToTests;
+        window.navigateToStudentCodes = navigateToStudentCodes;
+        window.navigateToCreateTest = navigateToCreateTest;
+        window.refreshPage = refreshPage;
+        window.searchByStudentCode = searchByStudentCode;
+
+        // === Custom Notification System - Using Dashboard Style ===
+        function createCustomNotification(message, type = 'info') {
+            console.log('Creating notification:', message, type);
+            
+            // Remove any existing notifications
+            removeAllNotifications();
+
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `custom-notification ${type}`;
+            
+            // Get icon based on type
+            const iconClass = getNotificationIcon(type);
+            
+            notification.innerHTML = `
+                <div class="notification-icon ${type}">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="notification-content">
+                    ${message}
+                </div>
+                <button class="notification-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            // Ensure notification is positioned correctly
+            notification.style.position = 'fixed';
+            notification.style.top = '30px';
+            notification.style.right = '30px';
+            notification.style.zIndex = '10001';
+
+            // Add to body
+            document.body.appendChild(notification);
+            console.log('Notification added to DOM:', notification);
+
+            // Show notification with animation
+            setTimeout(() => {
+                notification.classList.add('show');
+                console.log('Notification shown with animation');
+            }, 10);
+
+            // Auto remove after duration
+            const duration = type === 'error' ? 6000 : type === 'success' ? 4000 : 5000;
+            setTimeout(() => {
+                removeNotification(notification);
+            }, duration);
+
+            return notification;
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            return icons[type] || icons.info;
+        }
+
+        function removeNotification(notification) {
+            if (notification && notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }
+
+        function removeAllNotifications() {
+            const notifications = document.querySelectorAll('.custom-notification');
+            notifications.forEach(notification => {
+                removeNotification(notification);
+            });
+        }
+
+        // Enhanced functions with notifications
+        function showSuccessMessage(message) {
+            createCustomNotification(message, 'success');
+        }
+
+        function showErrorMessage(message) {
+            createCustomNotification(message, 'error');
+        }
+
+        function showWarningMessage(message) {
+            createCustomNotification(message, 'warning');
+        }
+
+        function showInfoMessage(message) {
+            createCustomNotification(message, 'info');
+        }
+
+        // Show success message using dashboard notification style
+        function showSuccessMessage(message) {
+            createCustomNotification(message, 'success');
+        }
+
+        // Show error message using dashboard notification style
+        function showErrorMessage(message) {
+            createCustomNotification(message, 'error');
+        }
+
+        // Override showMessage to use custom notifications
+        function showMessage(message, type = 'info') {
+            createCustomNotification(message, type);
+        }
+
+        // ===== دوال توليد PDF الجديدة =====
+
+        /**
+         * دالة لتوليد PDF لجدول اختبار واحد.
+         * @param {string} tableId - معرف الجدول المراد طباعته.
+         * @param {string} studentName - اسم الطالب.
+         * @param {string} quizTitle - عنوان الاختبار.
+         */
+        function generatePdfForSingle(tableId, studentName, quizTitle) {
+            showInfoMessage('جاري تحضير ملف PDF...');
+            
+            const tableElement = document.getElementById(tableId);
+            if (!tableElement) {
+                showErrorMessage('خطأ: لم يتم العثور على الجدول المطلوب.');
+                return;
+            }
+
+            // استنساخ الجدول وتطبيق تنسيقات الطباعة عليه
+            const tableToPrint = tableElement.cloneNode(true);
+            tableToPrint.className = 'print-table';
+            tableToPrint.querySelectorAll('.code-cell').forEach(cell => cell.className = 'print-code');
+            tableToPrint.querySelectorAll('.status-badge').forEach(cell => {
+                if (cell.classList.contains('active')) {
+                    cell.className = 'status-active';
+                } else if (cell.classList.contains('inactive')) {
+                    cell.className = 'status-used';
+                }
+            });
+            tableToPrint.querySelectorAll('.test-type-badge').forEach(cell => {
+                if (cell.classList.contains('short')) {
+                    cell.className = 'test-type-short';
+                } else if (cell.classList.contains('final')) {
+                    cell.className = 'test-type-final';
+                }
+            });
+            
+            // بناء محتوى HTML الكامل الذي سيتم تحويله إلى PDF
+            const printableHtml = `
+                <div class="printable-area">
+                    <div class="print-header">
+                        <h1>منصة سلام</h1>
+                        <div class="subtitle">تقرير أكواد الاختبارات</div>
+                        <div class="date-info">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+                    </div>
+                    <div class="student-info">
+                        <h2>الطالب: ${studentName}</h2>
+                    </div>
+                    <div class="test-print-container">
+                         <h3>${quizTitle}</h3>
+                         ${tableToPrint.outerHTML}
+                    </div>
+                    <div class="print-footer">
+                        <p>تم إنشاء هذا التقرير بواسطة منصة سلام التعليمية</p>
+                        <p>جميع الحقوق محفوظة © ${new Date().getFullYear()}</p>
+                    </div>
+                </div>
+            `;
+
+            const elementToPrint = document.createElement('div');
+            elementToPrint.innerHTML = printableHtml;
+            
+            const pdfOptions = {
+                margin: 15,
+                filename: `أكواد_${studentName}_${quizTitle.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // استخدام html2pdf لإنشاء وحفظ الملف
+            html2pdf().from(elementToPrint).set(pdfOptions).save().then(() => {
+                showSuccessMessage('تم إنشاء ملف PDF بنجاح!');
+            }).catch((error) => {
+                console.error('خطأ في إنشاء PDF:', error);
+                showErrorMessage('حدث خطأ في إنشاء ملف PDF');
+            });
+        }
+
+        /**
+         * دالة لتوليد PDF لجميع جداول الأكواد المعروضة.
+         */
+        function generatePdfForAll() {
+            showInfoMessage('جاري تحضير الملف الكامل...');
+
+            const studentName = document.getElementById('studentSelect').options[document.getElementById('studentSelect').selectedIndex].text;
+            const elementToPrint = document.getElementById('printable-content-all');
+
+            if (!elementToPrint) {
+                showErrorMessage('خطأ: لم يتم العثور على محتوى الطباعة.');
+                return;
+            }
+            
+            const pdfOptions = {
+                margin: 15,
+                filename: `التقرير_الكامل_${studentName.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // استخدام html2pdf لإنشاء وحفظ الملف
+            html2pdf().from(elementToPrint).set(pdfOptions).save().then(() => {
+                showSuccessMessage('تم إنشاء ملف PDF الكامل بنجاح!');
+            }).catch((error) => {
+                console.error('خطأ في إنشاء PDF:', error);
+                showErrorMessage('حدث خطأ في إنشاء ملف PDF');
+            });
+        }
+
+        // تهيئة نظام الإشعارات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔔 نظام الإشعارات المحسن جاهز لصفحة كود الطالب');
+            console.log('📍 الإشعارات ستظهر في الأعلى اليمين');
+            console.log('🎨 نفس التصميم بالضبط الموجود في صفحة إنشاء الاختبارات');
+            
+            // التحقق من وجود مكتبة html2pdf
+            if (typeof html2pdf !== 'undefined') {
+                console.log('✅ مكتبة html2pdf محملة بنجاح');
+            } else {
+                console.error('❌ مكتبة html2pdf غير محملة');
+                showErrorMessage('مكتبة PDF غير محملة. يرجى تحديث الصفحة.');
+            }
+            
+            // اختبار نظام الإشعارات بعد ثانية واحدة
+            setTimeout(() => {
+                showInfoMessage('نظام الإشعارات جاهز!');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

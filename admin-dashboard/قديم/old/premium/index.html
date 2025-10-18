@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز القيادة المتطور - لوحة تحكم الإدارة الاحترافية</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Premium Header -->
+    <header class="premium-header">
+        <div class="header-content">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text">مركز القيادة المتطور</span>
+                        <div class="logo-subtitle">إدارة احترافية متقدمة</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="control-tools hidden sm:flex">
+                    <button class="control-btn" title="إعادة تعيين" aria-label="إعادة تعيين">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="theme-toggle-header" onclick="toggleTheme()" title="الوضع المظلم/المضيء" aria-label="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="admin-section">
+                    <button class="admin-button" aria-label="إعدادات الإدارة">
+                        <i class="fas fa-cog admin-icon"></i>
+                        <span>الإدارة</span>
+                    </button>
+                </div>
+                <div class="user-section">
+                    <div class="user-avatar">
+                        <img src="https://via.placeholder.com/40x40/4F46E5/FFFFFF?text=AD" alt="صورة المدير">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">أحمد المدير</span>
+                        <span class="user-status">مدير النظام</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <!-- Navigation -->
+                <nav class="sidebar-nav">
+                    <!-- Dashboard Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item active">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                    </div>
+                                    <span class="nav-text">لوحة التحكم</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <span class="nav-text">الإحصائيات</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-analytics"></i>
+                                    </div>
+                                    <span class="nav-text">التحليلات</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Content Management Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>إدارة المحتوى</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <span class="nav-text">المستخدمين</span>
+                                    <div class="nav-badge">1,234</div>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-book"></i>
+                                    </div>
+                                    <span class="nav-text">الكورسات</span>
+                                    <div class="nav-badge">89</div>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-question-circle"></i>
+                                    </div>
+                                    <span class="nav-text">الاختبارات</span>
+                                    <div class="nav-badge">156</div>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-certificate"></i>
+                                    </div>
+                                    <span class="nav-text">الشهادات</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- System Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>النظام</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-cog"></i>
+                                    </div>
+                                    <span class="nav-text">الإعدادات</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <span class="nav-text">الأمان</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link">
+                                    <div class="nav-icon">
+                                        <i class="fas fa-database"></i>
+                                    </div>
+                                    <span class="nav-text">النسخ الاحتياطية</span>
+                                    <div class="nav-indicator"></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- Sidebar Footer -->
+                <div class="sidebar-footer">
+                    <div class="system-status">
+                        <div class="status-item">
+                            <div class="status-indicator online"></div>
+                            <span>النظام متصل</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h1 class="page-title">مرحباً بك في مركز القيادة</h1>
+                        <p class="page-subtitle">إدارة شاملة ومتطورة لجميع جوانب النظام التعليمي</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="action-btn primary" id="createQuizBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>إنشاء اختبار</span>
+                        </button>
+                        <button class="action-btn secondary">
+                            <i class="fas fa-download"></i>
+                            <span>تصدير تقرير</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card premium royal-slide-in royal-float">
+                            <div class="stat-card-header">
+                                <div class="stat-icon users royal-pulse">
+                                    <i class="fas fa-users"></i>
+                                    <div class="icon-bg"></div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+12%</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-number">1,234</h3>
+                                <p class="stat-label">إجمالي المستخدمين</p>
+                                <div class="stat-progress">
+                                    <div class="progress-bar" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card premium royal-slide-in royal-float" style="animation-delay: 0.1s;">
+                            <div class="stat-card-header">
+                                <div class="stat-icon courses royal-pulse">
+                                    <i class="fas fa-book"></i>
+                                    <div class="icon-bg"></div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+5</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-number">89</h3>
+                                <p class="stat-label">الكورسات النشطة</p>
+                                <div class="stat-progress">
+                                    <div class="progress-bar" style="width: 60%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card premium royal-slide-in royal-float" style="animation-delay: 0.2s;">
+                            <div class="stat-card-header">
+                                <div class="stat-icon certificates royal-pulse">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <div class="icon-bg"></div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+23</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-number">456</h3>
+                                <p class="stat-label">الشهادات الممنوحة</p>
+                                <div class="stat-progress">
+                                    <div class="progress-bar" style="width: 85%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stat-card premium royal-slide-in royal-float" style="animation-delay: 0.3s;">
+                            <div class="stat-card-header">
+                                <div class="stat-icon satisfaction royal-pulse">
+                                    <i class="fas fa-chart-line"></i>
+                                    <div class="icon-bg"></div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+2%</span>
+                                </div>
+                            </div>
+                            <div class="stat-card-content">
+                                <h3 class="stat-number">94%</h3>
+                                <p class="stat-label">معدل الرضا</p>
+                                <div class="stat-progress">
+                                    <div class="progress-bar" style="width: 94%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>إحصائيات المستخدمين</h3>
+                            <div class="chart-controls">
+                                <button class="chart-control active" data-period="week">أسبوع</button>
+                                <button class="chart-control" data-period="month">شهر</button>
+                                <button class="chart-control" data-period="year">سنة</button>
+                            </div>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>توزيع الكورسات</h3>
+                            <div class="chart-controls">
+                                <button class="chart-control active" data-type="category">الفئة</button>
+                                <button class="chart-control" data-type="level">المستوى</button>
+                            </div>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="coursesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-section">
+                    <h2 class="section-title">الإجراءات السريعة</h2>
+                    <div class="actions-grid">
+                        <button class="action-card" onclick="window.location.href='../index.html'">
+                            <div class="action-icon">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <h4>إضافة كورس جديد</h4>
+                            <p>إنشاء كورس تعليمي جديد</p>
+                        </button>
+                        <button class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <h4>إضافة مستخدم</h4>
+                            <p>تسجيل مستخدم جديد</p>
+                        </button>
+                        <button class="action-card" id="createQuizBtnCard">
+                            <div class="action-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <h4>إنشاء اختبار</h4>
+                            <p>إضافة اختبار جديد</p>
+                        </button>
+                        <button class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <h4>إرسال إشعار</h4>
+                            <p>إرسال إشعار للمستخدمين</p>
+                        </button>
+                        <button class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>عرض التقارير</h4>
+                            <p>تصدير تقارير مفصلة</p>
+                        </button>
+                        <button class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <h4>إعدادات النظام</h4>
+                            <p>تكوين إعدادات النظام</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-section">
+                    <div class="activity-header">
+                        <h2 class="section-title">النشاط الأخير</h2>
+                        <div class="activity-filters">
+                            <button class="filter-btn active" data-filter="all">الكل</button>
+                            <button class="filter-btn" data-filter="users">المستخدمين</button>
+                            <button class="filter-btn" data-filter="courses">الكورسات</button>
+                            <button class="filter-btn" data-filter="tests">الاختبارات</button>
+                        </div>
+                    </div>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>مستخدم جديد انضم للنظام</h4>
+                                <p>سارة أحمد انضمت للكورس "تعلم البرمجة"</p>
+                                <span class="activity-time">منذ 5 دقائق</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="action-btn small">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon info">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>شهادة جديدة ممنوحة</h4>
+                                <p>محمد علي حصل على شهادة "أساسيات التصميم"</p>
+                                <span class="activity-time">منذ 15 دقيقة</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="action-btn small">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon warning">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>كورس جديد تم إضافته</h4>
+                                <p>"تعلم الذكاء الاصطناعي" تم نشره بنجاح</p>
+                                <span class="activity-time">منذ ساعة</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="action-btn small">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="activity-item">
+                            <div class="activity-icon primary">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>اختبار جديد متاح</h4>
+                                <p>اختبار "البرمجة المتقدمة" أصبح متاحاً للطلاب</p>
+                                <span class="activity-time">منذ ساعتين</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="action-btn small">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="system-status-section">
+                    <h2 class="section-title">حالة النظام</h2>
+                    <div class="status-grid">
+                        <div class="status-card">
+                            <div class="status-header">
+                                <div class="status-icon">
+                                    <i class="fas fa-server"></i>
+                                </div>
+                                <div class="status-indicator online"></div>
+                            </div>
+                            <div class="status-content">
+                                <h4>الخادم الرئيسي</h4>
+                                <p>متصل</p>
+                                <div class="status-metrics">
+                                    <span>استجابة: 45ms</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card">
+                            <div class="status-header">
+                                <div class="status-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="status-indicator online"></div>
+                            </div>
+                            <div class="status-content">
+                                <h4>قاعدة البيانات</h4>
+                                <p>متصل</p>
+                                <div class="status-metrics">
+                                    <span>اتصالات: 23</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card">
+                            <div class="status-header">
+                                <div class="status-icon">
+                                    <i class="fas fa-folder"></i>
+                                </div>
+                                <div class="status-indicator online"></div>
+                            </div>
+                            <div class="status-content">
+                                <h4>خدمة الملفات</h4>
+                                <p>متصل</p>
+                                <div class="status-metrics">
+                                    <span>مساحة: 2.3GB</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="status-card">
+                            <div class="status-header">
+                                <div class="status-icon">
+                                    <i class="fas fa-save"></i>
+                                </div>
+                                <div class="status-indicator warning"></div>
+                            </div>
+                            <div class="status-content">
+                                <h4>النسخ الاحتياطية</h4>
+                                <p>تحتاج تحديث</p>
+                                <div class="status-metrics">
+                                    <span>آخر نسخة: منذ يومين</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Quiz Modal -->
+    <div id="createQuizModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-plus-circle"></i>
+                    إنشاء اختبار جديد
+                </h2>
+                <button class="modal-close" id="closeQuizModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="createQuizForm" class="modal-form">
+                <!-- Basic Quiz Information -->
+                <div class="form-section">
+                    <h3 class="section-title">معلومات الاختبار الأساسية</h3>
+                    
+                    <div class="form-group">
+                        <label for="quizTitle">عنوان الاختبار</label>
+                        <input type="text" id="quizTitle" placeholder="مثال: اختبار الفصل الأول" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quizDescription">وصف الاختبار (اختياري)</label>
+                        <textarea id="quizDescription" rows="3" placeholder="اكتب وصفاً موجزاً للاختبار..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quizDuration">مدة الاختبار (بالدقائق)</label>
+                            <input type="number" id="quizDuration" min="1" max="300" placeholder="30" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quizType">نوع الاختبار</label>
+                            <select id="quizType" required>
+                                <option value="short">اختبار قصير</option>
+                                <option value="final">اختبار نهائي</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Questions Section -->
+                <div class="form-section">
+                    <h3 class="section-title">الأسئلة</h3>
+                    
+                    <!-- Questions List -->
+                    <div id="questionsList" class="questions-list">
+                        <div class="no-questions">
+                            <i class="fas fa-question-circle"></i>
+                            <p>لم يتم إضافة أي أسئلة بعد</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Add Question Form -->
+                    <div class="add-question-form">
+                        <h4 class="subsection-title">إضافة سؤال جديد</h4>
+                        
+                        <div class="form-group">
+                            <label for="questionText">نص السؤال</label>
+                            <input type="text" id="questionText" placeholder="اكتب السؤال هنا...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>الاختيارات</label>
+                            <div class="choices-container">
+                                <div class="choice-item">
+                                    <input type="radio" name="correctAnswer" value="0" id="choice0">
+                                    <input type="text" class="choice-input" placeholder="الاختيار الأول">
+                                </div>
+                                <div class="choice-item">
+                                    <input type="radio" name="correctAnswer" value="1" id="choice1">
+                                    <input type="text" class="choice-input" placeholder="الاختيار الثاني">
+                                </div>
+                                <div class="choice-item">
+                                    <input type="radio" name="correctAnswer" value="2" id="choice2">
+                                    <input type="text" class="choice-input" placeholder="الاختيار الثالث">
+                                </div>
+                                <div class="choice-item">
+                                    <input type="radio" name="correctAnswer" value="3" id="choice3">
+                                    <input type="text" class="choice-input" placeholder="الاختيار الرابع">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="addQuestionBtn" class="add-question-btn">
+                            <i class="fas fa-plus"></i>
+                            إضافة السؤال
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="cancelQuizBtn">إلغاء</button>
+                    <button type="submit" class="btn-primary" id="submitQuizBtn">
+                        <i class="fas fa-save"></i>
+                        إنشاء الاختبار وحفظ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/animations.js"></script>
+</body>
+</html>

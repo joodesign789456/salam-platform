@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="exam-protection" content="screenshot-protected">
+    <meta name="security-level" content="maximum">
+    <meta name="content-protection" content="enabled">
+    <title>الاختبارات القصيرة - منصة سلام</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+
+        /* إضافة بعض التنسيقات المخصصة */
+                .mobile-controls {
+                        display: flex;
+
+        }
+
+                @media (min-width: 640px) {
+                        .mobile-controls
+
+        {
+                            display: none;
+
+        }
+
+
+        }
+
+        /* هيدر الداشبورد - نفس التصميم والخصائص */
+        :root {
+            --header-height: 80px;
+            --header-height-mobile: 60px;
+        }
+
+        body.light-mode {
+            --primary: #fdfbf7;
+            --secondary: #ffffff;
+            --accent: #FFD700; /* الحفاظ على نفس الذهبي في الوضع المضيء */
+            --accent-light: #FFED4E;
+            --text-primary: #2a2a2a;
+            --text-secondary: #5c5c5c;
+            --text-muted: #9a9a9a;
+            --border: rgba(42,42,42,0.1);
+        }
+
+        .luxury-header {
+            height: var(--header-height);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+        }
+
+        body.light-mode .luxury-header {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header-content { height: 100%; padding: 1rem; }
+
+        .menu-toggle { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); }
+        body.light-mode .menu-toggle { background: rgba(95,15,64,0.05); border: 1px solid var(--border); }
+
+        .logo-section { display:flex; align-items:center; gap:.75rem; }
+        .logo-container { position:relative; width:40px; height:40px; }
+        .logo-bg { position:absolute; inset:0; background: linear-gradient(135deg, #FFD700, #FFED4E); border-radius:12px; }
+        .logo-icon { position:absolute; inset:2px; background: var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#FFD700; }
+        body.light-mode .logo-icon { background: var(--secondary); color: var(--accent); }
+        .logo-text { font-weight:900; background: linear-gradient(135deg, var(--text-primary), var(--accent-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .logo-subtitle { color: var(--text-secondary); font-size:.7rem; }
+
+        .control-tools { display:flex; align-items:center; gap:.25rem; padding:.25rem; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; }
+        body.light-mode .control-tools { background: rgba(95,15,64,0.05); border:1px solid var(--border); }
+        .control-btn, .theme-toggle-header { width:32px; height:32px; border-radius:6px; display:flex; align-items:center; justify-content:center; color: var(--text-secondary); }
+
+        .pro-button { display:flex; align-items:center; gap:.25rem; padding:.5rem .75rem; background: linear-gradient(135deg, #FFD700, #FFED4E); color: var(--primary); border:none; border-radius:12px; font-weight:700; font-size:.7rem; cursor:pointer; }
+        body.light-mode .pro-button { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: var(--primary); }
+
+        .notification-btn { width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color: var(--text-secondary); position:relative; }
+        body.light-mode .notification-btn { background: rgba(95,15,64,0.05); border:1px solid var(--border); }
+        .notification-badge { position:absolute; top:-4px; left:-4px; width:16px; height:16px; background: linear-gradient(135deg, #ef4444, #f87171); color:#fff; border-radius:50%; font-size:.6rem; display:flex; align-items:center; justify-content:center; }
+
+        .user-section { display:flex; align-items:center; gap:.5rem; padding:.25rem .5rem; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; cursor:pointer; }
+        body.light-mode .user-section { background: rgba(95,15,64,0.05); border:1px solid var(--border); }
+        .user-info { display:flex; flex-direction:column; align-items:flex-end; }
+        .user-name { font-weight:600; color: var(--text-primary); font-size:.7rem; }
+        .user-status { font-size:.6rem; color: var(--text-muted); display:flex; align-items:center; gap:.25rem; }
+        .status-dot { width:4px; height:4px; background:#10b981; border-radius:50%; }
+        .user-avatar { width:32px; height:32px; border-radius:50%; border:2px solid rgba(245,158,11,0.5); }
+
+        .main-content { margin-top: var(--header-height); }
+
+        @media (max-width:640px) {
+            .luxury-header { height: var(--header-height-mobile); }
+            .main-content { margin-top: var(--header-height-mobile); }
+            /* إبقاء أدوات التحكم ظاهرة على الموبايل */
+            .control-tools { display:flex !important; }
+            /* إخفاء قسم البروفايل فقط على الموبايل */
+            .user-section { display:none !important; }
+        }
+
+        /* --- Keyframes for the Aurora Shimmer Animation --- */
+        @keyframes aurora-shimmer {
+            0% { background-position: 150% 50%; }
+            100% { background-position: -150% 50%; }
+        }
+
+        /* من 641px فأعلى: إظهار أدوات التحكم دومًا */
+        @media (min-width:641px) {
+            .control-tools { display:flex !important; }
+        }
+
+        /* على الشاشات الكبيرة: إظهار كل عناصر الهيدر */
+        @media (min-width:1025px) {
+            .control-tools { display:flex !important; }
+            .user-section { display:flex !important; }
+        }
+
+        /* لمعان الأيقونة الزجاجي */
+        @keyframes icon-glass-shine {
+            0%   { transform: rotate(25deg) translateX(0); opacity: 0.0; }
+            10%  { opacity: 0.85; }
+            100% { transform: rotate(25deg) translateX(320%); opacity: 0; }
+        }
+
+        /* PRO Modal - نسخة كاملة من الداشبورد */
+        .pro-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        body.light-mode .pro-modal { background: rgba(0, 0, 0, 0.5); }
+        .pro-modal.active { display: flex; }
+        .pro-modal-content { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 20px; padding: 2rem; max-width: 90%; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); border: 1px solid var(--accent); position: relative; }
+        body.light-mode .pro-modal-content { background: linear-gradient(135deg, #ffffff, #f8fafc); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15); border: 1px solid var(--accent); }
+        .pro-modal-header { text-align: center; margin-bottom: 2rem; position: relative; }
+        .pro-modal-title { font-size: 2rem; font-weight: 900; margin-bottom: 1rem; color: var(--accent); background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: initial; animation: none; }
+        .pro-modal.active .pro-modal-title { animation: none; }
+        .pro-modal-header p { color: var(--text-secondary); margin: 0; }
+        .pro-modal-header .badge { position: absolute; top: 1rem; right: 1rem; background: var(--accent); color: var(--primary); padding: .25rem .6rem; border-radius: 999px; font-weight: 800; font-size: .8rem; }
+        .pro-modal-close { position: absolute; top: 1rem; left: 1rem; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; }
+        body.light-mode .pro-modal-close { background: rgba(0, 0, 0, 0.05); border: 1px solid rgba(0, 0, 0, 0.1); }
+        .pro-plans { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        @media (min-width: 641px) { .pro-plans { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1025px) { .pro-plans { grid-template-columns: repeat(3, 1fr); } }
+        .pro-plan { background: rgba(255, 255, 255, 0.05); border: 2px solid var(--border); border-radius: 16px; padding: 1.5rem; text-align: center; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        body.light-mode .pro-plan { background: #ffffff; border: 2px solid var(--border); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .pro-plan.featured { border-color: var(--accent); transform: scale(1.02); }
+        .pro-plan.featured::before { content: 'الأكثر شعبية'; position: absolute; top: 0; right: 0; background: var(--accent); color: var(--primary); padding: 0.4rem 0.8rem; font-size: 0.8rem; font-weight: 700; border-radius: 0 16px 0 16px; }
+        .pro-plan:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3); border-color: var(--accent); }
+        .pro-plan-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .pro-plan-price { font-size: 2.5rem; font-weight: 900; color: var(--accent); margin-bottom: 0.25rem; }
+        /* --- Professional Price Display Styles (shared) --- */
+        .price-display { position: relative; display: flex; justify-content: center; align-items: baseline; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .new-price { font-size: 2.5rem; font-weight: 900; color: var(--gold, #FFD700); }
+        body.light-mode .new-price { color: var(--accent, #FFD700); }
+        .old-price { position: relative; font-size: 1.2rem; font-weight: 800; color: var(--text-secondary, #e2e8f0); padding: .15rem .5rem; border-radius: 999px; background: rgba(255, 215, 0, 0.06); border: 1px solid rgba(255, 215, 0, 0.35); line-height: 1.1; }
+        body.light-mode .old-price { background: rgba(255, 215, 0, 0.10); border-color: rgba(255, 215, 0, 0.45); }
+        .old-price::after { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: linear-gradient(90deg, transparent, var(--accent, #FFD700), transparent); transform: translateY(-50%) rotate(-12deg); box-shadow: 0 0 6px rgba(255, 215, 0, 0.35); pointer-events: none; }
+        .pro-plan-period { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .pro-plan-features { list-style: none; padding: 0; margin-bottom: 1.5rem; text-align: right; }
+        .pro-plan-features li { padding: 0.4rem 0; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .pro-plan-features li::before { content: '✓'; color: #16a34a; font-weight: 700; }
+        .pro-plan-button { width: 100%; padding: 0.75rem; border: none; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; }
+        .pro-plan-button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: var(--primary); }
+        .pro-plan-button.secondary { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+        .pro-plan-button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(95, 15, 64, 0.2); }
+        .pro-features { background: rgba(255, 215, 0, 0.1); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        body.light-mode .pro-features { background: rgba(95, 15, 64, 0.1); }
+        .pro-features-title { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-bottom: 1rem; text-align: center; }
+        .pro-features-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 641px) { .pro-features-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1025px) { .pro-features-grid { grid-template-columns: repeat(4, 1fr); } }
+        .pro-feature-item { text-align: center; padding: 1rem; }
+        /* أيقونة زجاجية جذابة (Glassmorphism) */
+        .pro-feature-icon {
+            width: 56px; height: 56px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 0.75rem; font-size: 1.2rem;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25), 0 0 0 1px rgba(255,215,0,0.08);
+            backdrop-filter: blur(8px) saturate(120%);
+            -webkit-backdrop-filter: blur(8px) saturate(120%);
+            color: var(--accent);
+            position: relative; overflow: hidden;
+        }
+        /* حافة ذهبية لطيفة */
+        .pro-feature-icon::before {
+            content: '';
+            position: absolute; inset: 0; pointer-events: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.25), rgba(255,237,78,0.05));
+            mix-blend-mode: screen; opacity: .5;
+        }
+        /* إنعكاس زجاجي عابر للأيقونة */
+        .pro-feature-icon::after {
+            content: '';
+            position: absolute; top: -120%; left: -40%; width: 60%; height: 240%;
+            background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 45%, rgba(255,255,255,0) 100%);
+            transform: rotate(25deg);
+            opacity: 0; pointer-events: none;
+        }
+        .pro-modal.active .pro-feature-icon::after { animation: icon-glass-shine 2s ease-out infinite; opacity: 1; }
+
+        /* === Golden Scrollbar (global) === */
+        html, body { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.6) transparent; }
+        body.light-mode { scrollbar-color: rgba(100,116,139,0.7) transparent; }
+        body::-webkit-scrollbar { width: 10px; height: 10px; }
+        body::-webkit-scrollbar-track { background: transparent; border-left: none; }
+        body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 1px 8px rgba(0,0,0,0.25); backdrop-filter: blur(3px); }
+        body.light-mode::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border: 1px solid rgba(0,0,0,0.12); box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 1px 6px rgba(0,0,0,0.12); }
+        body::-webkit-scrollbar-thumb:hover { box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 0 0 1px rgba(255,215,0,0.45), 0 2px 10px rgba(0,0,0,0.3); }
+
+        /* === Neutral Glass Scrollbar for PRO modal content === */
+        .pro-modal-content { scrollbar-width: thin; }
+        .pro-modal-content::-webkit-scrollbar { width: 10px; height: 10px; }
+        .pro-modal-content::-webkit-scrollbar-track { background: transparent; border-left: none; }
+        .pro-modal-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 1px 8px rgba(0,0,0,0.25); backdrop-filter: blur(3px); }
+        body.light-mode .pro-modal-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border: 1px solid rgba(0,0,0,0.12); box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 1px 6px rgba(0,0,0,0.12); }
+        .pro-modal-content::-webkit-scrollbar-thumb:hover { box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 0 0 1px rgba(255,215,0,0.45), 0 2px 10px rgba(0,0,0,0.3); }
+
+        /* رسالة التحميل */
+        .loading-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .loading-spinner {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .loading-message p {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        /* رسالة عدم وجود اختبارات */
+        .no-quizzes-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            grid-column: 1 / -1; /* يشغل كامل العرض */
+        }
+
+        .no-quizzes-icon {
+            font-size: 4rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .no-quizzes-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .no-quizzes-message p {
+            font-size: 1rem;
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        /* رسالة الخطأ */
+        .error-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            grid-column: 1 / -1; /* يشغل كامل العرض */
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            color: #ef4444;
+            margin-bottom: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .error-message h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .error-message p {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+    </style>
+</head>
+<body class="no-select">
+    <div class="luxury-bg"></div>
+    <header class="luxury-header">
+        <div class="header-content flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text">منصة سلام</span>
+                        <div class="logo-subtitle">طريقك نحو التفوق</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="control-tools hidden sm:flex">
+                    <button class="control-btn" id="refreshQuizzesBtn" title="تحديث الاختبارات" aria-label="تحديث الاختبارات">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="theme-toggle-header" onclick="toggleTheme()" title="الوضع المظلم/المضيء" aria-label="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="pro-section">
+                    <button id="proButton" class="pro-button" aria-label="ترقية إلى PRO">
+                        <i class="fas fa-crown"></i>
+                        <span>PRO</span>
+                    </button>
+                </div>
+                <div class="notification-section">
+                    <button id="notificationBtn" class="notification-btn" aria-label="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" aria-hidden="true">3</span>
+                    </button>
+                </div>
+                <div class="user-section">
+                    <div class="user-info">
+                        <span class="user-name" id="header-user-name">أحمد محمد</span>
+                        <span class="user-status"><span class="status-dot" aria-hidden="true"></span>متصل</span>
+                    </div>
+                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- تم حذف الهيدر بناءً على طلب العميل -->
+
+    <!-- طبقة التغميق -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">التنقل</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../داشبورد/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-home"></i>
+                            <span>الصفحة الرئيسية</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../الخطة التعليمية/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الخطة التعليمية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">المسارات التعليمية</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../كورسات الخطة التعليمية/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>كورسات الخطة التعليمية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">أدوات الخطة</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../صفحة جدول الدراسة ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>جدول الدراسة</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة التقدم الشهري ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-chart-line"></i>
+                            <span>التقدم الشهري</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة الأهداف ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-bullseye"></i>
+                            <span>الأهداف</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة الشهادات ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-certificate"></i>
+                            <span>الشهادات</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">التقييمات</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item active">
+                        <a href="../صفحة الاختبارات القصيرة ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>الاختبارات القصيرة</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../صفحة الاختبارات النهائية ت1/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الاختبارات النهائية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+        <div class="quizzes-dashboard">
+            <div class="page-header">
+                <h1 class="page-title">الاختبارات القصيرة</h1>
+                <p class="page-subtitle">اختبر معلوماتك وطور مهاراتك من خلال اختباراتنا المتنوعة</p>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label class="filter-label">المادة</label>
+                        <select class="filter-select" id="subjectFilter">
+                            <option value="all">جميع المواد</option>
+                            <option value="physics">الفيزياء</option>
+                            <option value="chemistry">الكيمياء</option>
+                            <option value="biology">الأحياء</option>
+                            <option value="mathematics">الرياضيات</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">المستوى</label>
+                        <select class="filter-select" id="levelFilter">
+                            <option value="all">جميع المستويات</option>
+                            <option value="beginner">مبتدئ</option>
+                            <option value="intermediate">متوسط</option>
+                            <option value="advanced">متقدم</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">المدة</label>
+                        <select class="filter-select" id="durationFilter">
+                            <option value="all">أي مدة</option>
+                            <option value="short">أقل من 10 دقائق</option>
+                            <option value="medium">10-30 دقيقة</option>
+                            <option value="long">أكثر من 30 دقيقة</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">الحالة</label>
+                        <select class="filter-select" id="statusFilter">
+                            <option value="all">الكل</option>
+                            <option value="available">متاح</option>
+                            <option value="in-progress">قيد التقدم</option>
+                            <option value="completed">مكتمل</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quizzes-grid">
+                <!-- سيتم تحميل الاختبارات ديناميكياً من قاعدة البيانات -->
+                <div class="loading-message" id="loadingMessage">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                    <p>جاري تحميل الاختبارات...</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">اختبار متاح</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-number">18</div>
+                    <div class="stat-label">اختبار مكتمل</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number">85%</div>
+                    <div class="stat-label">معدل النجاح</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">شهادة محققة</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <div class="verification-screen" id="verificationScreen">
+        <div class="verification-container">
+            <div class="verification-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h2 class="verification-title">التحقق من الهوية</h2>
+            <p class="verification-message">يرجى إدخال رمز التحقق للبدء في الاختبار</p>
+            <input type="text" id="verificationInput" class="verification-input" placeholder="أدخل رمز التحقق">
+            <button id="verifyBtn" class="verification-btn">تحقق</button>
+        </div>
+    </div>
+
+    <div class="instructions-screen" id="instructionsScreen">
+        <div class="instructions-container">
+            <div class="instructions-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <h2 class="instructions-title" id="instructionsTitle">تعليمات الاختبار</h2>
+            <div class="instructions-rules">
+                <h3 class="instructions-rules-title">قواعد الاختبار:</h3>
+                <div class="instructions-rule">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>لا يسمح باستخدام أي مصادر خارجية</span>
+                </div>
+                <div class="instructions-rule">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>لا يسمح بالخروج من نافذة الاختبار</span>
+                </div>
+                <div class="instructions-rule">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>سيتم إنهاء الاختبار تلقائياً عند انتهاء الوقت</span>
+                </div>
+            </div>
+            <div class="quiz-info">
+                <p id="instructionsDuration">مدة الاختبار: 0 دقيقة</p>
+                <p id="instructionsQuestions">عدد الأسئلة: 0 سؤال</p>
+            </div>
+            <button id="startActualQuizBtn" class="instructions-btn">ابدأ الاختبار</button>
+        </div>
+    </div>
+
+    <div class="exam-screen" id="examScreen">
+        <div class="progress-indicator">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="exam-header">
+            <h2 class="exam-title" id="examTitle">الاختبار القصير</h2>
+            <div class="exam-info">
+                <div class="exam-timer" id="examTimer">
+                    <i class="fas fa-clock"></i>
+                    <span id="timeDisplay">00:00</span>
+                </div>
+                <div class="exam-id" id="examId">EXM-2024-XXXX</div>
+            </div>
+        </div>
+        <div class="exam-content">
+            <div class="question-container">
+                <div class="question-header">
+                    <div class="question-number" id="questionNumber">
+                        <i class="fas fa-graduation-cap"></i> السؤال 1
+                    </div>
+                    <div class="question-progress">
+                        <span id="questionCounter">1 / 10</span>
+                        <span id="questionProgress">10% مكتمل</span>
+                    </div>
+                </div>
+                <div class="question-text" id="questionText">نص السؤال</div>
+                <div class="question-image-container" id="question-image-container"></div>
+                <div class="answers-container" id="answersContainer">
+                </div>
+            </div>
+        </div>
+        <footer class="exam-footer">
+            <div class="exam-navigation">
+                <button type="button" class="exam-btn prev" id="prevBtn" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>السابق</span>
+                </button>
+                <button type="button" class="exam-btn next" id="nextBtn">
+                    <span>التالي</span>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button type="button" class="exam-btn submit" id="submitBtn" style="display: none;">
+                    <i class="fas fa-check-double"></i>
+                    <span>تسليم الاختبار</span>
+                </button>
+            </div>
+            <button type="button" class="exam-btn palette-btn" id="paletteBtn">
+                <i class="fas fa-list"></i>
+                <span>الأسئلة</span>
+            </button>
+            <button type="button" class="exam-btn palette-btn" id="catalogFooterBtn" style="display:none;">
+                <i class="fas fa-book"></i>
+                <span>الكتالوج</span>
+            </button>
+        </footer>
+        <div class="questions-modal" id="questionsModal">
+            <div class="modal-overlay" id="modalOverlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        <i class="fas fa-list"></i>
+                        <span>قائمة الأسئلة</span>
+                    </h2>
+                    <button class="close-modal" id="closeModalBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="questions-grid" id="questionsGrid">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- نافذة تفاصيل الاختبار (خارج شاشة الامتحان لتظهر دائماً) -->
+    <div class="questions-modal" id="quizDetailsModal">
+        <div class="modal-overlay" id="quizDetailsOverlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-circle-info"></i>
+                    <span id="quizDetailsTitle">تفاصيل الاختبار</span>
+                </h2>
+                <button class="close-modal" id="quizDetailsCloseBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="questions-grid" style="gap:12px" id="quizDetailsBody">
+                    <div class="question-card">
+                        <div class="question-card-header">
+                            <div class="question-card-number"><i class="fas fa-hourglass-half"></i> المدة</div>
+                        </div>
+                        <div class="question-card-text" id="quizDetailsDuration">—</div>
+                    </div>
+                    <div class="question-card">
+                        <div class="question-card-header">
+                            <div class="question-card-number"><i class="fas fa-question-circle"></i> عدد الأسئلة</div>
+                        </div>
+                        <div class="question-card-text" id="quizDetailsQuestions">—</div>
+                    </div>
+                    <div class="question-card">
+                        <div class="question-card-header">
+                            <div class="question-card-number"><i class="fas fa-info-circle"></i> نبذة</div>
+                        </div>
+                        <div class="question-card-text" id="quizDetailsDescription">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-screen" id="resultsScreen">
+        <div class="results-container">
+            <div class="results-icon" id="resultsIcon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="results-title" id="resultsTitle">تم تسليم الاختبار بنجاح</h2>
+            <p class="results-message" id="resultsMessage">ممتاز! لقد أكملت الاختبار بجدارة. سيتم تصحيح إجاباتك من قبل المشرفين المسؤولين.</p>
+            <div class="results-details">
+                <div class="results-detail-item">
+                    <span>عدد الأسئلة:</span>
+                    <span class="results-detail-value" id="totalQuestions">10</span>
+                </div>
+                <div class="results-detail-item">
+                    <span>الوقت المستغرق:</span>
+                    <span class="results-detail-value" id="timeSpent">12 دقيقة و 35 ثانية</span>
+                </div>
+                <div class="results-detail-item">
+                    <span>تاريخ التسليم:</span>
+                    <span class="results-detail-value" id="submitDate">2025/9/26</span>
+                </div>
+                <div class="results-detail-item">
+                    <span>حالة التصحيح:</span>
+                    <span class="results-detail-value" id="gradingStatus">في انتظار التصحيح</span>
+                </div>
+            </div>
+            <div class="results-actions">
+                <button id="reviewBtn" class="results-btn review">
+                    <i class="fas fa-eye"></i>
+                    <span>مراجعة الإجابات</span>
+                </button>
+                <button id="exitBtn" class="results-btn exit">
+                    <i class="fas fa-home"></i>
+                    <span>العودة للرئيسية</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="certificate-screen" id="certificateScreen">
+        <div class="certificate-container">
+            <div class="certificate-border"></div>
+            <div class="certificate-header">
+                <div class="certificate-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2 class="certificate-title">شهادة إتمام دورة</h2>
+                <p class="certificate-subtitle">منصة سلام التعليمية</p>
+            </div>
+            <div class="certificate-content">
+                <p class="certificate-text">تمنح هذه الشهادة للمتدرب:</p>
+                <h3 class="certificate-student" id="user-display-name">أحمد محمد</h3>
+                <p class="certificate-text">بعد إتمامه بنجاح اختبار</p>
+                <p class="certificate-text" id="certificateExamInfo">اسم الاختبار</p>
+                <div class="certificate-details">
+                    <div class="certificate-detail">
+                        <strong>التاريخ:</strong> <span id="certificateDate">01/01/2024</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <strong>الدرجة:</strong> <span id="certificateScore">85%</span>
+                    </div>
+                    <div class="certificate-detail">
+                        <strong>رمز الشهادة:</strong> <span id="certificateCode">CERT-2024-XXXX</span>
+                    </div>
+                </div>
+            </div>
+            <div class="certificate-footer">
+                <div class="certificate-signature">
+                    <div class="signature-line"></div>
+                    <p class="signature-title">مدير المنصة</p>
+                </div>
+                <div class="certificate-date">
+                    <span id="certificateIssueDate">01/01/2024</span>
+                </div>
+            </div>
+            <div class="certificate-actions">
+                <button id="downloadCertificateBtn" class="certificate-btn download">
+                    <i class="fas fa-download"></i>
+                    <span>تحميل الشهادة</span>
+                </button>
+                <button id="shareCertificateBtn" class="certificate-btn share">
+                    <i class="fas fa-share-alt"></i>
+                    <span>مشاركة الشهادة</span>
+                </button>
+                <button id="closeCertificateBtn" class="certificate-btn exit">
+                    <i class="fas fa-times"></i>
+                    <span>إغلاق</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="warning-screen" id="warningScreen">
+        <div class="warning-content">
+            <i class="fas fa-exclamation-triangle warning-icon"></i>
+            <h2 class="warning-title">انتهاك صارم لقواعد الاختبار!</h2>
+            <p class="warning-message">
+                تم اكتشاف محاولة للخروج من نافذة الاختبار أو فتح تبويب جديد أو استخدام أدوات غير مصرح بها. هذا يعتبر مخالفة جسيمة لأوامن الاختبار وسيتم تسجيلها في ملفك الأكاديمي.
+            </p>
+            <div class="warning-timer" id="warningTimer">10</div>
+            <button type="button" class="warning-btn" data-action="return-to-quiz">العودة إلى الاختبار</button>
+        </div>
+    </div>
+
+    
+
+    <!-- نافذة الكتالوج -->
+    <div id="catalogModal">
+        <div class="catalog-content">
+            <div class="catalog-header">
+                <div class="catalog-title">الكتالوج</div>
+                <button class="close-modal" data-action="toggle-catalog"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="catalog-body">
+                <div class="help-title">اختصارات لوحة المفاتيح:</div>
+                <div class="help-item"><span class="help-key">Q</span> فتح/إغلاق الكتالوج</div>
+                <div class="help-item"><span class="help-key">1-9</span> الانتقال السريع للأسئلة</div>
+                <div class="help-item"><span class="help-key">←</span> السؤال السابق</div>
+                <div class="help-item"><span class="help-key">→</span> السؤال التالي</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة PRO المنبثقة (مطابقة لداشبورد) -->
+    <div id="proModal" class="pro-modal">
+        <div class="pro-modal-content">
+            <div class="pro-close pro-modal-close" aria-label="إغلاق">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="pro-modal-header">
+                <h2 class="pro-modal-title">ارتقِ لتجربة PRO</h2>
+                <p>احصل على كل المميزات ووصول غير محدود لجميع المحتويات</p>
+            </div>
+            <div class="pro-plans">
+                <div class="pro-plan">
+                    <h3 class="pro-plan-name">أساسي</h3>
+                    <div class="price-display">
+                        <span class="new-price">99</span>
+                        <span class="old-price">150</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>وصول لجميع الكورسات</li>
+                        <li>دعم فني 24/7</li>
+                        <li>شهادات معتمدة</li>
+                        <li>محتوى حصري</li>
+                    </ul>
+                    <button class="pro-plan-button secondary">اختر الباقة</button>
+                </div>
+                <div class="pro-plan featured">
+                    <h3 class="pro-plan-name">احترافي</h3>
+                    <div class="price-display">
+                        <span class="new-price">199</span>
+                        <span class="old-price">300</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>كل مميزات الباقة الأساسية</li>
+                        <li>جلسات تدريبية خصوصية</li>
+                        <li>متابعة شخصية</li>
+                        <li>محتوى VIP حصري</li>
+                        <li>دعم متميز</li>
+                    </ul>
+                    <button class="pro-plan-button primary">اختر الباقة</button>
+                </div>
+                <div class="pro-plan">
+                    <h3 class="pro-plan-name">مميز</h3>
+                    <div class="price-display">
+                        <span class="new-price">399</span>
+                        <span class="old-price">500</span>
+                    </div>
+                    <div class="pro-plan-period">جنيه مصري / شهر</div>
+                    <ul class="pro-plan-features">
+                        <li>كل مميزات الباقة الاحترافية</li>
+                        <li>مدرب شخصي متخصص</li>
+                        <li>خطط تعليمية مخصصة</li>
+                        <li>وصول لجميع الفعاليات</li>
+                        <li>أولوية في كل شيء</li>
+                    </ul>
+                    <button class="pro-plan-button secondary">اختر الباقة</button>
+                </div>
+            </div>
+            <div class="pro-features">
+                <h3 class="pro-features-title">لماذا تختار PRO؟</h3>
+                <div class="pro-features-grid">
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                        <h4 class="pro-feature-title">وصول غير محدود</h4>
+                        <p class="pro-feature-desc">احصل على كل المحتويات بدون قيود</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4 class="pro-feature-title">شهادات معتمدة</h4>
+                        <p class="pro-feature-desc">شهادات دولية معترف بها</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="pro-feature-title">دعم على مدار الساعة</h4>
+                        <p class="pro-feature-desc">فريق دعم متخصص جاهز للمساعدة</p>
+                    </div>
+                    <div class="pro-feature-item">
+                        <div class="pro-feature-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h4 class="pro-feature-title">محتوى حصري</h4>
+                        <p class="pro-feature-desc">محاضرات ودورات حصرية للأعضاء</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/app.js" defer></script>
+
+    <script>
+        // نظام الوضع المضيء/المظلم مثل الداشبورد
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                themeIcon?.classList.remove('fa-moon');
+                themeIcon?.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.add('light-mode');
+                themeIcon?.classList.remove('fa-sun');
+                themeIcon?.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // تحميل الوضع المحفوظ
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                themeIcon?.classList.remove('fa-sun');
+                themeIcon?.classList.add('fa-moon');
+            }
+        });
+
+        // فتح نافذة PRO
+        (function(){
+            const proButton = document.getElementById('proButton');
+            const proModal = document.getElementById('proModal');
+            if (proButton && proModal) {
+                proButton.addEventListener('click', () => {
+                    proModal.classList.add('active');
+                });
+                // إغلاق عند الضغط خارج المحتوى
+                proModal.addEventListener('click', (e) => {
+                    if (e.target === proModal) {
+                        proModal.classList.remove('active');
+                    }
+                });
+                // أزرار الإغلاق والاختيار
+                const closeBtn = proModal.querySelector('.pro-modal-close');
+                closeBtn?.addEventListener('click', () => proModal.classList.remove('active'));
+                proModal.querySelectorAll('.pro-plan-button').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const plan = this.closest('.pro-plan').querySelector('.pro-plan-name')?.textContent?.trim();
+                        const price = this.closest('.pro-plan').querySelector('.new-price')?.textContent?.trim() || this.closest('.pro-plan').querySelector('.pro-plan-price')?.textContent?.trim();
+                        alert(`تم اختيار باقة ${plan} بسعر ${price} جنيه مصري`);
+                        proModal.classList.remove('active');
+                    });
+                });
+            }
+        })();
+
+        // تبديل القائمة الجانبية
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-open');
+        }
+        
+        // إغلاق القائمة عند النقر على التغميق
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            toggleSidebar();
+        });
+        
+        // زر القائمة للموبايل
+        document.getElementById('mobileMenuToggle').addEventListener('click', function() {
+            toggleSidebar();
+        });
+        
+        // زر الإشعارات
+        const notificationBtn = document.getElementById('notificationBtn');
+        if (notificationBtn) {
+            notificationBtn.addEventListener('click', () => {
+                window.location.href = '../صفحة الإشعارات/index.html';
+            });
+        }
+        
+        // قسم المستخدم - الانتقال للبروفايل
+        const userSection = document.querySelector('.user-section');
+        if (userSection) {
+            userSection.addEventListener('click', () => {
+                window.location.href = '../صفحة البروفايل/index.html';
+            });
+        }
+        
+        // نظام الفلاتر للاختبارات
+        const activeFilters = {
+            subject: 'all',
+            level: 'all',
+            duration: 'all',
+            status: 'all'
+        };
+
+        // DOM Elements للفلاتر
+        let subjectFilter, levelFilter, durationFilter, statusFilter, quizCards;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // تهيئة العناصر
+            subjectFilter = document.getElementById('subjectFilter');
+            levelFilter = document.getElementById('levelFilter');
+            durationFilter = document.getElementById('durationFilter');
+            statusFilter = document.getElementById('statusFilter');
+            quizCards = document.querySelectorAll('.quiz-card');
+
+            // ربط الأحداث
+            setupFilterEventListeners();
+
+            // تطبيق الفلاتر المبدئية
+            applyAllFilters();
+        });
+
+        function setupFilterEventListeners() {
+            // ربط الفلاتر المنسدلة
+            subjectFilter?.addEventListener('change', applyAllFilters);
+            levelFilter?.addEventListener('change', applyAllFilters);
+            durationFilter?.addEventListener('change', applyAllFilters);
+            statusFilter?.addEventListener('change', applyAllFilters);
+        }
+
+        // الدالة المركزية لتطبيق كل الفلاتر
+        function applyAllFilters() {
+            // تحديث كائن الفلاتر
+            updateActiveFilters();
+
+            let visibleCount = 0;
+
+            // المرور على كل اختبار وتطبيق منطق الفلترة
+            quizCards.forEach(card => {
+                const cardData = {
+                    subject: card.dataset.subject || '',
+                    level: card.dataset.level || '',
+                    duration: card.dataset.duration || '',
+                    status: card.dataset.status || ''
+                };
+
+                let shouldShow = true;
+
+                // التحقق من المادة
+                if (activeFilters.subject !== 'all' && activeFilters.subject !== cardData.subject) {
+                    shouldShow = false;
+                }
+                // التحقق من المستوى
+                if (activeFilters.level !== 'all' && activeFilters.level !== cardData.level) {
+                    shouldShow = false;
+                }
+                // التحقق من المدة
+                if (activeFilters.duration !== 'all' && activeFilters.duration !== cardData.duration) {
+                    shouldShow = false;
+                }
+                // التحقق من الحالة
+                if (activeFilters.status !== 'all' && activeFilters.status !== cardData.status) {
+                    shouldShow = false;
+                }
+
+                // إظهار أو إخفاء الاختبار
+                if (shouldShow) {
+                    card.classList.remove('hidden');
+                    card.classList.add('visible');
+                    visibleCount++;
+                } else {
+                    card.classList.remove('visible');
+                    card.classList.add('hidden');
+                }
+            });
+
+            // عرض رسالة جميلة عند الفلترة
+            showFilterNotification(visibleCount);
+        }
+
+        // دالة مساعدة لتحديث كائن الفلاتر
+        function updateActiveFilters() {
+            activeFilters.subject = subjectFilter?.value || 'all';
+            activeFilters.level = levelFilter?.value || 'all';
+            activeFilters.duration = durationFilter?.value || 'all';
+            activeFilters.status = statusFilter?.value || 'all';
+        }
+
+        // دالة لعرض رسائل الفلترة الجميلة
+        function showFilterNotification(visibleCount) {
+            const totalCount = quizCards.length;
+            
+            let message = '';
+            let icon = 'fas fa-filter';
+            let type = 'info';
+            
+            // تحديد الرسالة حسب الفلاتر النشطة
+            if (activeFilters.subject !== 'all' || activeFilters.level !== 'all' || 
+                activeFilters.duration !== 'all' || activeFilters.status !== 'all') {
+                
+                const filterTexts = [];
+                
+                if (activeFilters.subject !== 'all') {
+                    const subjectTexts = {
+                        'physics': 'الفيزياء',
+                        'chemistry': 'الكيمياء',
+                        'biology': 'الأحياء',
+                        'mathematics': 'الرياضيات'
+                    };
+                    filterTexts.push(subjectTexts[activeFilters.subject] || activeFilters.subject);
+                }
+                
+                if (activeFilters.level !== 'all') {
+                    const levelTexts = {
+                        'beginner': 'مبتدئ',
+                        'intermediate': 'متوسط',
+                        'advanced': 'متقدم'
+                    };
+                    filterTexts.push(levelTexts[activeFilters.level] || activeFilters.level);
+                }
+                
+                if (activeFilters.duration !== 'all') {
+                    const durationTexts = {
+                        'short': 'أقل من 10 دقائق',
+                        'medium': '10-30 دقيقة',
+                        'long': 'أكثر من 30 دقيقة'
+                    };
+                    filterTexts.push(durationTexts[activeFilters.duration] || activeFilters.duration);
+                }
+                
+                if (activeFilters.status !== 'all') {
+                    const statusTexts = {
+                        'available': 'متاح',
+                        'in-progress': 'قيد التقدم',
+                        'completed': 'مكتمل'
+                    };
+                    filterTexts.push(statusTexts[activeFilters.status] || activeFilters.status);
+                }
+                
+                if (visibleCount > 0) {
+                    message = `تم العثور على ${visibleCount} اختبار من ${totalCount} بناءً على: ${filterTexts.join(' • ')}`;
+                    icon = 'fas fa-search';
+                    type = 'success';
+                } else {
+                    message = `لم يتم العثور على اختبارات تطابق: ${filterTexts.join(' • ')}`;
+                    icon = 'fas fa-exclamation-triangle';
+                    type = 'error';
+                }
+            } else {
+                message = `عرض جميع الاختبارات (${totalCount} اختبار)`;
+                icon = 'fas fa-list';
+                type = 'info';
+            }
+            
+            // تم إزالة الإشعارات القديمة
+        }
+
+    </script>
+
+    <footer class="luxury-footer">
+        <div class="footer-content">
+            <div class="footer-logo-section">
+                <div class="footer-logo-container">
+                    <div class="footer-logo-bg">
+                        <div class="footer-logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <span class="footer-logo-text">منصة سلام التعليمية</span>
+                </div>
+                <p class="footer-tagline">منصتك التعليمية الموثوقة للمستقبل</p>
+            </div>
+            <div class="footer-sections">
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        من نحن
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">عن المنصة</a></li>
+                        <li><a href="#">رؤيتنا ورسالتنا</a></li>
+                        <li><a href="#">فريق العمل</a></li>
+                        <li><a href="#">الشراكات</a></li>
+                        <li><a href="#">الوظائف</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-cogs"></i>
+                        خدماتنا
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">الكورسات التعليمية</a></li>
+                        <li><a href="#">الشهادات المعتمدة</a></li>
+                        <li><a href="#">التدريب المباشر</a></li>
+                        <li><a href="#">الاستشارات التعليمية</a></li>
+                        <li><a href="#">برامج المؤسسات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-headset"></i>
+                        الدعم الفني
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">مركز المساعدة</a></li>
+                        <li><a href="#">الأسئلة الشائعة</a></li>
+                        <li><a href="#">دليل المستخدم</a></li>
+                        <li><a href="#">تواصل معنا</a></li>
+                        <li><a href="#">الإبلاغ عن مشكلة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-phone-alt"></i>
+                        تواصل معنا
+                    </h3>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-phone"></i>
+                            <span>20100123456+</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-envelope"></i>
+                            <span>info@salam.edu.eg</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>القاهرة، جمهورية مصر العربية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="social-section">
+                <h3 class="social-title">تابعنا على وسائل التواصل الاجتماعي</h3>
+                <div class="social-icons">
+                    <div class="luxury-social whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="luxury-social youtube">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="luxury-social instagram">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="luxury-social facebook">
+                        <i class="fab fa-facebook"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2024 منصة سلام التعليمية. جميع الحقوق محفوظة.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">سياسة الخصوصية</a>
+                    <a href="#">الشروط والأحكام</a>
+                    <a href="#">سياسة الاستخدام</a>
+                    <a href="#">سياسة الإرجاع</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نظام الإشعارات -->
+    <div class="notification-system" id="notificationSystem"></div>
+
+    <script>
+        // انتظر حتى يتم تحميل كل عناصر الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // Role Guard - فحص دور المستخدم أولاً
+            checkUserRole();
+            
+            // تحديث بيانات المستخدم
+            updateUserInfo();
+        });
+
+        // دالة فحص دور المستخدم (مطابقة لصفحات الكورسات)
+        function checkUserRole() {
+            // Role Guard - نفس النظام المستخدم في صفحات الكورسات
+            const userRole = localStorage.getItem('user_role');
+            if (!userRole || userRole !== 'student') {
+                console.error('Access Denied: User is not a student. Redirecting to login.');
+                window.location.href = '../تسجيل دخول/index.html';
+                return;
+            }
+            
+            console.log('تم التحقق من دور المستخدم بنجاح:', userRole);
+        }
+
+        // دالة تحديث معلومات المستخدم (مطابقة لصفحات الكورسات)
+        function updateUserInfo() {
+            const userInfoString = localStorage.getItem('user_info');
+            if (userInfoString) {
+                const userInfo = JSON.parse(userInfoString);
+                const userMetadata = userInfo.user_metadata;
+                const displayName = (userMetadata.first_name && userMetadata.last_name) ? `${userMetadata.first_name} ${userMetadata.last_name}` : userInfo.email;
+                const headerUserNameElement = document.getElementById('header-user-name');
+                if (headerUserNameElement) {
+                    headerUserNameElement.textContent = displayName;
+                }
+            }
+        }
+    </script>
+
+
+    <script>
+        // تهيئة Supabase
+        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+    </script>
+</body>
+</html>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلام التعليمية - الحضور</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/components/header.css">
+    <link rel="stylesheet" href="css/components/sidebar.css">
+    <link rel="stylesheet" href="css/components/cards.css">
+    <link rel="stylesheet" href="css/components/notifications.css">
+    <link rel="stylesheet" href="css/components/modals.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/tables.css">
+    <link rel="stylesheet" href="css/components/page-specific.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <header class="premium-header">
+        <div class="header-content">
+            <div class="header-left">
+                <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+                    </div>
+                    <div class="logo-text-section">
+                        <span class="logo-text">مؤسسة سلام التعليمية</span>
+                        <div class="logo-subtitle">لوحة الطالب</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="control-tools">
+                    <button class="tool-btn" title="إشعارات" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">2</span>
+                    </button>
+                    <button class="tool-btn" title="تحديث" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="tool-btn" id="themeToggle" title="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="user-profile" onclick="toggleUserMenu()">
+                    <div class="user-avatar">
+                        <!-- <img src="https://i.pravatar.cc/100?img=12" alt="صورة الطالب"> -->
+                        <span>م ع</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">محمد علي</span>
+                        <span class="user-role">مساعد المدير</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn"><i class="fas fa-chevron-down"></i></button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item"><i class="fas fa-id-card"></i> الملف الشخصي</a>
+                            <a href="#" class="dropdown-item"><i class="fas fa-cog"></i> الإعدادات</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+            <div class="sidebar-content">
+                <nav class="sidebar-nav">
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-home nav-icon"></i><span class="nav-text">الرئيسية</span></a></li>
+                            <li class="nav-item active"><a href="#" class="nav-link"><i class="fas fa-user-check nav-icon"></i><span class="nav-text">الحضور</span></a></li>
+                            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-users nav-icon"></i><span class="nav-text">الطلاب</span></a></li>
+                            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-clipboard-list nav-icon"></i><span class="nav-text">الاشتراكات</span></a></li>
+                            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-wallet nav-icon"></i><span class="nav-text">الدفعات</span></a></li>
+                            <li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-chart-bar nav-icon"></i><span class="nav-text">التقارير</span></a></li>
+                        </ul>
+                    </div>
+                </nav>
+                <div class="system-status-card">
+                    <div class="status-item">
+                        <span>حسابي</span>
+                        <span class="status-text"><span class="status-dot-small"></span> نشط</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content users-page">
+            <div class="dashboard-header">
+                <div class="header-info">
+                    <h1 class="dashboard-title">تسجيل حضور اليوم</h1>
+                    <p class="dashboard-subtitle">ابحث بكود الطالب ثم حدّد حالة اليوم</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn secondary" onclick="closeDayNow()">
+                        <i class="fas fa-lock"></i> إغلاق يوم الآن
+                    </button>
+                </div>
+            </div>
+
+            <div class="quick-actions-section">
+                <div class="quick-actions-grid">
+                    <div class="search-card">
+                        <div class="action-icon"><i class="fas fa-hashtag"></i></div>
+                        <div>
+                            <p style="margin-bottom:6px;font-weight:700;">ابحث برقم كود الطالب</p>
+                            <div class="search-line">
+                                <input id="codeInput" type="number" placeholder="مثال: 501" class="form-input">
+                            </div>
+                            <div class="hint">اكتب بداية الكود ليتم تصفية القائمة فوراً</div>
+                            <div id="searchResults" class="search-results"></div>
+                            <div class="chiplist">
+                                <span class="chipitem" onclick="setQuickCode(501)">501</span>
+                                <span class="chipitem" onclick="setQuickCode(502)">502</span>
+                                <span class="chipitem" onclick="setQuickCode(503)">503</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <section class="users-table-section">
+                <div class="table-header">
+                    <div class="left"><span id="totalCountStudents">0</span> طالب</div>
+                    <div class="right">
+                        <button class="btn-ghost" onclick="filterStudents()"><i class="fas fa-rotate"></i> تحديث</button>
+                    </div>
+                </div>
+                <div class="users-table-container">
+                    <table class="users-table" id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>الطالب</th>
+                                <th>الكود</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Rows will be injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="studentsPagination"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Attendance -->
+    <div id="attendanceModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalStudentName">حضور الطالب</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="modalDaysGrid" class="day-grid"></div>
+                <div class="legend">
+                    <span class="chip-badge locked">مقفول</span>
+                    <span class="chip-badge present">حاضر</span>
+                    <span class="chip-badge late">متأخر</span>
+                    <span class="chip-badge absent">غائب</span>
+                    <span class="chip-badge none">مفتوح</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/main.js"></script>
+    <script src="js/attendance.js"></script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+/* Premium Admin Dashboard - Dark Mode Styles */
+
+/* === Dark Mode Base === */
+[data-theme="dark"] {
+    /* Override CSS variables for dark mode */
+    --glass-bg: var(--dark-glass-bg);
+    --glass-border: var(--dark-glass-border);
+    --glass-shadow: var(--dark-glass-shadow);
+    
+    /* Update custom properties */
+    --header-scroll-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* === Dark Mode Body === */
+[data-theme="dark"] body {
+    background: var(--dark-gradient-primary);
+    color: var(--dark-text-primary);
+}
+
+/* === Dark Mode Background Effects === */
+[data-theme="dark"] .bg-effects {
+    opacity: 0.3;
+}
+
+[data-theme="dark"] .gradient-orb {
+    opacity: 0.2;
+}
+
+[data-theme="dark"] .particles-container {
+    opacity: 0.05;
+}
+
+/* === Dark Mode Header === */
+[data-theme="dark"] .premium-header {
+    background: var(--dark-glass-bg);
+    border-bottom-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .premium-header.scrolled {
+    background: rgba(10, 10, 15, 0.95);
+    box-shadow: var(--header-scroll-shadow);
+}
+
+/* Dark Mode Logo */
+[data-theme="dark"] .logo-text h1 {
+    background: linear-gradient(135deg, var(--primary-300) 0%, var(--primary-500) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+[data-theme="dark"] .logo-text span {
+    color: var(--dark-text-secondary);
+}
+
+/* Dark Mode Search */
+[data-theme="dark"] .search-input-wrapper {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .search-input-wrapper:focus-within {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+[data-theme="dark"] .search-input {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .search-input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+[data-theme="dark"] .search-icon {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .search-input-wrapper:focus-within .search-icon {
+    color: var(--primary-400);
+}
+
+[data-theme="dark"] .search-action-btn {
+    background: var(--dark-border);
+    color: var(--dark-text-secondary);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .search-action-btn:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .search-results {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .search-result-item:hover {
+    background: var(--dark-surface-elevated);
+}
+
+[data-theme="dark"] .search-result-item h4 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .search-result-item p {
+    color: var(--dark-text-secondary);
+}
+
+/* Dark Mode Quick Actions */
+[data-theme="dark"] .sidebar-toggle,
+[data-theme="dark"] .quick-action-btn {
+    background: var(--dark-surface);
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .sidebar-toggle:hover,
+[data-theme="dark"] .quick-action-btn:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-primary);
+}
+
+/* Dark Mode Theme Toggle */
+[data-theme="dark"] .theme-toggle {
+    background: var(--primary-600);
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+    background: var(--primary-700);
+}
+
+[data-theme="dark"] .theme-icon.sun {
+    color: var(--gray-400);
+}
+
+[data-theme="dark"] .theme-icon.moon {
+    color: var(--warning-300);
+}
+
+[data-theme="dark"] .theme-slider {
+    transform: translateX(28px);
+    background: var(--gray-100);
+}
+
+/* Dark Mode Notifications */
+[data-theme="dark"] .notification-btn {
+    background: var(--dark-surface);
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .notification-btn:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .notifications-dropdown {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .notifications-header {
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .notifications-header h3 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .mark-all-read {
+    color: var(--primary-400);
+}
+
+[data-theme="dark"] .mark-all-read:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+[data-theme="dark"] .notification-item:hover {
+    background: var(--dark-surface-elevated);
+}
+
+[data-theme="dark"] .notification-item.unread {
+    background: rgba(59, 130, 246, 0.1);
+}
+
+[data-theme="dark"] .notification-content h4 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .notification-content p {
+    color: var(--dark-text-secondary);
+}
+
+/* Dark Mode User Profile */
+[data-theme="dark"] .user-profile {
+    background: var(--dark-surface);
+}
+
+[data-theme="dark"] .user-profile:hover {
+    background: var(--dark-surface-elevated);
+}
+
+[data-theme="dark"] .user-name {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .user-role {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .profile-dropdown {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .profile-menu-item {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .profile-menu-item:hover {
+    background: var(--dark-surface-elevated);
+}
+
+[data-theme="dark"] .profile-divider {
+    background: var(--dark-border);
+}
+
+/* === Dark Mode Sidebar === */
+[data-theme="dark"] .premium-sidebar {
+    background: var(--dark-glass-bg);
+    border-left-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .nav-section-header h3 {
+    color: var(--dark-text-muted);
+}
+
+[data-theme="dark"] .nav-link {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .nav-link:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--primary-400);
+}
+
+[data-theme="dark"] .nav-item.active .nav-link {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--primary-300);
+}
+
+[data-theme="dark"] .nav-item.active .nav-icon {
+    color: var(--primary-400);
+}
+
+[data-theme="dark"] .sidebar-footer {
+    border-top-color: var(--dark-border);
+}
+
+[data-theme="dark"] .system-status {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .status-item {
+    color: var(--dark-text-secondary);
+}
+
+/* === Dark Mode Main Content === */
+[data-theme="dark"] .main-content {
+    background: transparent;
+}
+
+[data-theme="dark"] .page-header::after {
+    background: linear-gradient(90deg, transparent, var(--dark-border), transparent);
+}
+
+[data-theme="dark"] .page-title {
+    background: linear-gradient(135deg, var(--primary-300) 0%, var(--primary-500) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+[data-theme="dark"] .page-subtitle {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .action-btn.secondary {
+    background: var(--dark-surface);
+    color: var(--dark-text-primary);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .action-btn.secondary:hover {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+}
+
+/* === Dark Mode Cards === */
+[data-theme="dark"] .stat-card.premium {
+    background: var(--dark-glass-bg);
+    border-color: var(--dark-glass-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .stat-number {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .stat-label {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .stat-progress {
+    background: var(--dark-border);
+}
+
+[data-theme="dark"] .stat-trend.positive {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--accent-300);
+}
+
+[data-theme="dark"] .stat-trend.negative {
+    background: rgba(244, 63, 94, 0.2);
+    color: var(--error-300);
+}
+
+/* Dark Mode Charts */
+[data-theme="dark"] .chart-card {
+    background: var(--dark-glass-bg);
+    border-color: var(--dark-glass-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .chart-header {
+    background: var(--dark-surface-elevated);
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .chart-header h3 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .chart-control {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .chart-control:hover {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+}
+
+[data-theme="dark"] .chart-control.active {
+    background: var(--primary-500);
+    border-color: var(--primary-500);
+    color: white;
+}
+
+/* Dark Mode Action Cards */
+[data-theme="dark"] .action-card {
+    background: var(--dark-glass-bg);
+    border-color: var(--dark-glass-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .action-card:hover {
+    border-color: var(--primary-500);
+}
+
+[data-theme="dark"] .action-card h4 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .action-card p {
+    color: var(--dark-text-secondary);
+}
+
+/* Dark Mode Activity Section */
+[data-theme="dark"] .section-title {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .filter-btn {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .filter-btn:hover {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+}
+
+[data-theme="dark"] .filter-btn.active {
+    background: var(--primary-500);
+    border-color: var(--primary-500);
+    color: white;
+}
+
+[data-theme="dark"] .activity-list {
+    background: var(--dark-glass-bg);
+    border-color: var(--dark-glass-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .activity-item {
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .activity-item:hover {
+    background: var(--dark-surface-elevated);
+}
+
+[data-theme="dark"] .activity-content h4 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .activity-content p {
+    color: var(--dark-text-secondary);
+}
+
+/* Dark Mode System Status */
+[data-theme="dark"] .status-card {
+    background: var(--dark-glass-bg);
+    border-color: var(--dark-glass-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .status-icon {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .status-content h4 {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .status-content p {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .status-metrics {
+    color: var(--dark-text-muted);
+}
+
+/* === Dark Mode Form Elements === */
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-textarea,
+[data-theme="dark"] .form-select {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .form-input:focus,
+[data-theme="dark"] .form-textarea:focus,
+[data-theme="dark"] .form-select:focus {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+[data-theme="dark"] .form-input::placeholder,
+[data-theme="dark"] .form-textarea::placeholder {
+    color: var(--dark-text-muted);
+}
+
+[data-theme="dark"] .form-label {
+    color: var(--dark-text-secondary);
+}
+
+/* === Dark Mode Modal === */
+[data-theme="dark"] .modal-content {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .modal-header {
+    background: var(--dark-surface-elevated);
+    border-bottom-color: var(--dark-border);
+}
+
+[data-theme="dark"] .modal-title {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .modal-close {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .modal-close:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .modal-footer {
+    background: var(--dark-surface-elevated);
+    border-top-color: var(--dark-border);
+}
+
+[data-theme="dark"] .btn-secondary {
+    background: var(--dark-surface);
+    color: var(--dark-text-primary);
+    border-color: var(--dark-border);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+    background: var(--dark-surface-elevated);
+    border-color: var(--primary-500);
+}
+
+/* === Dark Mode Scrollbar === */
+[data-theme="dark"] ::-webkit-scrollbar-track {
+    background: var(--dark-surface);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: var(--dark-border);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-600);
+}
+
+/* === Dark Mode Selection === */
+[data-theme="dark"] ::selection {
+    background: var(--primary-800);
+    color: var(--primary-100);
+}
+
+/* === Dark Mode Focus === */
+[data-theme="dark"] :focus-visible {
+    outline-color: var(--primary-400);
+}
+
+/* === Dark Mode Loading States === */
+[data-theme="dark"] .loading::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+/* === Dark Mode Tooltips === */
+[data-theme="dark"] .tooltip {
+    background: var(--dark-surface);
+    color: var(--dark-text-primary);
+    border: 1px solid var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+/* === Dark Mode Notifications === */
+[data-theme="dark"] .notification {
+    background: var(--dark-surface);
+    border-color: var(--dark-border);
+    box-shadow: var(--dark-glass-shadow);
+}
+
+[data-theme="dark"] .notification-content {
+    color: var(--dark-text-primary);
+}
+
+[data-theme="dark"] .notification-close {
+    color: var(--dark-text-secondary);
+}
+
+[data-theme="dark"] .notification-close:hover {
+    background: var(--dark-surface-elevated);
+    color: var(--dark-text-primary);
+}
+
+/* === Dark Mode Transitions === */
+[data-theme="dark"] * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* === Dark Mode Specific Animations === */
+[data-theme="dark"] .glow-effect::before {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+}
+
+[data-theme="dark"] .ripple {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* === Dark Mode Accessibility === */
+[data-theme="dark"] .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* === Dark Mode Print Styles === */
+@media print {
+    [data-theme="dark"] {
+        /* Force light colors for printing */
+        --dark-text-primary: #000;
+        --dark-text-secondary: #333;
+        --dark-surface: #fff;
+        --dark-border: #000;
+    }
+    
+    [data-theme="dark"] .stat-card.premium,
+    [data-theme="dark"] .chart-card,
+    [data-theme="dark"] .action-card,
+    [data-theme="dark"] .activity-list,
+    [data-theme="dark"] .status-card {
+        background: white !important;
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+}

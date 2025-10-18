@@ -1,0 +1,74 @@
+/* Premium Admin Dashboard - Animation Styles */
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    33% { transform: translateY(-30px) rotate(120deg); }
+    66% { transform: translateY(30px) rotate(240deg); }
+}
+@keyframes particles {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-200px); }
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes subtleGlow {
+    0% { box-shadow: var(--shadow-primary); }
+    100% { box-shadow: var(--shadow-primary), 0 0 20px rgba(37, 99, 235, 0.3); }
+}
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+@keyframes infinityRotate {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    100% { transform: translateY(-50%) rotate(360deg); }
+}
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes progressGlow {
+    0% { box-shadow: 0 0 10px rgba(37, 99, 235, 0.3); }
+    100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.6); }
+}
+@keyframes glowFloat1 { 
+    0%{ transform: translate3d(0,0,0) scale(1) } 
+    100%{ transform: translate3d(-60px,40px,0) scale(1.08) } 
+}
+@keyframes glowFloat2 { 
+    0%{ transform: translate3d(0,0,0) scale(1) } 
+    100%{ transform: translate3d(70px,-50px,0) scale(1.06) } 
+}
+
+/* Animation Classes */
+.animate-spin { animation: spin 1s linear infinite; }
+.animate-pulse { animation: pulse 2s ease-in-out infinite; }
+.animate-bounce { animation: bounce 1s ease-in-out; }

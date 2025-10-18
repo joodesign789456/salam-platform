@@ -1,0 +1,918 @@
+/* Premium Admin Dashboard - Sidebar Styles */
+
+.main-container {
+    display: flex;
+    margin-top: var(--header-height);
+    min-height: calc(100vh - var(--header-height));
+    height: calc(100vh - var(--header-height));
+    overflow: hidden;
+}
+
+/* === Sidebar - Royal Glass === */
+.premium-sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, 
+        rgba(15, 15, 26, 0.95) 0%, 
+        rgba(26, 26, 46, 0.92) 50%, 
+        rgba(22, 33, 62, 0.95) 100%);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border-left: 1px solid rgba(99, 102, 241, 0.2);
+    box-shadow: 
+        -8px 0 32px rgba(0, 0, 0, 0.3),
+        0 0 60px rgba(99, 102, 241, 0.1),
+        inset 1px 0 0 rgba(255, 255, 255, 0.1);
+    transition: all var(--transition-normal);
+    overflow-y: auto;
+    overflow-x: visible;
+    z-index: 1000;
+    position: fixed;
+    top: var(--header-height);
+    right: 0;
+    height: calc(100vh - var(--header-height));
+    display: flex;
+    flex-direction: column;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Sidebar Collapsed State */
+.premium-sidebar.collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+.premium-sidebar.collapsed .nav-text,
+.premium-sidebar.collapsed .nav-badge,
+.premium-sidebar.collapsed .nav-section-header h3 {
+    opacity: 0;
+    transform: translateX(20px);
+}
+
+.premium-sidebar.collapsed .nav-icon {
+    margin: 0 auto;
+}
+
+/* Sidebar Content */
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-4) 0;
+    overflow-x: hidden;
+}
+
+/* === Navigation === */
+.sidebar-nav {
+    flex: 1;
+    padding: 0 var(--space-4);
+}
+
+/* Nav Section */
+.nav-section {
+    margin-bottom: var(--space-6);
+}
+
+.nav-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+    padding: 0 var(--space-2);
+}
+
+.nav-section-header h3 {
+    font-size: var(--text-sm);
+    font-weight: var(--font-semibold);
+    color: var(--dark-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all var(--transition-normal);
+}
+
+.nav-section-indicator {
+    width: 20px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
+    border-radius: var(--radius-full);
+    opacity: 0.8;
+}
+
+/* Nav List */
+.nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Nav Item */
+.nav-item {
+    position: relative;
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 24px;
+    background: var(--gradient-admin-primary);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.5);
+}
+
+.nav-item.active .nav-link {
+    background: var(--glass-admin);
+    border: 1px solid var(--glass-admin-border);
+    color: var(--admin-primary);
+    transform: translateX(-4px);
+    box-shadow: var(--glass-admin-shadow);
+}
+
+.nav-item.active .nav-icon {
+    color: var(--admin-primary);
+    transform: scale(1.1);
+}
+
+/* Nav Link */
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    color: var(--dark-text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, 
+        rgba(99, 102, 241, 0.1) 0%, 
+        rgba(168, 85, 247, 0.1) 100%);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.nav-link:hover {
+    background: var(--dark-glass-bg);
+    border: 1px solid var(--dark-glass-border);
+    color: var(--dark-text-primary);
+    transform: translateX(-2px);
+}
+
+.nav-link:hover::before {
+    opacity: 1;
+}
+
+.nav-link:hover .nav-icon {
+    color: var(--primary-400);
+    transform: scale(1.1);
+}
+
+/* Nav Icon */
+.nav-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-base);
+    color: var(--dark-text-muted);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+/* Nav Text */
+.nav-text {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    transition: all var(--transition-normal);
+    flex: 1;
+}
+
+/* Nav Badge */
+.nav-badge {
+    background: var(--gradient-primary);
+    color: white;
+    font-size: var(--text-xs);
+    font-weight: var(--font-bold);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-full);
+    min-width: 20px;
+    text-align: center;
+    transition: all var(--transition-normal);
+    box-shadow: var(--shadow-primary);
+}
+
+.nav-item:hover .nav-badge {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+/* === System Status Card === */
+.system-status-card {
+    padding: var(--space-3);
+    border-top: 1px solid var(--dark-glass-border);
+    margin-top: auto;
+}
+
+.system-status-card .status-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--dark-glass-bg);
+    border: 1px solid var(--dark-glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(10px);
+    color: var(--dark-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+}
+
+
+.system-status-card .status-text {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--dark-text-secondary);
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    position: relative;
+}
+
+.system-status-card .status-dot-small {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+    position: relative;
+    top: 0px;
+    flex-shrink: 0;
+    order: -1;
+}
+
+/* === System Status (Legacy) === */
+.system-status {
+    padding: var(--space-4);
+    border-top: 1px solid var(--dark-glass-border);
+    margin-top: auto;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--dark-glass-bg);
+    border: 1px solid var(--dark-glass-border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(10px);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.status-dot.online {
+    background: var(--secondary-500);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.status-dot.offline {
+    background: var(--error-500);
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+}
+
+.status-text {
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    color: var(--dark-text-secondary);
+}
+
+/* === Mobile Sidebar === */
+@media (max-width: 1024px) {
+    .premium-sidebar {
+        position: fixed;
+        top: var(--header-height-mobile);
+        right: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: calc(100vh - var(--header-height-mobile));
+        transform: translateX(100%);
+        transition: transform var(--transition-normal);
+        overflow-y: auto;
+        overflow-x: visible;
+        z-index: 1000 !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        background: linear-gradient(180deg, 
+            rgba(15, 15, 26, 0.95) 0%, 
+            rgba(26, 26, 46, 0.92) 50%, 
+            rgba(22, 33, 62, 0.95) 100%);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border-left: 1px solid rgba(99, 102, 241, 0.2);
+        box-shadow: 
+            -8px 0 32px rgba(0, 0, 0, 0.3),
+            0 0 60px rgba(99, 102, 241, 0.1),
+            inset 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+    
+    /* إلغاء الوضع المضغوط على الموبايل */
+    .premium-sidebar.collapsed {
+        width: 280px !important;
+        max-width: 85vw !important;
+    }
+    
+    .premium-sidebar.collapsed .nav-text,
+    .premium-sidebar.collapsed .nav-badge,
+    .premium-sidebar.collapsed .nav-section-header h3 {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+    
+    .premium-sidebar.collapsed .nav-icon {
+        margin: 0 !important;
+    }
+    
+    .premium-sidebar.mobile-open,
+    .premium-sidebar.active {
+        transform: translateX(0);
+    }
+    
+    .premium-sidebar .sidebar-content {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: var(--space-4) 0;
+        margin-top: 0;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .premium-sidebar .sidebar-nav {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 var(--space-4);
+    }
+    
+    /* إظهار النصوص على الموبايل - إصلاح كامل */
+    .premium-sidebar .nav-text,
+    .premium-sidebar .nav-badge,
+    .premium-sidebar .nav-section-header h3 {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
+    }
+    
+    .premium-sidebar .nav-icon {
+        margin: 0 !important;
+    }
+    
+    /* إظهار جميع عناصر القائمة على الموبايل */
+    .premium-sidebar .nav-link {
+        display: flex !important;
+        align-items: center !important;
+        gap: var(--space-3) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+    }
+    
+    .premium-sidebar .nav-link span {
+        display: inline !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        width: auto !important;
+        flex: 1 !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
+    }
+    
+    /* تحسينات إضافية للقائمة على الموبايل */
+    .premium-sidebar .nav-link {
+        padding: var(--space-3) var(--space-4);
+        gap: var(--space-3);
+    }
+    
+    .premium-sidebar .nav-section {
+        margin-bottom: var(--space-6);
+    }
+    
+    .main-content {
+        margin-right: 0;
+        width: 100%;
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+    
+    /* إزالة طبقة التعتيم - لا نريد أي طبقات تعتيم */
+    .sidebar-overlay {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+}
+
+/* === Tablet Specific Styles === */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .premium-sidebar {
+        width: 260px;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        transform: translateX(100%);
+        transition: transform var(--transition-normal);
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .premium-sidebar.mobile-open {
+        transform: translateX(0);
+    }
+    
+    .premium-sidebar .nav-text {
+        font-size: var(--text-sm);
+    }
+    
+    .premium-sidebar .nav-icon {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: var(--space-4) 0;
+    }
+    
+    .premium-sidebar .sidebar-nav {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0 var(--space-4);
+    }
+    
+    /* إظهار النصوص على التابلت */
+    .premium-sidebar .nav-text,
+    .premium-sidebar .nav-badge,
+    .premium-sidebar .nav-section-header h3 {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+    }
+    
+    .premium-sidebar .nav-icon {
+        margin: 0 !important;
+    }
+}
+
+/* === Small Mobile Devices === */
+@media (max-width: 480px) {
+    .premium-sidebar {
+        width: 100%;
+        max-width: 100vw;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        min-width: 100% !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .premium-sidebar .nav-link {
+        padding: var(--space-4);
+        gap: var(--space-4);
+        width: 100% !important;
+    }
+    
+    .premium-sidebar .nav-text {
+        font-size: var(--text-base);
+        width: auto !important;
+        flex: 1 !important;
+    }
+    
+    .premium-sidebar .nav-icon {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0 !important;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        padding: var(--space-3) 0;
+        width: 100% !important;
+    }
+    
+    .premium-sidebar .sidebar-nav {
+        padding: 0 var(--space-3);
+        width: 100% !important;
+    }
+    
+    /* إصلاح عرض القائمة على الهواتف الصغيرة */
+    .premium-sidebar .nav-section {
+        width: 100% !important;
+    }
+    
+    .premium-sidebar .nav-list {
+        width: 100% !important;
+    }
+    
+    .premium-sidebar .nav-item {
+        width: 100% !important;
+    }
+}
+
+/* === Desktop Specific Styles === */
+@media (min-width: 1025px) {
+    .premium-sidebar {
+        transform: translateX(0);
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        position: fixed;
+        right: 0;
+        z-index: 1000;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+    
+    .main-content {
+        margin-right: var(--sidebar-width);
+    }
+    
+    .menu-toggle {
+        display: none !important;
+    }
+    
+    /* إظهار جميع العناصر على سطح المكتب */
+    .premium-sidebar .nav-text,
+    .premium-sidebar .nav-badge,
+    .premium-sidebar .nav-section-header h3 {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+    
+    .premium-sidebar .nav-icon {
+        margin: 0 !important;
+    }
+}
+
+/* === Sidebar Animations === */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* === Hover Effects === */
+.nav-link:hover .nav-icon {
+    animation: bounce 0.6s ease;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0) scale(1.1);
+    }
+    40% {
+        transform: translateY(-3px) scale(1.1);
+    }
+    60% {
+        transform: translateY(-2px) scale(1.1);
+    }
+}
+
+/* === Active State Animations === */
+.nav-item.active .nav-link {
+    animation: activeGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes activeGlow {
+    from {
+        box-shadow: 
+            0 0 5px rgba(99, 102, 241, 0.3),
+            inset 0 0 5px rgba(99, 102, 241, 0.1);
+    }
+    to {
+        box-shadow: 
+            0 0 15px rgba(99, 102, 241, 0.5),
+            inset 0 0 10px rgba(99, 102, 241, 0.2);
+    }
+}
+
+/* === Scrollbar Styling === */
+.sidebar-content::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-content::-webkit-scrollbar-thumb {
+    background: var(--dark-glass-border);
+    border-radius: var(--radius-full);
+}
+
+.sidebar-content::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-400);
+}
+
+/* === Professional Sidebar Effects === */
+.nav-item:hover .nav-icon {
+    color: var(--admin-primary);
+    transform: scale(1.05);
+}
+
+/* === Desktop - No Scroll === */
+@media (min-width: 1025px) {
+    .premium-sidebar .sidebar-content {
+        overflow-y: visible !important;
+    }
+    
+    .premium-sidebar .sidebar-nav {
+        overflow-y: visible !important;
+    }
+}
+
+/* === إصلاح شامل لموضع القائمة الجانبية === */
+/* ضمان أن القائمة الجانبية تبدأ مباشرة أسفل الهيدر على جميع الأجهزة */
+.premium-sidebar {
+    top: var(--header-height) !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+}
+
+/* إصلاح المحتوى ليكون ملتصق بالهيدر */
+.premium-sidebar .sidebar-content {
+    margin-top: 0 !important;
+    padding-top: var(--space-4) !important;
+}
+
+/* إصلاح جميع أحجام الشاشات */
+@media (max-width: 1024px) {
+    .premium-sidebar {
+        top: var(--header-height) !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        margin-top: 0 !important;
+        padding-top: var(--space-4) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .premium-sidebar {
+        top: var(--header-height) !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        margin-top: 0 !important;
+        padding-top: var(--space-3) !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .premium-sidebar {
+        top: var(--header-height) !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        margin-top: 0 !important;
+        padding-top: var(--space-4) !important;
+    }
+}
+
+@media (min-width: 1025px) {
+    .premium-sidebar {
+        top: var(--header-height) !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+    }
+    
+    .premium-sidebar .sidebar-content {
+        margin-top: 0 !important;
+        padding-top: var(--space-4) !important;
+    }
+}
+
+/* === إصلاح كامل للقائمة الجانبية على الموبايل === */
+@media (max-width: 1024px) {
+    /* حل شامل وبسيط للقائمة الجانبية */
+    .premium-sidebar {
+        position: fixed !important;
+        top: var(--header-height-mobile) !important;
+        right: 0 !important;
+        width: 280px !important;
+        min-width: 280px !important;
+        max-width: 85vw !important;
+        height: calc(100vh - var(--header-height-mobile)) !important;
+        z-index: 1000 !important;
+        transform: translateX(100%) !important;
+        transition: transform 0.3s ease !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow-y: auto !important;
+        overflow-x: visible !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        background: linear-gradient(180deg, 
+            rgba(15, 15, 26, 0.95) 0%, 
+            rgba(26, 26, 46, 0.92) 50%, 
+            rgba(22, 33, 62, 0.95) 100%) !important;
+        backdrop-filter: blur(25px) !important;
+        -webkit-backdrop-filter: blur(25px) !important;
+        border-left: 1px solid rgba(99, 102, 241, 0.2) !important;
+        box-shadow: 
+            -8px 0 32px rgba(0, 0, 0, 0.3),
+            0 0 60px rgba(99, 102, 241, 0.1),
+            inset 1px 0 0 rgba(255, 255, 255, 0.1) !important;
+    }
+    
+    /* القائمة المفتوحة */
+    .premium-sidebar.mobile-open,
+    .premium-sidebar.active {
+        transform: translateX(0) !important;
+    }
+    
+    /* إلغاء الوضع المضغوط نهائياً على الموبايل */
+    .premium-sidebar.collapsed {
+        width: 280px !important;
+        max-width: 85vw !important;
+    }
+    
+    .premium-sidebar.collapsed .nav-text,
+    .premium-sidebar.collapsed .nav-badge,
+    .premium-sidebar.collapsed .nav-section-header h3 {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+        display: block !important;
+        visibility: visible !important;
+    }
+    
+    .premium-sidebar.collapsed .nav-icon {
+        margin: 0 !important;
+    }
+    
+    /* إصلاح المحتوى */
+    .premium-sidebar .sidebar-content {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 !important;
+        padding: var(--space-4) 0 !important;
+        margin-top: 0 !important;
+        position: relative !important;
+        z-index: 2 !important;
+    }
+    
+    /* إصلاح التنقل */
+    .premium-sidebar .sidebar-nav {
+        width: 100% !important;
+        padding: 0 var(--space-4) !important;
+        flex: 1 !important;
+        display: block !important;
+    }
+    
+    /* إصلاح الأقسام والقوائم */
+    .premium-sidebar .nav-section,
+    .premium-sidebar .nav-list,
+    .premium-sidebar .nav-item {
+        width: 100% !important;
+        display: block !important;
+    }
+    
+    /* إصلاح الروابط */
+    .premium-sidebar .nav-link {
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: var(--space-3) !important;
+        padding: var(--space-3) var(--space-4) !important;
+        flex-direction: row !important;
+    }
+    
+    /* إصلاح الأيقونات */
+    .premium-sidebar .nav-icon {
+        width: 20px !important;
+        height: 20px !important;
+        flex-shrink: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+    }
+    
+    /* إصلاح النصوص - الأهم */
+    .premium-sidebar .nav-text,
+    .premium-sidebar .nav-badge,
+    .premium-sidebar .nav-section-header h3,
+    .premium-sidebar .nav-link span {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+        display: inline !important;
+        visibility: visible !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        white-space: nowrap !important;
+        position: static !important;
+    }
+    
+    /* إصلاح النص المحدد */
+    .premium-sidebar .nav-text {
+        flex: 1 !important;
+        min-width: 0 !important;
+    }
+    
+    /* إصلاح الشارات */
+    .premium-sidebar .nav-badge {
+        flex-shrink: 0 !important;
+    }
+    
+    /* إصلاح العناوين */
+    .premium-sidebar .nav-section-header h3 {
+        margin-bottom: var(--space-2) !important;
+    }
+    
+    /* إصلاح المؤشرات */
+    .premium-sidebar .nav-section-indicator {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        width: 20px !important;
+        height: 2px !important;
+    }
+    
+    /* ضمان أن القائمة تبدأ مباشرة أسفل الهيدر */
+    .premium-sidebar {
+        top: var(--header-height) !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+    }
+    
+    /* إصلاح المحتوى ليكون ملتصق بالهيدر */
+    .premium-sidebar .sidebar-content {
+        margin-top: 0 !important;
+        padding-top: var(--space-4) !important;
+    }
+}
+

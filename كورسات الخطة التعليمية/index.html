@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكورسات - منصة سلام</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --primary: #1a1f36;
+            --secondary: #2d3561;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --info: #3b82f6;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --gold: #FFD700;
+            --gold-light: #FFED4E;
+            --gold-dark: #B8860B;
+            --header-height: 80px;
+            --header-height-mobile: 60px;
+            --sidebar-width: 280px;
+        }
+        /* الوضع المضيء */
+        body.light-mode {
+            --primary: #fdfbf7;
+            --secondary: #ffffff;
+            --accent: #5F0F40;
+            --accent-light: #7D2E5C;
+            --success: #16a34a;
+            --info: #2563eb;
+            --danger: #dc2626;
+            --text-primary: #2a2a2a;
+            --text-secondary: #5c5c5c;
+            --text-muted: #9a9a9a;
+            --border: rgba(42, 42, 42, 0.1);
+            --shadow: rgba(95, 15, 64, 0.08);
+            --gold: var(--accent);
+            --gold-light: var(--accent-light);
+            --gold-dark: #4b0c32;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            margin: 0;
+            padding: 0;
+        }
+
+            body.light-mode {
+                background: linear-gradient(135deg, var(--primary) 0%, #fefefe 100%);
+            }
+        /* خلفية فاخرة */
+        .luxury-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 25% 25%, rgba(245, 158, 11, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-bg {
+            background: radial-gradient(circle at 25% 25%, rgba(95, 15, 64, 0.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(95, 15, 64, 0.05) 0%, transparent 50%);
+        }
+        /* الهيدر الثابت (نفسه من الداشبورد) */
+        .luxury-header {
+            height: var(--header-height);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .luxury-header {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .luxury-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(245, 158, 11, 0.1) 90deg, transparent 180deg, rgba(59, 130, 246, 0.1) 270deg, transparent 360deg );
+            animation: header-glow 20s linear infinite;
+            opacity: 0.5;
+        }
+
+        body.light-mode .luxury-header::before {
+            background: conic-gradient( from 0deg, transparent 0deg, rgba(95, 15, 64, 0.1) 90deg, transparent 180deg, rgba(95, 15, 64, 0.1) 270deg, transparent 360deg );
+        }
+
+        @keyframes header-glow {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding: clamp(0.8rem, 2vw, 1rem) clamp(0.8rem, 2vw, 1rem);
+        }
+        /* شعار المنصة */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-container {
+            position: relative;
+            width: clamp(32px, 8vw, 40px);
+            height: clamp(32px, 8vw, 40px);
+        }
+
+        .logo-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold), var(--accent-light));
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4), 0 0 30px rgba(245, 158, 11, 0.2);
+            animation: logo-pulse 3s ease-in-out infinite;
+        }
+
+        body.light-mode .logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        @keyframes logo-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .logo-icon {
+            position: absolute;
+            inset: 2px;
+            background: var(--primary);
+            border-radius: clamp(8px, 2vw, 10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        }
+
+        body.light-mode .logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .logo-text {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .logo-subtitle {
+            color: var(--text-secondary);
+            font-size: clamp(0.6rem, 1.5vw, 0.7rem);
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            margin-top: -2px;
+        }
+
+        body.light-mode .logo-subtitle {
+            color: var(--text-secondary);
+            text-shadow: none;
+        }
+        /* أدوات التحكم */
+        .tools-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-tools {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.light-mode .control-tools {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .control-btn {
+            width: clamp(28px, 6vw, 32px);
+            height: clamp(28px, 6vw, 32px);
+            border-radius: clamp(4px, 1vw, 6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .control-btn::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), transparent);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .control-btn:hover::before {
+                opacity: 1;
+            }
+
+            .control-btn:hover {
+                color: var(--gold-light);
+                transform: translateY(-2px);
+            }
+        /* زر PRO */
+        .pro-section {
+            position: relative;
+        }
+
+        .pro-button {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.2rem, 0.5vw, 0.25rem);
+            padding: clamp(0.4rem, 1vw, 0.5rem) clamp(0.6rem, 1.5vw, 0.75rem);
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--primary);
+            border: none;
+            border-radius: clamp(8px, 2vw, 12px);
+            font-weight: 700;
+            font-size: clamp(0.6rem, 1.5vw, 0.7rem);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4), 0 0 25px rgba(255, 215, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .pro-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                transition: left 0.5s ease;
+            }
+
+            .pro-button:hover::before {
+                left: 100%;
+            }
+
+            .pro-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6), 0 0 35px rgba(255, 215, 0, 0.3);
+            }
+
+        body.light-mode .pro-button {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+            body.light-mode .pro-button:hover {
+                box-shadow: 0 6px 25px var(--shadow);
+            }
+
+        .pro-crown {
+            animation: crown-float 2s ease-in-out infinite;
+        }
+
+        @keyframes crown-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+        /* الإشعارات */
+        .notification-section {
+            position: relative;
+        }
+
+        .notification-btn {
+            width: clamp(32px, 7vw, 36px);
+            height: clamp(32px, 7vw, 36px);
+            border-radius: clamp(6px, 1.5vw, 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        body.light-mode .notification-btn {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .notification-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .notification-btn:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 700;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+            animation: notification-pulse 2s ease-in-out infinite;
+        }
+
+        body.light-mode .notification-badge {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3);
+        }
+
+        @keyframes notification-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        /* المستخدم */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-section {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .user-section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        body.light-mode .user-section:hover {
+            background: rgba(95, 15, 64, 0.08);
+            border-color: rgba(95, 15, 64, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: clamp(0.6rem, 1.5vw, 0.7rem);
+        }
+
+        .user-status {
+            font-size: clamp(0.5rem, 1.2vw, 0.6rem);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: clamp(0.2rem, 0.5vw, 0.25rem);
+        }
+
+        .status-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        body.light-mode .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .user-avatar {
+            width: clamp(28px, 6vw, 32px);
+            height: clamp(28px, 6vw, 32px);
+            border-radius: 50%;
+            border: 2px solid rgba(245, 158, 11, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .user-avatar {
+            border: 2px solid var(--accent);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .user-avatar:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+        /* زر القائمة */
+        .menu-toggle {
+            width: clamp(32px, 7vw, 36px);
+            height: clamp(32px, 7vw, 36px);
+            border-radius: clamp(6px, 1.5vw, 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .menu-toggle {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold-light);
+        }
+
+        body.light-mode .menu-toggle:hover {
+            background: rgba(95, 15, 64, 0.1);
+        }
+        /* القائمة الجانبية */
+        .sidebar {
+            position: fixed;
+            top: var(--header-height);
+            right: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--header-height));
+            background: linear-gradient(180deg, rgba(26, 31, 54, 0.98) 0%, rgba(15, 23, 42, 0.99) 100%);
+            border-left: 1px solid var(--border);
+            box-shadow: -4px 0 30px var(--shadow);
+            z-index: 999;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        body.light-mode .sidebar {
+            background: linear-gradient(180deg, #fdfbf7 0%, #fcf9f4 100%);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        /* طبقة تغميق عند فتح القائمة */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 998;
+            display: none;
+        }
+        .sidebar-overlay.active { display: block; }
+
+        .sidebar-content {
+            padding: clamp(1rem, 3vw, 1.5rem);
+        }
+
+        .sidebar-section {
+            margin-bottom: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .sidebar-title {
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: clamp(0.8rem, 2vw, 1rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-item {
+            padding: clamp(0.6rem, 1.5vw, 0.75rem) clamp(0.8rem, 2vw, 1rem);
+            margin-bottom: clamp(0.4rem, 1vw, 0.5rem);
+            border-radius: clamp(6px, 1.5vw, 8px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: clamp(0.6rem, 1.5vw, 0.75rem);
+        }
+
+            .sidebar-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                transform: translateX(-5px);
+            }
+
+            .sidebar-item.active {
+                background: rgba(245, 158, 11, 0.2);
+                border-right: 3px solid var(--accent);
+            }
+
+            .sidebar-item i {
+                width: clamp(18px, 4vw, 20px);
+                color: var(--text-secondary);
+            }
+
+            .sidebar-item.active i {
+                color: var(--accent);
+            }
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-right: 0;
+            padding: clamp(1rem, 3vw, 2rem);
+            margin-top: var(--header-height);
+            transition: margin-right 0.3s ease;
+        }
+
+        @media (min-width: 1025px) {
+            .main-content {
+                margin-right: var(--sidebar-width);
+                padding: clamp(1.5rem, 3vw, 2rem);
+                margin-top: var(--header-height);
+            }
+        }
+        /* شريط البحث والفلاتر */
+        .search-filter-bar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: clamp(12px, 3vw, 16px);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: clamp(1.5rem, 4vw, 2rem);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        body.light-mode .search-filter-bar {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: clamp(1rem, 3vw, 1.5rem);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: clamp(0.8rem, 2vw, 1rem) clamp(2.5rem, 6vw, 3rem) clamp(0.8rem, 2vw, 1rem) clamp(1.2rem, 3vw, 1.5rem);
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            border-radius: clamp(8px, 2vw, 12px);
+            color: var(--text-primary);
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .search-input {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-primary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        body.light-mode .search-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: clamp(1.2rem, 3vw, 1.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        }
+        /* فلاتر المواد */
+        .subject-filters {
+            display: flex;
+            gap: clamp(0.8rem, 2vw, 1rem);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .subject-filter {
+            padding: clamp(0.6rem, 1.5vw, 0.8rem) clamp(1.2rem, 3vw, 1.5rem);
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border);
+            border-radius: clamp(20px, 5vw, 25px);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 0.5rem);
+            font-weight: 600;
+        }
+
+        body.light-mode .subject-filter {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .subject-filter:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .subject-filter.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border-color: var(--accent);
+            color: var(--primary);
+            box-shadow: 0 5px 20px rgba(245, 158, 11, 0.4);
+        }
+        /* شبكة الكورسات - FLUID LAYOUT */
+        .courses-container {
+            width: 100%;
+            padding: 0 clamp(1rem, 3vw, 2rem);
+            box-sizing: border-box;
+        }
+
+        .courses-grid {
+            display: grid;
+            /* Using clamp() for truly fluid cards */
+            grid-template-columns: repeat(auto-fill, minmax(clamp(280px, 90vw, 380px), 1fr));
+            gap: clamp(1.5rem, 4vw, 2rem);
+        }
+        /* بطاقة الكورس */
+        .course-card {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.8) 0%, rgba(45, 53, 97, 0.6) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: clamp(12px, 3vw, 16px);
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        body.light-mode .course-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .course-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .course-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        body.light-mode .course-card:hover {
+            box-shadow: 0 20px 40px var(--shadow);
+        }
+
+        .course-image-container {
+            position: relative;
+            height: clamp(160px, 40vw, 180px);
+            overflow: hidden;
+        }
+
+        .course-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .course-card:hover .course-image {
+            transform: scale(1.05);
+        }
+
+        .course-badge {
+            position: absolute;
+            top: clamp(0.8rem, 2vw, 1rem);
+            left: clamp(0.8rem, 2vw, 1rem);
+            padding: clamp(0.3rem, 0.8vw, 0.4rem) clamp(0.6rem, 1.5vw, 0.8rem);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: clamp(16px, 4vw, 20px);
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+            .course-badge.physics {
+                background: rgba(59, 130, 246, 0.8);
+            }
+
+            .course-badge.integrated {
+                background: rgba(139, 92, 246, 0.8);
+            }
+
+        .course-content {
+            padding: clamp(1rem, 3vw, 1.5rem);
+        }
+
+        .course-title {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 800;
+            margin-bottom: clamp(0.4rem, 1vw, 0.5rem);
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .course-instructor {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 0.5rem);
+            color: var(--text-secondary);
+            margin-bottom: clamp(0.8rem, 2vw, 1rem);
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: clamp(0.8rem, 2vw, 1rem);
+        }
+
+        .course-duration {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 0.5rem);
+            color: var(--text-muted);
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+        .course-rating {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.2rem, 0.5vw, 0.3rem);
+            color: var(--accent);
+        }
+
+        .course-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: clamp(1.2rem, 3vw, 1.5rem);
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+        .course-actions {
+            display: flex;
+            gap: clamp(0.6rem, 1.5vw, 0.8rem);
+        }
+
+        .course-btn {
+            flex: 1;
+            padding: clamp(0.6rem, 1.5vw, 0.8rem);
+            border: none;
+            border-radius: clamp(8px, 2vw, 10px);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+            .course-btn.primary {
+                background: var(--accent);
+                color: var(--primary);
+            }
+
+                .course-btn.primary:hover {
+                    background: var(--accent-light);
+                    transform: translateY(-2px);
+                }
+
+            .course-btn.secondary {
+                background: transparent;
+                color: var(--text-secondary);
+                border: 1px solid var(--border);
+            }
+
+                .course-btn.secondary:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                    border-color: var(--accent);
+                }
+        /* نافذة تفاصيل الكورس */
+        .course-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .course-modal-content {
+            background: linear-gradient(135deg, rgba(26, 31, 54, 0.95), rgba(15, 23, 42, 0.95));
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: modalSlideIn 0.4s ease-out;
+        }
+
+        body.light-mode .course-modal-content {
+            background: var(--secondary);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .modal-close:hover {
+                background: rgba(245, 158, 11, 0.8);
+                transform: scale(1.1);
+            }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .modal-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal-info-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.2rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        body.light-mode .modal-info-item {
+            background: rgba(95, 15, 64, 0.05);
+        }
+
+        .modal-info-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-info-value {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .modal-topics {
+            margin-bottom: 2rem;
+        }
+
+        .modal-topics-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .topic-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode .topic-item {
+            background: rgba(95, 15, 64, 0.05);
+        }
+
+        .topic-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--accent);
+            transform: translateX(-5px);
+        }
+
+        .topic-item i {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .modal-footer {
+            padding: 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: var(--primary);
+        }
+
+            .modal-btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+            }
+
+        .modal-btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+            .modal-btn-secondary:hover {
+                background: rgba(255, 255, 255, 0.1);
+                border-color: var(--accent);
+            }
+        /* الفوتر الثابت (نفسه من الداشبورد) */
+        .luxury-footer {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-footer {
+            background: #f9f6f1;
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(to left, var(--accent-light), var(--accent)) 1;
+            box-shadow: 0 -10px 30px -15px var(--shadow);
+        }
+
+        .luxury-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(245, 158, 11, 0.03) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(59, 130, 246, 0.03) 50%, transparent 70%);
+            animation: footer-bg-move 30s linear infinite;
+        }
+
+        body.light-mode .luxury-footer::before {
+            background: linear-gradient(45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%), linear-gradient(-45deg, transparent 30%, rgba(95, 15, 64, 0.05) 50%, transparent 70%);
+        }
+
+        @keyframes footer-bg-move {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        .footer-content {
+            position: relative;
+            z-index: 10;
+            padding: clamp(1.5rem, 4vw, 2rem) clamp(0.8rem, 2vw, 1rem) clamp(0.8rem, 2vw, 1rem);
+        }
+
+        .footer-logo-section {
+            text-align: center;
+            margin-bottom: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .footer-logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: clamp(0.6rem, 1.5vw, 0.75rem);
+            margin-bottom: clamp(0.6rem, 1.5vw, 0.75rem);
+        }
+
+        .footer-logo-bg {
+            width: clamp(50px, 12vw, 60px);
+            height: clamp(50px, 12vw, 60px);
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: clamp(12px, 3vw, 16px);
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.5), 0 0 40px rgba(245, 158, 11, 0.3);
+            position: relative;
+            animation: footer-logo-pulse 4s ease-in-out infinite;
+        }
+
+        body.light-mode .footer-logo-bg {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        @keyframes footer-logo-pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .footer-logo-icon {
+            position: absolute;
+            inset: 3px;
+            background: var(--primary);
+            border-radius: clamp(10px, 2.5vw, 12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+        }
+
+        body.light-mode .footer-logo-icon {
+            background: var(--secondary);
+            color: var(--accent);
+        }
+
+        .footer-logo-text {
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.light-mode .footer-logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-tagline {
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            color: var(--text-muted);
+            margin-top: clamp(0.4rem, 1vw, 0.5rem);
+        }
+
+        .footer-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(clamp(180px, 45vw, 200px), 1fr));
+            gap: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .footer-section {
+            text-align: right;
+        }
+
+        .footer-section-title {
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: clamp(0.8rem, 2vw, 1rem);
+            display: flex;
+            align-items: center;
+            gap: clamp(0.4rem, 1vw, 0.5rem);
+        }
+
+        body.light-mode .footer-section-title {
+            color: var(--accent);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: clamp(0.4rem, 1vw, 0.5rem);
+            }
+
+            .footer-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                transition: all 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: clamp(0.4rem, 1vw, 0.5rem);
+                font-size: clamp(0.8rem, 2vw, 0.9rem);
+            }
+
+                .footer-links a:hover {
+                    color: var(--gold-light);
+                    transform: translateX(-5px);
+                }
+
+        body.light-mode .footer-links a:hover {
+            color: var(--accent-light);
+        }
+
+        .footer-links a i {
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            margin-left: clamp(0.4rem, 1vw, 0.5rem);
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: clamp(0.6rem, 1.5vw, 0.75rem);
+            margin-bottom: clamp(0.6rem, 1.5vw, 0.75rem);
+            color: var(--text-secondary);
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+        }
+
+            .contact-info i {
+                width: clamp(28px, 6vw, 32px);
+                height: clamp(28px, 6vw, 32px);
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--border);
+                border-radius: clamp(6px, 1.5vw, 8px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--gold);
+                transition: all 0.3s ease;
+            }
+
+        body.light-mode .contact-info i {
+            background: rgba(95, 15, 64, 0.05);
+            border: 1px solid var(--border);
+            color: var(--accent);
+        }
+
+        .contact-info:hover i {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--gold);
+            transform: scale(1.1);
+        }
+
+        body.light-mode .contact-info:hover i {
+            background: rgba(95, 15, 64, 0.1);
+            border-color: var(--accent);
+        }
+
+        .social-section {
+            text-align: center;
+        }
+
+        .social-title {
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: clamp(0.8rem, 2vw, 1rem);
+        }
+
+        body.light-mode .social-title {
+            color: var(--accent);
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: clamp(0.6rem, 1.5vw, 0.75rem);
+            flex-wrap: wrap;
+        }
+
+        .luxury-social {
+            width: clamp(40px, 10vw, 48px);
+            height: clamp(40px, 10vw, 48px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: clamp(10px, 2.5vw, 12px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        body.light-mode .luxury-social {
+            background-color: var(--secondary);
+            border: 1px solid #e7e1d8;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+
+            body.light-mode .luxury-social i {
+                color: var(--accent);
+                transition: all 0.3s ease;
+            }
+
+            body.light-mode .luxury-social:hover {
+                background-color: var(--accent);
+                border-color: var(--accent);
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 0 8px 20px var(--shadow);
+            }
+
+                body.light-mode .luxury-social:hover i {
+                    color: white;
+                    transform: rotate(10deg);
+                }
+
+        @media (hover: none) {
+            .luxury-social {
+                animation: mobile-social-float 3s ease-in-out infinite;
+            }
+
+                .luxury-social:nth-child(2) {
+                    animation-delay: 0.2s;
+                }
+
+                .luxury-social:nth-child(3) {
+                    animation-delay: 0.4s;
+                }
+
+                .luxury-social:nth-child(4) {
+                    animation-delay: 0.6s;
+                }
+
+                .luxury-social:nth-child(5) {
+                    animation-delay: 0.8s;
+                }
+
+                .luxury-social:nth-child(6) {
+                    animation-delay: 1s;
+                }
+
+                .luxury-social:nth-child(7) {
+                    animation-delay: 1.2s;
+                }
+        }
+
+        @keyframes mobile-social-float {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(1);
+            }
+
+            50% {
+                transform: translateY(-8px) rotateX(10deg) rotateY(10deg) scale(1.05);
+            }
+        }
+
+        .luxury-social::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .luxury-social::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translate(-50%, -50%);
+            z-index: 0;
+        }
+
+        .luxury-social i {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (hover: hover) {
+            .luxury-social:hover {
+                transform: translateY(-8px) rotateX(10deg) rotateY(-10deg) scale(1.1);
+                box-shadow: 0 15px 35px var(--shadow), 0 0 30px rgba(255, 215, 0, 0.2);
+                border-color: var(--gold);
+            }
+
+            body.light-mode .luxury-social:hover {
+                box-shadow: 0 8px 20px var(--shadow);
+            }
+
+            .luxury-social:hover::before {
+                opacity: 1;
+            }
+
+            .luxury-social:hover::after {
+                width: 120%;
+                height: 120%;
+            }
+
+            .luxury-social:hover i {
+                color: white;
+                transform: scale(1.2) rotateZ(10deg);
+            }
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border);
+            padding-top: clamp(1.2rem, 3vw, 1.5rem);
+            text-align: center;
+            margin-top: clamp(1.2rem, 3vw, 1.5rem);
+        }
+
+        .footer-copyright {
+            color: var(--text-muted);
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            margin-bottom: clamp(0.6rem, 1.5vw, 0.75rem);
+        }
+
+        body.light-mode .footer-copyright {
+            color: var(--text-secondary);
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            justify-content: center;
+            gap: clamp(0.8rem, 2vw, 1rem);
+            flex-wrap: wrap;
+        }
+
+            .footer-bottom-links a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+                transition: color 0.3s ease;
+            }
+
+                .footer-bottom-links a:hover {
+                    color: var(--gold);
+                }
+
+        body.light-mode .footer-bottom-links a {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+            body.light-mode .footer-bottom-links a:hover {
+                color: var(--accent);
+            }
+        /* التجاوب */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                width: 280px;
+                max-width: 85vw;
+                transform: translateX(100%);
+            }
+
+            .main-content {
+                padding: clamp(0.8rem, 2vw, 1rem);
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+                gap: clamp(1.2rem, 3vw, 1.5rem);
+            }
+
+            .subject-filters {
+                justify-content: flex-start;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: clamp(0.4rem, 1vw, 0.5rem);
+            }
+
+            .courses-container {
+                padding: 0 clamp(0.8rem, 2vw, 1rem);
+            }
+
+            .footer-sections {
+                grid-template-columns: 1fr !important;
+                gap: clamp(0.8rem, 2vw, 1rem) !important;
+            }
+
+            .footer-section {
+                text-align: center !important;
+            }
+
+            .social-icons {
+                justify-content: center !important;
+            }
+
+            .luxury-social {
+                width: clamp(36px, 8vw, 40px) !important;
+                height: clamp(36px, 8vw, 40px) !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-right: var(--sidebar-width);
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+
+            .footer-sections {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* تحسينات إضافية للشاشات الصغيرة جداً */
+        @media (max-width: 480px) {
+            .header-content {
+                padding: clamp(0.6rem, 1.5vw, 0.8rem) clamp(0.6rem, 1.5vw, 0.8rem);
+            }
+
+            .logo-section {
+                gap: clamp(0.5rem, 1.2vw, 0.75rem);
+            }
+
+            .tools-section {
+                gap: clamp(0.3rem, 0.8vw, 0.5rem);
+            }
+
+            .search-input {
+                font-size: clamp(0.9rem, 2.2vw, 1rem);
+            }
+
+            .course-title {
+                font-size: clamp(0.9rem, 2.2vw, 1rem);
+            }
+
+            .course-description {
+                font-size: clamp(0.75rem, 1.8vw, 0.8rem);
+            }
+
+            .footer-logo-text {
+                font-size: clamp(1.2rem, 3.5vw, 1.4rem);
+            }
+        }
+        /* تأثيرات الحركة */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            }
+        }
+
+        .no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="no-select">
+    <div class="luxury-bg"></div>
+    <!-- الهيدر الثابت (نفسه من الداشبورد) -->
+    <header class="luxury-header">
+        <div class="header-content flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text">منصة سلام</span>
+                        <div class="logo-subtitle">طريقك نحو التفوق</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="control-tools hidden sm:flex">
+                    <button class="control-btn" title="إعادة تعيين" aria-label="إعادة تعيين">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="theme-toggle-header" onclick="toggleTheme()" title="الوضع المظلم/المضيء" aria-label="تبديل الوضع">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+                <div class="pro-section">
+                    <button id="proButton" class="pro-button" aria-label="ترقية إلى PRO">
+                        <i class="fas fa-crown pro-crown"></i>
+                        <span>PRO</span>
+                    </button>
+                </div>
+                <div class="notification-section">
+                    <button class="notification-btn" aria-label="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" aria-hidden="true">3</span>
+                    </button>
+                </div>
+                <div class="user-section">
+                    <div class="user-info">
+                        <span class="user-name" id="header-user-name">أحمد محمد</span>
+                        <span class="user-status">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            متصل
+                        </span>
+                    </div>
+                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- طبقة التغميق -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <!-- القائمة الجانبية -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">التنقل</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <a href="../داشبورد/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-home"></i>
+                            <span>الصفحة الرئيسية</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a href="../الخطة التعليمية/index.html" style="display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit;">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>الخطة التعليمية</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">المسارات التعليمية</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item active" onclick="filterBySubject('all')">
+                        <i class="fas fa-th"></i>
+                        <span>جميع الكورسات</span>
+                    </li>
+                    <li class="sidebar-item" onclick="filterBySubject('physics')">
+                        <i class="fas fa-atom"></i>
+                        <span>الفيزياء</span>
+                    </li>
+                    <li class="sidebar-item" onclick="filterBySubject('integrated')">
+                        <i class="fas fa-book-open"></i>
+                        <span>العلوم المتكاملة</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">المستوى</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item" onclick="filterByLevel('all')">
+                        <i class="fas fa-layer-group"></i>
+                        <span>الكل</span>
+                    </li>
+                    <li class="sidebar-item" onclick="filterByLevel('beginner')">
+                        <i class="fas fa-seedling"></i>
+                        <span>مبتدئ</span>
+                    </li>
+                    <li class="sidebar-item" onclick="filterByLevel('intermediate')">
+                        <i class="fas fa-chart-line"></i>
+                        <span>متوسط</span>
+                    </li>
+                    <li class="sidebar-item" onclick="filterByLevel('advanced')">
+                        <i class="fas fa-rocket"></i>
+                        <span>متقدم</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">الأكثر شهرة</h3>
+                <ul class="sidebar-list">
+                    <li class="sidebar-item">
+                        <i class="fas fa-fire"></i>
+                        <span>الأكثر مشاهدة</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <i class="fas fa-crown"></i>
+                        <span>المميزة</span>
+                    </li>
+                    <li class="sidebar-item">
+                        <i class="fas fa-clock"></i>
+                        <span>الحديثة</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content" id="mainContent">
+        <!-- شريط البحث والفلاتر -->
+        <div class="search-filter-bar">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="ابحث عن كورس، مدرب، أو موضوع..." id="searchInput">
+            </div>
+            <div class="subject-filters">
+                <div class="subject-filter active" onclick="filterBySubject('all')">
+                    <i class="fas fa-th"></i>
+                    <span>الكل</span>
+                </div>
+                <div class="subject-filter" onclick="filterBySubject('physics')">
+                    <i class="fas fa-atom"></i>
+                    <span>الفيزياء</span>
+                </div>
+                <div class="subject-filter" onclick="filterBySubject('integrated')">
+                    <i class="fas fa-book-open"></i>
+                    <span>العلوم المتكاملة</span>
+                </div>
+            </div>
+        </div>
+        <!-- شبكة الكورسات -->
+        <div class="courses-container">
+            <div class="courses-grid" id="coursesGrid">
+                <!-- سيتم ملؤها بالجافاسكريبت -->
+            </div>
+        </div>
+    </main>
+    <!-- الفوتر الثابت (نفسه من الداشبورد) -->
+    <footer class="luxury-footer">
+        <div class="footer-content">
+            <div class="footer-logo-section">
+                <div class="footer-logo-container">
+                    <div class="footer-logo-bg">
+                        <div class="footer-logo-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                    </div>
+                    <span class="footer-logo-text">منصة سلام التعليمية</span>
+                </div>
+                <p class="footer-tagline">منصتك التعليمية الموثوقة للمستقبل</p>
+            </div>
+            <div class="footer-sections">
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        من نحن
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">عن المنصة</a></li>
+                        <li><a href="#">رؤيتنا ورسالتنا</a></li>
+                        <li><a href="#">فريق العمل</a></li>
+                        <li><a href="#">الشراكات</a></li>
+                        <li><a href="#">الوظائف</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-cogs"></i>
+                        خدماتنا
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">الكورسات التعليمية</a></li>
+                        <li><a href="#">الشهادات المعتمدة</a></li>
+                        <li><a href="#">التدريب المباشر</a></li>
+                        <li><a href="#">الاستشارات التعليمية</a></li>
+                        <li><a href="#">برامج المؤسسات</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-headset"></i>
+                        الدعم الفني
+                    </h3>
+                    <ul class="footer-links">
+                        <li><a href="#">مركز المساعدة</a></li>
+                        <li><a href="#">الأسئلة الشائعة</a></li>
+                        <li><a href="#">دليل المستخدم</a></li>
+                        <li><a href="#">تواصل معنا</a></li>
+                        <li><a href="#">الإبلاغ عن مشكلة</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3 class="footer-section-title">
+                        <i class="fas fa-phone-alt"></i>
+                        تواصل معنا
+                    </h3>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-phone"></i>
+                            <span>20100123456+</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-envelope"></i>
+                            <span>info@salam.edu.eg</span>
+                        </div>
+                    </div>
+                    <div class="contact-info">
+                        <div>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>القاهرة، جمهورية مصر العربية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="social-section">
+                <h3 class="social-title">تابعنا على وسائل التواصل الاجتماعي</h3>
+                <div class="social-icons">
+                    <div class="luxury-social whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <div class="luxury-social youtube">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="luxury-social instagram">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="luxury-social facebook">
+                        <i class="fab fa-facebook"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2024 منصة سلام التعليمية. جميع الحقوق محفوظة.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">سياسة الخصوصية</a>
+                    <a href="#">الشروط والأحكام</a>
+                    <a href="#">سياسة الاستخدام</a>
+                    <a href="#">سياسة الإرجاع</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- نافذة تفاصيل الكورس -->
+    <div class="course-modal" id="courseModal">
+        <div class="course-modal-content">
+            <div class="modal-header">
+                <img id="modalImage" class="modal-image" src="" alt="">
+                <button class="modal-close" onclick="closeCourseModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-info-grid">
+                    <div class="modal-info-item">
+                        <div class="modal-info-label">المادة</div>
+                        <div class="modal-info-value" id="modalSubject"></div>
+                    </div>
+                    <div class="modal-info-item">
+                        <div class="modal-info-label">المدة</div>
+                        <div class="modal-info-value" id="modalDuration"></div>
+                    </div>
+                    <div class="modal-info-item">
+                        <div class="modal-info-label">المستوى</div>
+                        <div class="modal-info-value" id="modalLevel"></div>
+                    </div>
+                    <div class="modal-info-item">
+                        <div class="modal-info-label">التقييم</div>
+                        <div class="modal-info-value" id="modalRating"></div>
+                    </div>
+                </div>
+                <p class="modal-description" id="modalDescription"></p>
+                <div class="modal-topics">
+                    <h3 class="modal-topics-title">ما ستتعلمه في هذا الكورس</h3>
+                    <div class="topics-grid" id="modalTopics">
+                        <!-- سيتم ملؤها ديناميكياً -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeCourseModal()">إغلاق</button>
+                <button class="modal-btn modal-btn-primary" onclick="startCourseFromModal()">
+                    <i class="fas fa-play ml-2"></i>
+                    ابدأ المشاهدة الآن
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // بيانات الكورسات
+        const coursesData = [
+            {
+                id: 'physics-1',
+                title: 'مقدمة في الفيزياء الكلاسيكية',
+                instructor: 'د. أحمد محمد',
+                duration: '120 دقيقة',
+                level: 'beginner',
+                subject: 'physics',
+                rating: 4.8,
+                image: 'https://picsum.photos/seed/physics1/400/300.jpg',
+                description: 'انطلق في رحلة لا تُنسى إلى عالم الفيزياء الكلاسيكية! هذا الكورس الشامل يأخذ بيدك خطوة بخطوة لفهم المبادئ الأساسية التي تحكم كوننا، من قوانين نيوتن للحركة إلى مفاهيم الطاقة والشغل. سوف تكتشف كيف تطبق هذه المبادئ في حياتنا اليومية وتكون قادراً على حل المشكلات الفيزيائية بثقة.',
+                topics: ['مفاهيم أساسية في الفيزياء', 'قوانين نيوتن للحركة', 'الطاقة والشغل', 'الحركة الدورانية', 'الاهتزازات والموجات'],
+                link: 'https://www.youtube.com/watch?v=example1'
+            },
+            {
+                id: 'physics-2',
+                title: 'الكهرباء والمغناطيسية المتقدمة',
+                instructor: 'د. سارة أحمد',
+                duration: '180 دقيقة',
+                level: 'intermediate',
+                subject: 'physics',
+                rating: 4.9,
+                image: 'https://picsum.photos/seed/physics2/400/300.jpg',
+                description: 'تعمق في عالم الكهرباء والمغناطيسية واكتشف القوى الخفية التي تشكل عالمنا الحديث. هذا الكورس المتقدم يغطي كل شيء بدءاً من الشحنة الكهربائية وصولاً إلى قوانين ماكسويل الرائعة. سوف تتعلم كيف تعمل الأجهزة الإلكترونية وتفهم مبادئ الاتصالات اللاسلكية.',
+                topics: ['الشحنة الكهربائية', 'المجال الكهربائي', 'المجال المغناطيسي', 'قوانين ماكسويل', 'الدوائر الكهربائية'],
+                link: 'https://www.youtube.com/watch?v=example2'
+            },
+            {
+                id: 'physics-3',
+                title: 'الفيزياء الكمية: عالم الجسيمات',
+                instructor: 'د. محمد خالد',
+                duration: '200 دقيقة',
+                level: 'advanced',
+                subject: 'physics',
+                rating: 4.7,
+                image: 'https://picsum.photos/seed/physics3/400/300.jpg',
+                description: 'ادخل عالماً غريباً ومثيراً حيث تنهار قوانين الفيزياء الكلاسيكية! استكشف عالم الفيزياء الكمية والنظرية النسبية التي غيرت مفهومنا للواقع. سوف تتعرف على ميكانيكا الكم، نظرية الأوتار، وأسرار الكون التي لم تكتشف بعد.',
+                topics: ['ميكانيكا الكم', 'النظرية النسبية', 'فيزياء الجسيمات', 'نظرية الأوتار', 'الثقوب السوداء'],
+                link: 'https://www.youtube.com/watch?v=example3'
+            },
+            {
+                id: 'integrated-1',
+                title: 'العلوم المتكاملة للمبتدئين',
+                instructor: 'د. فاطمة علي',
+                duration: '150 دقيقة',
+                level: 'beginner',
+                subject: 'integrated',
+                rating: 4.6,
+                image: 'https://picsum.photos/seed/integrated1/400/300.jpg',
+                description: 'ابدأ رحلتك في عالم العلوم المتكاملة المثير! هذا الكورس المبتدئ يقدم لك أساسيات العلوم المتكاملة بطريقة بسيطة وممتعة. سوف تتعرف على كيفية ربط الفيزياء والكيمياء والأحياء معاً لفهم الظواهر الطبيعية المعقدة.',
+                topics: ['مفاهيم العلوم المتكاملة', 'الطبيعة المتكاملة للعلم', 'المنهج العلمي المتكامل', 'تطبيقات العلوم المتكاملة', 'التفكير العلمي الشامل'],
+                link: 'https://www.youtube.com/watch?v=example4'
+            },
+            {
+                id: 'integrated-2',
+                title: 'العلوم المتكاملة في حياتنا اليومية',
+                instructor: 'د. نورة سالم',
+                duration: '220 دقيقة',
+                level: 'intermediate',
+                subject: 'integrated',
+                rating: 4.8,
+                image: 'https://picsum.photos/seed/integrated2/400/300.jpg',
+                description: 'اكتشف كيف تطبق العلوم المتكاملة في حياتنا اليومية! هذا الكورس المتقدم يأخذك في رحلة لاستكشاف التطبيقات العملية للعلوم المتكاملة في الطب والهندسة والتكنولوجيا. سوف تفهم كيف تعمل الأنظمة المعقدة في عالمنا.',
+                topics: ['العلوم المتكاملة في الطب', 'العلوم المتكاملة في الهندسة', 'العلوم المتكاملة في التكنولوجيا', 'حل المشكلات المعقدة', 'الابتكار العلمي'],
+                link: 'https://www.youtube.com/watch?v=example5'
+            },
+            {
+                id: 'integrated-3',
+                title: 'العلوم المتكاملة المتقدمة',
+                instructor: 'د. خالد عبدالله',
+                duration: '180 دقيقة',
+                level: 'advanced',
+                subject: 'integrated',
+                rating: 4.9,
+                image: 'https://picsum.photos/seed/integrated3/400/300.jpg',
+                description: 'تخصص في العلوم المتكاملة المتقدمة واكتشف كيفية حل المشكلات العلمية المعقدة! هذا الكورس المتقدم يعلمك أحدث التقنيات في دمج مجالات العلوم المختلفة. سوف تكون قادراً على تطبيق المعرفة المتكاملة في حل التحديات العالمية.',
+                topics: ['النمذجة المتكاملة', 'التحليل متعدد التخصصات', 'البحث العلمي المتكامل', 'حل المشكلات العالمية', 'الاستدامة العلمية'],
+                link: 'https://www.youtube.com/watch?v=example6'
+            }
+        ];
+        let currentFilter = 'all';
+        let currentLevel = 'all';
+        let currentCourse = null;
+        // تبديل القائمة الجانبية
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-open');
+        }
+
+        // إغلاق القائمة عند النقر على التغميق
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            toggleSidebar();
+        });
+        // زر القائمة للموبايل
+        document.getElementById('mobileMenuToggle').addEventListener('click', function () {
+            toggleSidebar();
+        });
+        // عرض الكورسات
+        function displayCourses(courses) {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = '';
+            courses.forEach(course => {
+                const card = createCourseCard(course);
+                grid.appendChild(card);
+            });
+        }
+        // إنشاء بطاقة الكورس
+        function createCourseCard(course) {
+            const card = document.createElement('div');
+            card.className = 'course-card';
+            card.onclick = () => showCourseDetails(course);
+            const levelText = {
+                'beginner': 'مبتدئ',
+                'intermediate': 'متوسط',
+                'advanced': 'متقدم'
+            };
+            const subjectIcons = {
+                'physics': 'fas fa-atom',
+                'integrated': 'fas fa-book-open'
+            };
+            card.innerHTML = `
+                        <div class="course-image-container">
+                            <img src="${course.image}" alt="${course.title}" class="course-image">
+                            <div class="course-badge ${course.subject}">
+                                <i class="${subjectIcons[course.subject]} ml-1"></i>
+                                ${levelText[course.level]}
+                            </div>
+                        </div>
+                        <div class="course-content">
+                            <h3 class="course-title">${course.title}</h3>
+                            <div class="course-instructor">
+                                <i class="fas fa-user-tie"></i>
+                                <span>${course.instructor}</span>
+                            </div>
+                            <div class="course-meta">
+                                <div class="course-duration">
+                                    <i class="fas fa-clock"></i>
+                                    <span>${course.duration}</span>
+                                </div>
+                                <div class="course-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span>${course.rating}</span>
+                                </div>
+                            </div>
+                            <p class="course-description">${course.description.substring(0, 120)}...</p>
+                            <div class="course-actions">
+                                <button class="course-btn primary" onclick="event.stopPropagation(); startCourse('${course.id}')">
+                                    <i class="fas fa-play ml-1"></i>
+                                    مشاهدة
+                                </button>
+                                <button class="course-btn secondary" onclick="event.stopPropagation(); showCourseDetails(${JSON.stringify(course).replace(/"/g, '&quot;')})">
+                                    <i class="fas fa-info-circle ml-1"></i>
+                                    التفاصيل
+                                </button>
+                            </div>
+                        </div>
+                    `;
+            return card;
+        }
+        // فلترة حسب المادة
+        function filterBySubject(subject) {
+            currentFilter = subject;
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.subject-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.subject-filter')?.classList.add('active');
+            event.target.closest('.sidebar-item')?.classList.add('active');
+            // تطبيق الفلتر
+            applyFilters();
+            // إغلاق القائمة الجانبية في الموبايل
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+        // فلترة حسب المستوى
+        function filterByLevel(level) {
+            currentLevel = level;
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.sidebar-item')?.classList.add('active');
+            // تطبيق الفلتر
+            applyFilters();
+        }
+        // تطبيق جميع الفلاتر
+        function applyFilters() {
+            let filteredCourses = coursesData;
+            if (currentFilter !== 'all') {
+                filteredCourses = filteredCourses.filter(course => course.subject === currentFilter);
+            }
+            if (currentLevel !== 'all') {
+                filteredCourses = filteredCourses.filter(course => course.level === currentLevel);
+            }
+            displayCourses(filteredCourses);
+        }
+        // البحث
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            if (searchTerm === '') {
+                applyFilters();
+                return;
+            }
+            const filteredCourses = coursesData.filter(course =>
+                course.title.toLowerCase().includes(searchTerm) ||
+                course.instructor.toLowerCase().includes(searchTerm) ||
+                course.description.toLowerCase().includes(searchTerm) ||
+                course.topics.some(topic => topic.toLowerCase().includes(searchTerm))
+            );
+            displayCourses(filteredCourses);
+        });
+        // عرض تفاصيل الكورس
+        function showCourseDetails(course) {
+            currentCourse = course;
+            const levelText = {
+                'beginner': 'مبتدئ',
+                'intermediate': 'متوسط',
+                'advanced': 'متقدم'
+            };
+            const subjectText = {
+                'physics': 'الفيزياء',
+                'integrated': 'العلوم المتكاملة'
+            };
+            document.getElementById('modalImage').src = course.image;
+            document.getElementById('modalTitle').textContent = course.title;
+            document.getElementById('modalSubject').textContent = subjectText[course.subject];
+            document.getElementById('modalDuration').textContent = course.duration;
+            document.getElementById('modalLevel').textContent = levelText[course.level];
+            document.getElementById('modalRating').innerHTML = `<i class="fas fa-star ml-1"></i>${course.rating}`;
+            document.getElementById('modalDescription').textContent = course.description;
+            const topicsGrid = document.getElementById('modalTopics');
+            topicsGrid.innerHTML = '';
+            course.topics.forEach(topic => {
+                const topicItem = document.createElement('div');
+                topicItem.className = 'topic-item';
+                topicItem.innerHTML = `
+                            <i class="fas fa-check-circle"></i>
+                            <span>${topic}</span>
+                        `;
+                topicsGrid.appendChild(topicItem);
+            });
+            document.getElementById('courseModal').style.display = 'flex';
+        }
+        // إغلاق نافذة تفاصيل الكورس
+        function closeCourseModal() {
+            document.getElementById('courseModal').style.display = 'none';
+        }
+        // بدء الكورس من النافذة المنبثقة
+        function startCourseFromModal() {
+            closeCourseModal();
+            if (currentCourse) {
+                startCourse(currentCourse.id);
+            }
+        }
+        // بدء مشاهدة الكورس
+        function startCourse(courseId) {
+            const course = coursesData.find(c => c.id === courseId);
+            if (course && course.link) {
+                window.open(course.link, '_blank');
+            }
+        }
+        // تبديل الوضع المظلم/المضيء
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const themeIcon = document.getElementById('themeIconHeader');
+            if (document.body.classList.contains('light-mode')) {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('themeIconHeader').classList.remove('fa-sun');
+                document.getElementById('themeIconHeader').classList.add('fa-moon');
+            }
+            // عرض جميع الكورسات افتراضياً
+            displayCourses(coursesData);
+            // إظهار القائمة الجانبية في الشاشات الكبيرة
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.add('active');
+                document.getElementById('mainContent').classList.add('sidebar-open');
+            }
+        });
+        // معالجة تغيير حجم الشاشة
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                document.getElementById('sidebar').classList.add('active');
+                document.getElementById('mainContent').classList.add('sidebar-open');
+            } else {
+                document.getElementById('sidebar').classList.remove('active');
+                document.getElementById('mainContent').classList.remove('sidebar-open');
+            }
+        });
+        // إغلاق النافذة المنبثقة عند النقر خارجها
+        document.getElementById('courseModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeCourseModal();
+            }
+        });
+
+        // وظائف الهيدر
+        // زر PRO
+        const proButton = document.getElementById('proButton');
+        if (proButton) {
+            proButton.addEventListener('click', () => {
+                // يمكن إضافة modal PRO هنا
+                alert('ميزة PRO قريباً!');
+            });
+        }
+
+        // زر الإشعارات
+        const notificationBtn = document.querySelector('.notification-btn');
+        if (notificationBtn) {
+            notificationBtn.addEventListener('click', () => {
+                window.location.href = '../صفحة الإشعارات/index.html';
+            });
+        }
+
+        // قسم المستخدم - الانتقال للبروفايل
+        const userSection = document.querySelector('.user-section');
+        if (userSection) {
+            userSection.addEventListener('click', () => {
+                window.location.href = '../صفحة البروفايل/index.html';
+            });
+        }
+
+        // زر إعادة التعيين
+        const resetBtn = document.querySelector('.control-btn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                if (confirm('هل تريد إعادة تعيين جميع الإعدادات؟')) {
+                    location.reload();
+                }
+            });
+        }
+    </script>
+
+    <script>
+        // انتظر حتى يتم تحميل كل عناصر الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. اقرأ بيانات المستخدم من الذاكرة المحلية
+            const userInfoString = localStorage.getItem('user_info');
+
+            // 2. تأكد من وجود بيانات
+            if (userInfoString) {
+                const userInfo = JSON.parse(userInfoString);
+                
+                // Supabase يخزن البيانات الإضافية مثل الاسم داخل user_metadata
+                const userMetadata = userInfo.user_metadata;
+
+                // 3. قم بتكوين الاسم الكامل
+                // استخدم الاسم الأول والأخير إذا كانا موجودين، وإلا استخدم البريد الإلكتروني
+                const displayName = (userMetadata.first_name && userMetadata.last_name) 
+                    ? `${userMetadata.first_name} ${userMetadata.last_name}` 
+                    : userInfo.email;
+
+                // 4. ابحث عن العناصر في الصفحة وقم بتحديثها
+                const headerUserNameElement = document.getElementById('header-user-name');
+
+                if (headerUserNameElement) {
+                    headerUserNameElement.textContent = displayName;
+                }
+
+                console.log('تم تحديث كورسات الخطة التعليمية باسم:', displayName);
+            } else {
+                // في حالة عدم وجود بيانات مستخدم (ربما دخل الصفحة مباشرة)
+                console.log('لا يوجد مستخدم مسجل دخوله.');
+                // يمكننا لاحقاً إضافة كود هنا ليعيده إلى صفحة تسجيل الدخول
+                // window.location.href = '../تسجيل-دخول/index.html';
+            }
+        });
+    </script>
+</body>
+</html>
