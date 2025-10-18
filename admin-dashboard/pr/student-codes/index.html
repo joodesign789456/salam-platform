@@ -802,24 +802,11 @@
         // Fetch students from Supabase
         async function fetchStudents() {
             try {
-                // الخطوة 1: الحصول على المستخدم الحالي
-                const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-
-                // الخطوة 2: التحقق من وجود مستخدم
-                if (userError || !user) {
-                    console.error('Error getting current user:', userError);
-                    showErrorMessage('لا يمكن تحديد المدرس الحالي. يرجى تسجيل الدخول مرة أخرى.');
-                    return;
-                }
-
-                const teacherId = user.id;
-
-                // الخطوة 3: تعديل الطلب لإضافة فلترة بـ teacher_id
+                // نختار فقط المستخدمين الذين دورهم "طالب"
                 const { data, error } = await supabaseClient
                     .from('profiles')
                     .select('id, full_name')
                     .eq('role', 'student') // فلترة لجلب الطلاب فقط
-                    .eq('teacher_id', teacherId) // <<<--- هذا هو السطر الجديد والمهم
                     .order('full_name', { ascending: true });
 
                 if (error) {
@@ -830,14 +817,6 @@
 
                 allStudents = data || [];
                 populateStudentSelect();
-                
-                // رسالة توضيحية بعد جلب الطلاب
-                if (allStudents.length > 0) {
-                    showSuccessMessage(`تم تحميل ${allStudents.length} طالب بنجاح.`);
-                } else {
-                    showInfoMessage('لا يوجد طلاب مرتبطين بحسابك حالياً.');
-                }
-
             } catch (error) {
                 console.error('Catch Error fetching students:', error);
                 showErrorMessage('حدث خطأ غير متوقع أثناء جلب الطلاب.');

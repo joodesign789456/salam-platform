@@ -214,24 +214,13 @@ class CourseCreator {
         submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
 
         try {
-            // الحصول على بيانات المستخدم الحالي (المدرس)
-            const { data: { user }, error: userError } = await this.supabaseClient.auth.getUser();
-
-            // التحقق من وجود المستخدم
-            if (userError || !user) {
-                console.error('Error getting current user:', userError);
-                this.showNotification('لا يمكن تحديد المدرس الحالي. يرجى تسجيل الدخول مرة أخرى.', 'error');
-                return;
-            }
-
             // Get form data
             const courseData = {
                 title: document.getElementById('courseTitle').value,
                 description: document.getElementById('courseDescription').value,
                 video_url: document.getElementById('courseVideoUrl').value,
                 image_url: document.getElementById('courseImageUrl').value,
-                course_type: document.getElementById('courseType').value,
-                teacher_id: user.id // إضافة معرف المدرس إلى بيانات الكورس
+                course_type: document.getElementById('courseType').value
             };
 
             // Validate required fields

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار البطاقات - FREE & Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a; /* لون خلفية داكن وبسيط للتركيز على العناصر */
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .test-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .test-title {
+            color: #e2e8f0;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .badge-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem; /* زدنا المسافة شوية */
+            align-items: center;
+        }
+
+        /* ================================================= */
+        /* === التصميم الفاخر والزجاجي للروابط (الأساس) === */
+        /* ================================================= */
+        .luxury-link {
+            --glow-color: hsl(260, 100%, 80%); /* لون الوهج الافتراضي */
+
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            padding: 1.25rem 1.5rem;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; /* زوايا أكثر دائرية */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            overflow: hidden; /* مهم لتأثير اللمعان */
+        }
+
+            /* تأثير اللمعان المتحرك */
+            .luxury-link::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -150%;
+                width: 70%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+                transform: skewX(-30deg);
+                transition: left 1s cubic-bezier(0.23, 1, 0.32, 1);
+            }
+
+            .luxury-link:hover::before {
+                left: 150%;
+            }
+
+            .luxury-link:hover {
+                transform: translateY(-5px) scale(1.02);
+                box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 40px var(--glow-color); /* تأثير الوهج عند الـ hover */
+                border-color: var(--glow-color);
+            }
+
+            .luxury-link .badge-text {
+                color: #e2e8f0;
+                font-size: 1.1rem;
+                font-weight: 500;
+                transition: color 0.3s ease;
+            }
+
+            .luxury-link .badge-icon {
+                font-size: 1.5rem;
+                transition: color 0.3s ease;
+            }
+
+        /* --- تصميم شارة PREMIUM --- */
+        .premium-badge {
+            --glow-color: rgba(192, 132, 252, 0.5); /* بنفسجي مضيء */
+        }
+
+            .premium-badge .badge-icon {
+                color: #c084fc; /* بنفسجي */
+            }
+
+            .premium-badge:hover .badge-icon,
+            .premium-badge:hover .badge-text {
+                color: #ddd6fe;
+            }
+
+            .premium-badge .badge-label {
+                background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(124, 58, 237, 0.25));
+                color: #ddd6fe;
+                padding: 0.4rem 1rem;
+                border-radius: 999px;
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 1px;
+                border: 1px solid rgba(196, 181, 253, 0.5);
+                margin-left: auto;
+                text-shadow: 0 0 8px rgba(196, 181, 253, 0.5);
+            }
+
+        /* --- تصميم شارة FREE --- */
+        .free-badge {
+            --glow-color: rgba(52, 211, 153, 0.5); /* أخضر مضيء */
+        }
+
+            .free-badge .badge-icon {
+                color: #34d399; /* أخضر */
+            }
+
+            .free-badge:hover .badge-icon,
+            .free-badge:hover .badge-text {
+                color: #a7f3d0;
+            }
+
+            .free-badge .badge-label {
+                background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 95, 70, 0.25));
+                color: #6ee7b7;
+                padding: 0.4rem 1rem;
+                border-radius: 999px;
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 1px;
+                border: 1px solid rgba(52, 211, 153, 0.5);
+                margin-left: auto;
+                text-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
+            }
+    </style>
+</head>
+<body>
+
+    <div class="test-container">
+        <h1 class="test-title">الكورسات</h1>
+
+        <div class="badge-section">
+
+            <a href="#" class="luxury-link free-badge">
+                <i class="fas fa-book-open badge-icon"></i>
+                <span class="badge-text">الكورسات المجانية</span>
+                <span class="badge-label">FREE</span>
+            </a>
+
+            <a href="#" class="luxury-link premium-badge">
+                <i class="fas fa-gem badge-icon"></i>
+                <span class="badge-text">الكورسات المدفوعة</span>
+                <span class="badge-label">PREMIUM</span>
+            </a>
+
+        </div>
+    </div>
+
+</body>
+</html>
