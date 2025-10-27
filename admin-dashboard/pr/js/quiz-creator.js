@@ -13,14 +13,12 @@ class QuizCreator {
 
     // Setup Supabase connection
     setupSupabase() {
-        // Check if Supabase is available
-        if (typeof supabase !== 'undefined') {
-            const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
-            const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
-            this.supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
-            console.log('✅ Supabase connected successfully');
+        // Use the globally available supabaseClient
+        if (window.supabaseClient) {
+            this.supabaseClient = window.supabaseClient;
+            console.log('✅ Quiz Creator is using the global Supabase client.');
         } else {
-            console.error('❌ Supabase is not loaded');
+            console.error('❌ Global Supabase client not found. Make sure supabase-client.js is loaded first.');
         }
     }
 

@@ -125,8 +125,6 @@
         }
         /* حاوية الهيدر */
         .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
             padding: 0 var(--spacing-base);
             width: 100%;
             display: flex;
@@ -629,6 +627,92 @@
             background: rgba(59, 130, 246, 0.05);
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
         }
+        body.light-mode .option.selected {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        /* تحسين تنسيق القائمة المنسدلة */
+        select.form-input {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: left 1rem center;
+            background-size: 1rem;
+            padding-left: 3rem;
+        }
+
+        body.dark-mode select.form-input {
+            background-color: #1e293b;
+            color: #ffffff;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        body.light-mode select.form-input {
+            background-color: #f8fafc;
+            color: #334155;
+            border-color: rgba(59, 130, 246, 0.1);
+        }
+
+        select.form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+
+        body.dark-mode select.form-input:focus {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        body.light-mode select.form-input:focus {
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        select.form-input option {
+            padding: 0.5rem;
+        }
+
+        body.dark-mode select.form-input option {
+            background-color: #1e293b;
+            color: #ffffff;
+        }
+
+        body.light-mode select.form-input option {
+            background-color: #ffffff;
+            color: #334155;
+        }
+        
+        /* إزالة التأثير الأبيض عند النقر على الخيارات */
+        select.form-input option:hover,
+        select.form-input option:focus {
+            background-color: inherit !important;
+            color: inherit !important;
+        }
+
+        body.dark-mode select.form-input option:hover,
+        body.dark-mode select.form-input option:focus {
+            background-color: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        body.light-mode select.form-input option:hover,
+        body.light-mode select.form-input option:focus {
+            background-color: #f1f5f9 !important;
+            color: #334155 !important;
+        }
+        
+        /* تحسين تنسيق الخيار المحدد */
+        select.form-input option:checked {
+            font-weight: bold;
+        }
+        
+        /* أيقونة إظهار/إخفاء كلمة المرور */
+        #togglePasswordVisibility:hover {
+            color: #60a5fa; /* Or var(--text-primary) in dark mode */
+        }
+        body.light-mode #togglePasswordVisibility:hover {
+             color: #3b82f6;
+        }
         /* حقول متعددة */
         .form-row {
             display: grid;
@@ -1067,10 +1151,6 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .menu-toggle {
-                display: block;
-            }
-
             .header {
                 padding: var(--spacing-base) 0;
             }
@@ -1092,12 +1172,9 @@
         }
 
         @media (max-width: 480px) {
-            .tabs {
-                flex-direction: column;
-            }
-
             .tab {
                 padding: var(--spacing-base);
+                flex: 1;
             }
 
             .stage-icon {
@@ -1110,6 +1187,16 @@
 
             .options {
                 grid-template-columns: 1fr;
+            }
+            
+            /* إخفاء زر "إنشاء حساب" من التابات */
+            #signupTabButton {
+                display: none;
+            }
+            
+            /* إظهار رابط "إنشاء حساب" البديل في الأسفل */
+            #mobileSignupLink {
+                display: block !important; /* نستخدم !important لضمان الظهور */
             }
         }
         /* تأثيرات إضافية للموبايل */
@@ -1164,10 +1251,6 @@
                     </div>
                 </div>
             </div>
-
-            <button class="menu-toggle" onclick="toggleMobileMenu()">
-                <i class="fas fa-bars"></i>
-            </button>
         </div>
     </header>
 
@@ -1178,7 +1261,7 @@
                     <i class="fas fa-sign-in-alt"></i>
                     تسجيل الدخول
                 </div>
-                <div class="tab" onclick="switchTab('signup')">
+                <div class="tab" onclick="switchTab('signup')" id="signupTabButton">
                     <i class="fas fa-user-plus"></i>
                     إنشاء حساب جديد
                 </div>
@@ -1209,14 +1292,21 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">كلمة المرور</label>
-                            <input type="password"
-                                   class="form-input"
-                                   placeholder="أدخل كلمة المرور"
-                                   required>
+                            <div style="position: relative;"> 
+                                <input type="password"
+                                       id="signinPassword"  
+                                       class="form-input"
+                                       placeholder="أدخل كلمة المرور"
+                                       required
+                                       style="padding-left: 2.5rem;"> 
+                                <i id="togglePasswordVisibility" 
+                                   class="fas fa-eye-slash" 
+                                   style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-secondary);"></i>
+                            </div>
                         </div>
                         <div class="flex justify-between items-center mb-6" style="margin-bottom: var(--spacing-lg);">
                             <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" style="width: clamp(1rem, 2.5vw, 1.25rem); height: clamp(1rem, 2.5vw, 1.25rem);">
+                                <input type="checkbox" id="rememberMeCheckbox" style="width: clamp(1rem, 2.5vw, 1.25rem); height: clamp(1rem, 2.5vw, 1.25rem);">
                                 <span>تذكرني</span>
                             </label>
                             <a href="#" class="link">نسيت كلمة المرور؟</a>
@@ -1241,6 +1331,12 @@
                                 <i class="fab fa-twitter"></i>
                             </button>
                         </div>
+                    </div>
+                    <div class="text-center" id="mobileSignupLink" style="margin-top: 1.5rem; display: none;">
+                        <span style="color: var(--text-secondary);">ألا تملك حساب؟</span>
+                        <a href="#" class="link" onclick="switchTabAndPreventDefault(event, 'signup')">
+                            إنشاء حساب جديد
+                        </a>
                     </div>
                 </div>
                 <div id="signup" class="tab-pane">
@@ -1285,8 +1381,7 @@
                             <input type="text"
                                    id="signupUsername"
                                    class="form-input"
-                                   placeholder="أدخل اسم المستخدم"
-                                   required>
+                                   placeholder="أدخل اسم المستخدم">
                         </div>
                         <div class="form-group">
                             <label class="form-label">رقم الهاتف</label>
@@ -1301,6 +1396,15 @@
                                    class="form-input"
                                    placeholder="رقم ولي الأمر (اختياري)">
                         </div>
+                        <!-- ===== START: الحقل الجديد لاختيار المدرس ===== -->
+                        <div class="form-group">
+                            <label class="form-label">اختر المدرس الخاص بك</label>
+                            <select id="teacherSelect" class="form-input" required>
+                                <option value="" disabled selected>جاري تحميل قائمة المدرسين...</option>
+                                <!-- سيتم ملء الخيارات هنا باستخدام JavaScript -->
+                            </select>
+                        </div>
+                        <!-- ===== END: الحقل الجديد لاختيار المدرس ===== -->
                         <div class="form-row">
                             <div class="form-group">
                                 <label class="form-label">كلمة المرور</label>
@@ -1450,11 +1554,6 @@
             setTimeout(() => {
                 systemMessage.classList.remove('show');
             }, 3000);
-        }
-        // تبديل القائمة للموبايل
-        function toggleMobileMenu() {
-            // يمكن إضافة قائمة جانبية للموبايل هنا
-            showSystemMessage('قائمة الموبايل قيد التطوير', 'success');
         }
         // إنشاء جسيمات متطايرة
         function createParticles(x, y, color) {
@@ -1637,13 +1736,26 @@
             if (!userRole) {
                 console.error('User role not found in JWT metadata');
                 alert('حدث خطأ: لم يتم تحديد صلاحيات المستخدم بشكل صحيح.');
-                // إعادة تعيين حالة الزر للسماح بالمحاولة مرة أخرى
+                // إعادة تعيز حالة الزر للسماح بالمحاولة مرة أخرى
                 submitBtn.innerHTML = 'تسجيل الدخول';
                 submitBtn.disabled = false;
                 // قم بتسجيل خروج المستخدم لأنه لا يمتلك صلاحية
                 await supabaseClient.auth.signOut(); 
                 return;
             }
+
+            // ===== START: حفظ بيانات الدخول إذا تم تحديد "تذكرني" =====
+            const rememberMeCheckbox = document.getElementById('rememberMeCheckbox');
+            const loginValue = email; // 'email' هو المتغير اللي فيه قيمة حقل الدخول حالياً
+
+            if (rememberMeCheckbox.checked) {
+                localStorage.setItem('rememberedLogin', loginValue);
+                console.log('Login remembered:', loginValue); 
+            } else {
+                localStorage.removeItem('rememberedLogin');
+                console.log('Login not remembered.');
+            }
+            // ===== END: حفظ بيانات الدخول إذا تم تحديد "تذكرني" =====
 
             // 3. التخزين والتوجيه بناءً على الدور الذي وجدناه
             localStorage.setItem('user_info', JSON.stringify(data.user));
@@ -1679,6 +1791,16 @@
             const passwordInputs = form.querySelectorAll('input[type="password"]');
             const password = passwordInputs[0]?.value || '';
             const passwordConfirm = passwordInputs[1]?.value || '';
+            
+            // ===== START: الحصول على المدرس المحدد =====
+            const selectedTeacherId = document.getElementById('teacherSelect').value;
+            
+            // التحقق من أن الطالب قد اختار مدرساً
+            if (!selectedTeacherId) {
+                showSystemMessage('يرجى اختيار المدرس الخاص بك!', 'error');
+                return;
+            }
+            // ===== END: الحصول على المدرس المحدد =====
             
             // التحقق من تطابق كلمتي المرور
             if (password !== passwordConfirm) {
@@ -1717,6 +1839,7 @@
 
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i>جاري إنشاء الحساب...';
 
+            // ===== START: تعديل كائن options.data ليحتوي على teacher_id =====
             const { data, error } = await supabaseClient.auth.signUp({
                 email: email,
                 password: password,
@@ -1725,10 +1848,12 @@
                         first_name: firstName,
                         last_name: lastName,
                         phone: phone,
-                        role: 'student' // تعيين دور الطالب تلقائياً
+                        role: 'student', // تعيين دور الطالب تلقائياً
+                        teacher_id: selectedTeacherId // إضافة معرف المدرس المحدد
                     }
                 }
             });
+            // ===== END: تعديل كائن options.data =====
 
             if (error) {
                 showSystemMessage(`خطأ: ${error.message}`, 'error');
@@ -1742,9 +1867,6 @@
             submitBtn.disabled = false;
         }
 
-        // إزالة المستمع القديم ووضع الجديد
-        const signupForm = document.getElementById('signupForm');
-        signupForm.addEventListener('submit', handleSignUp);
         // تهيئة الألوان الأولية
         document.addEventListener('DOMContentLoaded', function () {
             if (body.classList.contains('dark-mode')) {
@@ -1752,11 +1874,114 @@
             } else {
                 updateIconsForLightMode();
             }
+            fetchTeachers(); // <<<--- أضف هذا السطر هنا
+            
+            // ===== استعادة بيانات الدخول المحفوظة =====
+            const rememberedLogin = localStorage.getItem('rememberedLogin');
+            const loginInput = document.getElementById('loginInput'); 
+            const rememberMeCheckbox = document.getElementById('rememberMeCheckbox');
+
+            if (rememberedLogin && loginInput && rememberMeCheckbox) {
+                loginInput.value = rememberedLogin;
+                rememberMeCheckbox.checked = true;
+                 console.log('Login restored:', rememberedLogin);
+
+                 // تحديث نوع الحقل بناءً على القيمة (هل هي إيميل أم اسم مستخدم)
+                 const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rememberedLogin);
+                 const emailOption = document.querySelector('.login-option[onclick*="email"]');
+                 const usernameOption = document.querySelector('.login-option[onclick*="username"]');
+                 const loginLabel = document.getElementById('loginLabel');
+
+                 if(isEmail && emailOption && usernameOption && loginLabel) {
+                     selectLoginOption(emailOption, 'email'); // استدعاء دالتك لتحديد خيار الإيميل
+                 } else if (!isEmail && usernameOption && emailOption && loginLabel) {
+                     selectLoginOption(usernameOption, 'username'); // استدعاء دالتك لتحديد خيار اسم المستخدم
+                 }
+            }
+            // ===== نهاية استعادة بيانات الدخول =====
         });
         // تحسين الأداء للموبايل
         if ('ontouchstart' in window) {
             document.addEventListener('touchstart', function () { }, { passive: true });
         }
+
+        // ===== START: دالة جديدة لجلب المدرسين =====
+        async function fetchTeachers() {
+            const teacherSelect = document.getElementById('teacherSelect');
+
+            if (!supabaseClient) {
+                teacherSelect.innerHTML = '<option value="">خطأ في الاتصال بقاعدة البيانات</option>';
+                return;
+            }
+
+            // ملاحظة: نحن نفترض أن دور المدرسين هو 'admin' كما في قاعدة بياناتك الحالية
+            // لو غيرته إلى 'teacher' عدّل السطر التالي
+            const { data: teachers, error } = await supabaseClient
+                .from('profiles')
+                .select('id, full_name')
+                .eq('role', 'admin'); // أو 'teacher' لو قمت بتغييره
+
+            if (error) {
+                console.error('Error fetching teachers:', error);
+                teacherSelect.innerHTML = '<option value="">لا يمكن تحميل المدرسين حالياً</option>';
+                return;
+            }
+
+            if (teachers && teachers.length > 0) {
+                teacherSelect.innerHTML = '<option value="" disabled selected>-- اختر المدرس --</option>';
+                teachers.forEach(teacher => {
+                    const option = document.createElement('option');
+                    option.value = teacher.id;
+                    option.textContent = teacher.full_name;
+                    teacherSelect.appendChild(option);
+                });
+            } else {
+                teacherSelect.innerHTML = '<option value="">لا يوجد مدرسين متاحين</option>';
+            }
+        }
+        // ===== END: دالة جديدة لجلب المدرسين =====
+
+        // إزالة المستمع القديم ووضع الجديد
+        const signupForm = document.getElementById('signupForm');
+        signupForm.addEventListener('submit', handleSignUp);
+
+        // ===== START: دالة جديدة أضفها =====
+        function switchTabAndPreventDefault(event, tabName) {
+            event.preventDefault();
+        
+            // نبحث عن زر التاب المستهدف
+            let targetTab;
+            if (tabName === 'signup') {
+                targetTab = document.getElementById('signupTabButton');
+            } else {
+                // يمكنك إضافة منطق لباقي التابات لو احتجت
+                targetTab = document.querySelector('.tab[onclick*="' + tabName + '"]');
+            }
+        
+            // ننفذ النقر برمجياً لضمان تحديث الكلاس 'active'
+            if (targetTab) {
+                targetTab.click();
+            }
+        }
+        // ===== END: دالة جديدة أضفها =====
+
+        // ===== تبديل رؤية كلمة المرور (تسجيل الدخول) =====
+        const togglePassword = document.getElementById('togglePasswordVisibility');
+        const passwordInput = document.getElementById('signinPassword');
+
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function () {
+                // تبديل نوع الحقل
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+
+                // تبديل أيقونة العين
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+        // ===== نهاية تبديل رؤية كلمة المرور =====
+
     </script>
 </body>
 </html>

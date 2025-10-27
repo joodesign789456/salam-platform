@@ -113,23 +113,15 @@
         /* === 2. الهيدر === */
         .luxury-header {
             height: var(--header-height);
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1000;
-            overflow: hidden;
+            z-index: 1010;
             transition: all var(--transition-speed) ease;
         }
 
         body.light-mode .luxury-header {
-            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
-            border-bottom: 1px solid var(--border);
-            box-shadow: 0 4px 20px var(--shadow);
         }
 
         .header-content {
@@ -377,9 +369,560 @@
         }
 
             body.light-mode .pro-button:hover {
-                box-shadow: 0 6px 25px var(--shadow);
+                background: linear-gradient(135deg, var(--accent-light), var(--accent));
+                color: var(--primary);
+                box-shadow: 0 6px 20px var(--shadow);
             }
 
+        /* === 3. القائمة الجانبية === */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 999;
+            transition: all var(--transition-speed) ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        body.light-mode .sidebar {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border-right: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        /* القائمة الرئيسية */
+        .main-menu {
+            margin-bottom: 3rem;
+        }
+
+        .main-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #f8fafc;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .main-menu-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #FFED4E;
+        }
+
+        body.light-mode .main-menu-item {
+            color: #2a2a2a; /* لون النص في الوضع المضيء */
+        }
+
+        body.light-mode .main-menu-item:hover {
+            background: rgba(95, 15, 64, 0.1);
+            color: var(--accent-light);
+        }
+
+        /* القائمة الفرعية */
+        .submenu {
+            margin-top: 0.5rem;
+            padding-left: 1.5rem;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            color: #f8fafc;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .submenu-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #FFED4E;
+        }
+
+        body.light-mode .submenu-item {
+            color: #2a2a2a; /* لون النص في الوضع المضيء */
+        }
+
+        body.light-mode .submenu-item:hover {
+            background: rgba(95, 15, 64, 0.1);
+            color: var(--accent-light);
+        }
+
+        /* === 4. الأوراق وال بطاقات === */
+        .sheet {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .sheet {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .card {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        /* === 5. النموذج (Form) === */
+        .form-container {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .form-container {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-light);
+            box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.25);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-submit {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            color: #f8fafc;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .form-submit:hover {
+            background-color: var(--accent-light);
+        }
+
+        body.light-mode .form-submit {
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        body.light-mode .form-submit:hover {
+            background-color: var(--accent-light);
+            color: var(--primary);
+        }
+
+        /* === 6. الرسائل والتنبيهات === */
+        .alert {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .alert.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .alert.info {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--info);
+        }
+
+        .alert.danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .alert.closeable .close-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 0.75rem;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .alert.closeable .close-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* === 7. التدابير التفاعلية (Interactive Components) === */
+        .button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            color: #f8fafc;
+            background-color: var(--accent);
+            border: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: var(--accent-light);
+        }
+
+        body.light-mode .button {
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        body.light-mode .button:hover {
+            background-color: var(--accent-light);
+            color: var(--primary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 3.5rem;
+            height: 1.8rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            top: 0.2rem;
+            left: 0.2rem;
+            width: 1.4rem;
+            height: 1.4rem;
+            background-color: #f8fafc;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.checked {
+            background-color: var(--accent-light);
+        }
+
+        .toggle-switch.checked::before {
+            left: calc(100% - 0.2rem - 1.4rem);
+        }
+
+        /* === 8. جداول البيانات === */
+        .data-table {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            border-radius: var(--card-radius);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .data-table {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .data-table thead th {
+            padding: 1rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table tbody tr:nth-child(odd) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .data-table tbody td {
+            padding: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* === 9. الفوتر === */
+        .luxury-footer {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.99) 50%, rgba(45, 53, 97, 0.98) 100%);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0 2rem;
+            margin-top: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .luxury-footer {
+            background: #f9f6f1;
+            border-top: 3px solid transparent;
+            border-image: linear-gradient(to left, var(--accent-light), var(--accent)) 1;
+            box-shadow: 0 -10px 30px -15px var(--shadow);
+        }
+
+        /* === 1. إصلاح الهيدر === */
+
+        /* حاوية الخلفية الجديدة (هتاخد الخصائص القديمة) */
+        .header-background-container {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden; /* <--- بنحبس الضوء هنا */
+            /* الخصائص المنقولة من .luxury-header */
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+            transition: all var(--transition-speed) ease;
+        }
+
+        /* الوضع المضيء للحاوية الجديدة */
+        body.light-mode .header-background-container {
+            background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(253, 251, 247, 0.9) 100%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        /* === 2. تنسيقات القائمة المنسدلة (من غير بلور) === */
+        .user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: auto;
+            background: #1e2749; /* لون صلب (Solid) */
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            /* تم حذف 'backdrop-filter' من هنا */
+            z-index: 1011;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            margin-top: 1.5rem;
+        }
+
+        [dir="rtl"] .user-dropdown {
+            right: 0;
+            left: auto;
+        }
+
+        body.light-mode .user-dropdown {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-dropdown.user-dropdown-show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .page-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .page-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #f8fafc;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #FFED4E;
+        }
+
+        body.light-mode .dropdown-item {
+            color: #2a2a2a; /* لون النص في الوضع المضيء */
+        }
+
+        body.light-mode .dropdown-item:hover {
+            background: rgba(95, 15, 64, 0.1);
+            color: var(--accent-light);
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0.5rem 0;
+        }
+
+        body.light-mode .dropdown-divider {
+            background: var(--border);
+        }
+
+        /* === 2. الهيدر === */
+        .luxury-header {
+            height: var(--header-height);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1010;
+            transition: all var(--transition-speed) ease;
+        }
+
+        body.light-mode .luxury-header {
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            padding: 0.5rem 1.5rem; /* ضبط الـ Padding ليكون مسافة أمان صغيرة فقط */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* تحديث قواعد الهيدر في الوضع المضيء */
+        body.light-mode .luxury-header {
+        }
+
+        /* تحديث قواعد ::before */
+        .header-background-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 10% 20%, rgba(255, 215, 0, 0.1) 0%, transparent 20%),
+                        radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 20%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        body.light-mode .header-background-container::before {
+            background: radial-gradient(circle at 10% 20%, rgba(95, 15, 64, 0.1) 0%, transparent 20%),
+                        radial-gradient(circle at 90% 80%, rgba(95, 15, 64, 0.05) 0%, transparent 20%);
+        }
+
+        /* تعديلات على قواعد الهيدر القديمة */
+        .luxury-header .header-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* إزالة القواعد المعطوبة */
+        
         .pro-crown {
             animation: crown-float 2s ease-in-out infinite;
         }
@@ -3020,8 +3563,10 @@
     </style>
 </head>
 <body class="dark-mode">
+    <div id="pageOverlay" class="page-overlay"></div>
     <!-- الهيدر -->
     <header class="luxury-header">
+        <div class="header-background-container"></div>
         <div class="header-content">
             <div class="flex items-center gap-4">
                 <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
@@ -3061,7 +3606,7 @@
                         <span class="notification-badge" aria-hidden="true">3</span>
                     </button>
                 </div>
-                <div class="user-section">
+                <div class="user-section" onclick="toggleUserMenu(event)" style="cursor: pointer;">
                     <div class="user-info">
                         <span class="user-name" id="header-user-name"></span>
                         <span class="user-status">
@@ -3070,6 +3615,23 @@
                         </span>
                     </div>
                     <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                    <div class="user-menu">
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="../صفحة البروفايل/index.html" class="dropdown-item">
+                                <i class="fas fa-id-card"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="../تسجيل دخول/index.html" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3910,5 +4472,58 @@
             }, 250);
         }, { passive: true });
     </script>
+    
+    <script>
+        // --- دالة تشغيل القائمة المنسدلة ---
+        function toggleUserMenu(event) {
+            if (event) { event.stopPropagation(); }
+            const dropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+            if (!dropdown || !overlay) return;
+
+            const isOpening = !dropdown.classList.contains('user-dropdown-show');
+
+            if (isOpening) {
+                dropdown.classList.add('user-dropdown-show');
+                overlay.classList.add('active');
+
+                // حساب مكان القائمة (لتجنب خروجها من الشاشة)
+                setTimeout(() => {
+                    const rect = dropdown.getBoundingClientRect();
+                    const viewportWidth = window.innerWidth;
+
+                    if (rect.left < 0) {
+                        dropdown.style.left = '0px';
+                        dropdown.style.right = 'auto';
+                    } else if (rect.right > viewportWidth) {
+                        dropdown.style.right = '0px';
+                        dropdown.style.left = 'auto';
+                    }
+                }, 0);
+            } else {
+                dropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // --- إغلاق القائمة عند الضغط في أي مكان آخر ---
+        document.addEventListener('click', function (event) {
+            const userProfile = document.querySelector('.user-section');
+            const userDropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+
+            if (!userDropdown || !overlay || !userProfile) return;
+
+            const isClickInsideDropdown = userDropdown.contains(event.target);
+            const isClickInsideProfileTrigger = userProfile.contains(event.target);
+
+            if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
+                userDropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+            }
+        });
+    </script>
 </body>
+</html>
+
 </html>

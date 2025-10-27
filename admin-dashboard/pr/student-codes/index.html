@@ -26,6 +26,7 @@
     
     <!-- Print Libraries and Styles -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
     <link rel="stylesheet" href="../css/print-styles.css">
     
     <!-- Custom Notification Styles - Using Dashboard Style -->
@@ -224,16 +225,114 @@
             transform: scale(0.95);
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .custom-notification {
-                top: 20px;
-                right: 20px;
-                left: 20px;
-                min-width: auto;
-                max-width: none;
+        /* --- زر إرسال الإشعار الأنيميشن --- */
+        .btn-send-notification {
+            background: var(--gradient-info); /* تدرج لوني أزرق للإشعار */
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+            position: relative;
+            overflow: hidden; /* لإخفاء الأيقونة وهي بتطير */
+        }
+
+        .btn-send-notification:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+
+        .btn-send-notification i {
+            position: absolute; /* للسماح بتبديل الأيقونات */
+            transition: all 0.5s ease;
+        }
+
+        /* الأيقونة الافتراضية (الطائرة) */
+        .btn-send-notification .icon-default {
+            transform: translateX(0) rotate(0deg);
+            opacity: 1;
+            z-index: 5;
+        }
+
+        /* Lottie player for success animation */
+        .btn-send-notification .lottie-success {
+            position: absolute;
+            width: 40px; /* نفس حجم الزرار */
+            height: 40px; /* نفس حجم الزرار */
+            transform: scale(0.5);
+            opacity: 0;
+            transition: all 0.5s ease;
+            pointer-events: none; /* مهم عشان الزرار يفضل شغال */
+            z-index: 10;
+        }
+
+        /* --- حالات الأنيميشن --- */
+
+        /* 1. حالة الإرسال (يتم تفعيلها بـ JS) */
+        .btn-send-notification.sending .icon-default {
+            animation: flyAway 1s ease-in-out forwards;
+        }
+
+        /* 2. حالة تم الإرسال (يتم تفعيلها بـ JS) */
+        .btn-send-notification.sent {
+            background: var(--gradient-success); /* لون أخضر */
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-send-notification.sent .lottie-success {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .btn-send-notification.sent .icon-default {
+            opacity: 0;
+            transform: scale(0.5); /* إخفاء إضافي */
+        }
+
+
+        /* --- تعريف الأنيميشن --- */
+        @keyframes flyAway {
+            0% {
+                transform: translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(50px) translateY(-20px) rotate(45deg);
+                opacity: 0;
             }
         }
+        
+        @media (max-width: 768px) {
+            .student-codes-container {
+                padding: var(--space-4);
+            }
+            
+            .student-codes-header {
+                flex-direction: column;
+                gap: var(--space-4);
+                text-align: center;
+                padding: var(--space-4);
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+                gap: var(--space-3);
+            }
+            
+            .search-section,
+            .results-section {
+                padding: var(--space-4);
+            }
+        }
+
+        /* نظام الإشعارات المحسن - نفس التصميم الموجود في صفحة إنشاء اختبار */
     </style>
     
     <!-- Student Codes Page Specific CSS -->
@@ -589,7 +688,7 @@
                         <img src="https://i.top4top.io/p_3556runai1.jpg" alt="صورة المدير">
                     </div>
                     <div class="user-info">
-                        <span class="user-name">محمد سلام</span>
+                        <span class="user-name" id="user-profile-name">جاري التحميل...</span>
                         <span class="user-role">مدير النظام</span>
                     </div>
                     <div class="user-menu">
@@ -668,6 +767,12 @@
                                 <a href="#" class="nav-link" onclick="if(typeof navigateToCreateTest === 'function') { navigateToCreateTest(); } else { console.error('Function navigateToCreateTest not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
                                     <i class="fas fa-plus-circle nav-icon"></i>
                                     <span class="nav-text">إنشاء اختبار جديد</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../notification-animations/index.html" class="nav-link">
+                                    <i class="fas fa-bell nav-icon"></i>
+                                    <span class="nav-text">أنيميشنات الإشعارات</span>
                                 </a>
                             </li>
                         </ul>
@@ -802,11 +907,23 @@
         // Fetch students from Supabase
         async function fetchStudents() {
             try {
-                // نختار فقط المستخدمين الذين دورهم "طالب"
+                // Get current teacher's ID (which is user.id)
+                const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+                
+                if (userError || !userData?.user) {
+                    console.error('Error fetching user data:', userError);
+                    showErrorMessage('خطأ في جلب بيانات المستخدم. يرجى تسجيل الدخول مرة أخرى.');
+                    return;
+                }
+                
+                const currentTeacherId = userData.user.id;
+                
+                // نختار فقط المستخدمين الذين دورهم "طالب" والمرتبطين بالمعلم الحالي
                 const { data, error } = await supabaseClient
                     .from('profiles')
                     .select('id, full_name')
                     .eq('role', 'student') // فلترة لجلب الطلاب فقط
+                    .eq('teacher_id', currentTeacherId) // فلترة لجلب طلاب المعلم الحالي فقط
                     .order('full_name', { ascending: true });
 
                 if (error) {
@@ -849,34 +966,82 @@
             }
 
             try {
+                // Step 1: Fetch Codes Only
                 let query = supabaseClient
                     .from('student_quiz_codes')
-                    .select(`
-                        access_code,
-                        is_used,
-                        quizzes!inner(
-                            title, 
-                            quiz_type
-                        )
-                    `)
+                    .select('quiz_id, access_code, is_used')
                     .eq('student_id', studentId);
 
                 if (testType !== 'all') {
-                    query = query.eq('quizzes.quiz_type', testType);
+                    // We'll filter by test type after we get the quiz details
                 }
 
-                const { data, error } = await query;
+                const { data: codesData, error: codesError } = await query;
 
-                if (error) {
-                    console.error('Error fetching student codes:', error);
+                if (codesError) {
+                    console.error('Error fetching student codes:', codesError);
                     showErrorMessage('خطأ في جلب أكواد الطالب. تحقق من صلاحيات القراءة على جدول student_quiz_codes.');
                     return;
                 }
 
-                displayStudentCodes(data || []);
+                // Step 2: Extract unique quiz IDs
+                const uniqueQuizIds = [...new Set(codesData.map(code => code.quiz_id))];
                 
-                if (data && data.length > 0) {
-                    showSuccessMessage(`تم العثور على ${data.length} كود اختبار.`);
+                if (uniqueQuizIds.length === 0) {
+                    displayStudentCodes([], studentId); // Pass studentId here
+                    showInfoMessage('لم يتم العثور على أكواد لهذا الطالب.');
+                    return;
+                }
+
+                // Step 3: Query Quizzes
+                let quizzesQuery = supabaseClient
+                    .from('quizzes')
+                    .select('id, title, quiz_type')
+                    .in('id', uniqueQuizIds);
+
+                if (testType !== 'all') {
+                    quizzesQuery = quizzesQuery.eq('quiz_type', testType);
+                }
+
+                const { data: quizzesData, error: quizzesError } = await quizzesQuery;
+
+                if (quizzesError) {
+                    console.error('Error fetching quizzes:', quizzesError);
+                    showErrorMessage('خطأ في جلب تفاصيل الاختبارات.');
+                    return;
+                }
+
+                // Step 4: Merge Data
+                // Create a map of quiz_id to quiz details for easy lookup
+                const quizzesMap = {};
+                quizzesData.forEach(quiz => {
+                    quizzesMap[quiz.id] = quiz;
+                });
+
+                // Merge codes with quiz details
+                const mergedData = codesData
+                    .map(code => {
+                        const quiz = quizzesMap[code.quiz_id];
+                        if (quiz) {
+                            return {
+                                ...code,
+                                quizzes: quiz
+                            };
+                        }
+                        return null;
+                    })
+                    .filter(code => code !== null); // Remove codes without matching quizzes
+
+                // Apply test type filter if needed (in case some quizzes were filtered out in step 3)
+                let filteredData = mergedData;
+                if (testType !== 'all') {
+                    filteredData = mergedData.filter(code => code.quizzes.quiz_type === testType);
+                }
+
+                displayStudentCodes(filteredData, studentId); // Pass studentId here
+                
+                if (filteredData.length > 0) {
+                    showSuccessMessage(`تم العثور على ${filteredData.length} كود اختبار.`);
                 } else {
                     showInfoMessage('لم يتم العثور على أكواد لهذا الطالب.');
                 }
@@ -888,7 +1053,7 @@
         }
 
         // استبدل الدالة القديمة بهذه
-        function displayStudentCodes(codes) {
+        function displayStudentCodes(codes, studentId) { // Added studentId parameter
             const resultsSection = document.getElementById('resultsSection');
             const emptyState = document.getElementById('emptyState');
             const resultsContainer = document.getElementById('resultsContainer'); // استهداف الحاوية الجديدة
@@ -903,7 +1068,7 @@
 
             resultsSection.style.display = 'block';
             emptyState.style.display = 'none';
-            resultsContainer.innerHTML = ''; // تفريغ الحاوية قبل إضافة الجديد
+            resultsContainer.innerHTML = ''; // تفريغ الحاويةقبل إضافة الجديد
 
             // تجميع الأكواد حسب الاختبار
             const groupedByQuiz = codes.reduce((acc, code) => {
@@ -951,6 +1116,7 @@
                                     <th>كود الدخول</th>
                                     <th>الحالة</th>
                                     <th>نوع الاختبار</th>
+                                    <th>إرسال</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -966,6 +1132,19 @@
                                             <span class="test-type-badge ${quizGroup.quiz_type === 'short' ? 'short' : 'final'}">
                                                 ${quizGroup.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}
                                             </span>
+                                        </td>
+                                        <td style="text-align: center;">
+                                            <button 
+                                                class="btn-send-notification" 
+                                                aria-label="إرسال إشعار للطالب" 
+                                                onclick="sendNotification(this)"
+                                                data-student-id="${studentId}"
+                                                data-quiz-title="${quizTitle}"
+                                                data-access-code="${code.access_code}">
+
+                                                <i class="icon-default fas fa-paper-plane"></i>
+                                                <lottie-player class="lottie-success" src="data:application/json;base64,eyJ2IjoiNS4xLjciLCJmciI6MzAsImlwIjoyNSwib3AiOjY5LCJ3Ijo2MDAsImgiOjYwMCwibm0iOiJzdWNjZXNzIiwiZGRkIjowLCJhc3NldHMiOlt7ImlkIjoiY29tcF8wIiwibGF5ZXJzIjpbeyJkZGQiOjAsImluZCI6MSwidHkiOjQsIm5tIjoiTGF5ZXIgNCBPdXRsaW5lcyIsInNyIjoxLCJrcyI6eyJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjExfSwiciI6eyJhIjowLCJrIjowLCJpeCI6MTB9LCJwIjp7ImEiOjAsImsiOlsxMTUuNjgsNDY4LjY3MywwXSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlsyNi44NTksMjYuODYsMF0sIml4IjoxfSwicyI6eyJhIjowLCJrIjpbMTAwLDEwMCwxMDBdLCJpeCI6Nn19LCJhbyI6MCwic2hhcGVzIjpbeyJ0eSI6ImdyIiwiaXQiOlt7ImluZCI6MCwidHkiOiJzaCIsIml4IjoxLCJrcyI6eyJhIjowLCJrIjp7ImkiOltbMCwwXSxbMCwwXV0sIm8iOltbMCwwXSxbMCwwXV0sInYiOltbLTIwLjg1OSwyMC44Nl0sWzIwLjg1OSwtMjAuODZdXSwiYyI6ZmFsc2V9LCJpeCI6Mn0sIm5tIjoiUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5Ijoic3QiLCJjIjp7ImEiOjAsImsiOlswLDAuNzg4MDAwMDA5NTc0LDAuNTIyMDAwMDAyMzk0LDFdLCJpeCI6M30sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NH0sInciOnsiYSI6MCwiayI6MTIsIml4Ijo1fSwibGMiOjEsImxqIjoxLCJtbCI6MTAsIm5tIjoiU3Ryb2tlIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEdyYXBoaWMgLSBTdHJva2UiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0ciIsInAiOnsiYSI6MCwiayI6WzI2Ljg1OSwyNi44Nl0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwXSwiaXgiOjN9LCJyIjp7ImEiOjAsImsiOjAsIml4Ijo2fSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo3fSwic2siOnsiYSI6MCwiayI6MCwiaXgiOjR9LCJzYSI6eyJhIjowLCJrIjowLCJpeCI6NX0sIm5tIjoiVHJhbnNmb3JtIn1dLCJubSI6Ikdyb3VwIDEiLCJucCI6MiwiY2l4IjoyLCJpeCI6MSwibW4iOiJBREJFIFZlY3RvciBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InRtIiwicyI6eyJhIjowLCJrIjowLCJpeCI6MX0sImUiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0Ijo0LCJzIjpbMTAwXSwiZSI6WzBdfSx7InQiOjIyfV0sIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6MCwib3AiOjI4LCJzdCI6MCwiYm0iOjB9LHsiZGRkIjowLCJpbmQiOjIsInR5Ijo0LCJubSI6IkxheWVyIDUgT3V0bGluZXMiLCJzciI6MSwia3MiOnsibyI6eyJhIjowLCJrIjoxMDAsIml4IjoxMX0sInIiOnsiYSI6MCwiayI6MCwiaXgiOjEwfSwicCI6eyJhIjowLCJrIjpbNDY3LjgyLDExNS44MjcsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMjYuODYsMjYuODU5LDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDAsMTAwXSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJpbmQiOjAsInR5Ijoic2giLCJpeCI6MSwia3MiOnsiYSI6MCwiayI6eyJpIjpbWzAsMF0sWzAsMF1dLCJvIjpbWzAsMF0sWzAsMF1dLCJ2IjpbWy0yMC44NiwyMC44NTldLFsyMC44NiwtMjAuODU5XV0sImMiOmZhbHNlfSwiaXgiOjJ9LCJubSI6IlBhdGggMSIsIm1uIjoiQURCRSBWZWN0b3IgU2hhcGUgLSBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InN0IiwiYyI6eyJhIjowLCJrIjpbMCwwLjc4ODAwMDAwOTU3NCwwLjUyMjAwMDAwMjM5NCwxXSwiaXgiOjN9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjR9LCJ3Ijp7ImEiOjAsImsiOjEyLCJpeCI6NX0sImxjIjoxLCJsaiI6MSwibWwiOjEwLCJubSI6IlN0cm9rZSAxIiwibW4iOiJBREJFIFZlY3RvciBHcmFwaGljIC0gU3Ryb2tlIiwiaGQiOmZhbHNlfSx7InR5IjoidHIiLCJwIjp7ImEiOjAsImsiOlsyNi44NiwyNi44NTldLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzAsMF0sIml4IjoxfSwicyI6eyJhIjowLCJrIjpbMTAwLDEwMF0sIml4IjozfSwiciI6eyJhIjowLCJrIjowLCJpeCI6Nn0sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6N30sInNrIjp7ImEiOjAsImsiOjAsIml4Ijo0fSwic2EiOnsiYSI6MCwiayI6MCwiaXgiOjV9LCJubSI6IlRyYW5zZm9ybSJ9XSwibm0iOiJHcm91cCAxIiwibnAiOjIsImNpeCI6MiwiaXgiOjEsIm1uIjoiQURCRSBWZWN0b3IgR3JvdXAiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0bSIsInMiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0Ijo0LCJzIjpbMF0sImUiOlsxMDBdfSx7InQiOjIyfV0sIml4IjoxfSwiZSI6eyJhIjowLCJrIjoxMDAsIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6MCwib3AiOjI4LCJzdCI6MCwiYm0iOjB9LHsiZGRkIjowLCJpbmQiOjMsInR5Ijo0LCJubSI6IkxheWVyIDYgT3V0bGluZXMiLCJzciI6MSwia3MiOnsibyI6eyJhIjowLCJrIjoxMDAsIml4IjoxMX0sInIiOnsiYSI6MCwiayI6MCwiaXgiOjEwfSwicCI6eyJhIjowLCJrIjpbMTE1LjMyNywxMTYuMTgsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMjYuODU5LDI2Ljg1OSwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwLDEwMF0sIml4Ijo2fX0sImFvIjowLCJzaGFwZXMiOlt7InR5IjoiZ3IiLCJpdCI6W3siaW5kIjowLCJ0eSI6InNoIiwiaXgiOjEsImtzIjp7ImEiOjAsImsiOnsiaSI6W1swLDBdLFswLDBdXSwibyI6W1swLDBdLFswLDBdXSwidiI6W1stMjAuODU5LC0yMC44Nl0sWzIwLjg1OSwyMC44Nl1dLCJjIjpmYWxzZX0sIml4IjoyfSwibm0iOiJQYXRoIDEiLCJtbiI6IkFEQkUgVmVjdG9yIFNoYXBlIC0gR3JvdXAiLCJoZCI6ZmFsc2V9LHsidHkiOiJzdCIsImMiOnsiYSI6MCwiayI6WzAsMC43ODgwMDAwMDk1NzQsMC41MjIwMDAwMDIzOTQsMV0sIml4IjozfSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo0fSwidyI6eyJhIjowLCJrIjoxMiwiaXgiOjV9LCJsYyI6MSwibGoiOjEsIm1sIjoxMCwibm0iOiJTdHJva2UgMSIsIm1uIjoiQURCRSBWZWN0b3IgR3JhcGhpYyAtIFN0cm9rZSIsImhkIjpmYWxzZX0seyJ0eSI6InRyIiwicCI6eyJhIjowLCJrIjpbMjYuODU5LDI2Ljg2XSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDBdLCJpeCI6M30sInIiOnsiYSI6MCwiayI6MCwiaXgiOjZ9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjd9LCJzayI6eyJhIjowLCJrIjowLCJpeCI6NH0sInNhIjp7ImEiOjAsImsiOjAsIml4Ijo1fSwibm0iOiJUcmFuc2Zvcm0ifV0sIm5tIjoiR3JvdXAgMSIsIm5wIjoyLCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5IjoidG0iLCJzIjp7ImEiOjAsImsiOjAsIml4IjoxfSwiZSI6eyJhIjoxLCJrIjpbeyJpIjp7IngiOlswXSwieSI6WzFdfSwibyI6eyJ4IjpbMC4zMzNdLCJ5IjpbMF19LCJuIjpbIjBfMV8wcDMzM18wIl0sInQiOjQsInMiOlsxMDBdLCJlIjpbMF19LHsidCI6MjJ9XSwiaXgiOjJ9LCJvIjp7ImEiOjAsImsiOjAsIml4IjozfSwibSI6MSwiaXgiOjIsIm5tIjoiVHJpbSBQYXRocyAxIiwibW4iOiJBREJFIFZlY3RvciBGaWx0ZXIgLSBUcmltIiwiaGQiOmZhbHNlfV0sImlwIjowLCJvcCI6MjgsInN0IjowLCJibSI6MH0seyJkZGQiOjAsImluZCI6NCwidHkiOjQsIm5tIjoiTGF5ZXIgNyBPdXRsaW5lcyIsInNyIjoxLCJrcyI6eyJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjExfSwiciI6eyJhIjowLCJrIjowLCJpeCI6MTB9LCJwIjp7ImEiOjAsImsiOls0NjguMTc0LDQ2OC4zMiwwXSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlsyNi44NiwyNi44NiwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwLDEwMF0sIml4Ijo2fX0sImFvIjowLCJzaGFwZXMiOlt7InR5IjoiZ3IiLCJpdCI6W3siaW5kIjowLCJ0eSI6InNoIiwiaXgiOjEsImtzIjp7ImEiOjAsImsiOnsiaSI6W1swLDBdLFswLDBdXSwibyI6W1swLDBdLFswLDBdXSwidiI6W1stMjAuODYsLTIwLjg2XSxbMjAuODYsMjAuODZdXSwiYyI6ZmFsc2V9LCJpeCI6Mn0sIm5tIjoiUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5Ijoic3QiLCJjIjp7ImEiOjAsImsiOlswLDAuNzg4MDAwMDA5NTc0LDAuNTIyMDAwMDAyMzk0LDFdLCJpeCI6M30sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NH0sInciOnsiYSI6MCwiayI6MTIsIml4Ijo1fSwibGMiOjEsImxqIjoxLCJtbCI6MTAsIm5tIjoiU3Ryb2tlIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEdyYXBoaWMgLSBTdHJva2UiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0ciIsInAiOnsiYSI6MCwiayI6WzI2Ljg2LDI2Ljg2XSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDBdLCJpeCI6M30sInIiOnsiYSI6MCwiayI6MCwiaXgiOjZ9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjd9LCJzayI6eyJhIjowLCJrIjowLCJpeCI6NH0sInNhIjp7ImEiOjAsImsiOjAsIml4Ijo1fSwibm0iOiJUcmFuc2Zvcm0ifV0sIm5tIjoiR3JvdXAgMSIsIm5wIjoyLCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5IjoidG0iLCJzIjp7ImEiOjEsImsiOlt7ImkiOnsieCI6WzBdLCJ5IjpbMV19LCJvIjp7IngiOlswLjMzM10sInkiOlswXX0sIm4iOlsiMF8xXzBwMzMzXzAiXSwidCI6NCwicyI6WzBdLCJlIjpbMTAwXX0seyJ0IjoyMn1dLCJpeCI6MX0sImUiOnsiYSI6MCwiayI6MTAwLCJpeCI6Mn0sIm8iOnsiYSI6MCwiayI6MCwiaXgiOjN9LCJtIjoxLCJpeCI6Miwibm0iOiJUcmltIFBhdGhzIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEZpbHRlciAtIFRyaW0iLCJoZCI6ZmFsc2V9XSwiaXAiOjAsIm9wIjoyOCwic3QiOjAsImJtIjowfSx7ImRkZCI6MCwiaW5kIjo1LCJ0eSI6NCwibm0iOiJMYXllciA4IE91dGxpbmVzIiwic3IiOjEsImtzIjp7Im8iOnsiYSI6MCwiayI6MTAwLCJpeCI6MTF9LCJyIjp7ImEiOjAsImsiOjAsIml4IjoxMH0sInAiOnsiYSI6MCwiayI6WzQyLjUsMjkyLjUsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMzUuNSw2LDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDAsMTAwXSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJpbmQiOjAsInR5Ijoic2giLCJpeCI6MSwia3MiOnsiYSI6MCwiayI6eyJpIjpbWzAsMF0sWzAsMF1dLCJvIjpbWzAsMF0sWzAsMF1dLCJ2IjpbWzYsNl0sWzY1LDZdXSwiYyI6ZmFsc2V9LCJpeCI6Mn0sIm5tIjoiUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5Ijoic3QiLCJjIjp7ImEiOjAsImsiOlswLDAuNzg4MDAwMDA5NTc0LDAuNTIyMDAwMDAyMzk0LDFdLCJpeCI6M30sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NH0sInciOnsiYSI6MCwiayI6MTIsIml4Ijo1fSwibGMiOjEsImxqIjoxLCJtbCI6MTAsIm5tIjoiU3Ryb2tlIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEdyYXBoaWMgLSBTdHJva2UiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0ciIsInAiOnsiYSI6MCwiayI6WzAsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwXSwiaXgiOjN9LCJyIjp7ImEiOjAsImsiOjAsIml4Ijo2fSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo3fSwic2siOnsiYSI6MCwiayI6MCwiaXgiOjR9LCJzYSI6eyJhIjowLCJrIjowLCJpeCI6NX0sIm5tIjoiVHJhbnNmb3JtIn1dLCJubSI6Ikdyb3VwIDEiLCJucCI6MiwiY2l4IjoyLCJpeCI6MSwibW4iOiJBREJFIFZlY3RvciBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InRtIiwicyI6eyJhIjowLCJrIjowLCJpeCI6MX0sImUiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0Ijo0LCJzIjpbMTAwXSwiZSI6WzBdfSx7InQiOjIyfV0sIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6MCwib3AiOjI4LCJzdCI6MCwiYm0iOjB9LHsiZGRkIjowLCJpbmQiOjYsInR5Ijo0LCJubSI6IkxheWVyIDkgT3V0bGluZXMiLCJzciI6MSwia3MiOnsibyI6eyJhIjowLCJrIjoxMDAsIml4IjoxMX0sInIiOnsiYSI6MCwiayI6MCwiaXgiOjEwfSwicCI6eyJhIjowLCJrIjpbNTQxLDI5MiwwXSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlszNS41LDYsMF0sIml4IjoxfSwicyI6eyJhIjowLCJrIjpbMTAwLDEwMCwxMDBdLCJpeCI6Nn19LCJhbyI6MCwic2hhcGVzIjpbeyJ0eSI6ImdyIiwiaXQiOlt7ImluZCI6MCwidHkiOiJzaCIsIml4IjoxLCJrcyI6eyJhIjowLCJrIjp7ImkiOltbMCwwXSxbMCwwXV0sIm8iOltbMCwwXSxbMCwwXV0sInYiOltbNiw2XSxbNjUsNl1dLCJjIjpmYWxzZX0sIml4IjoyfSwibm0iOiJQYXRoIDEiLCJtbiI6IkFEQkUgVmVjdG9yIFNoYXBlIC0gR3JvdXAiLCJoZCI6ZmFsc2V9LHsidHkiOiJzdCIsImMiOnsiYSI6MCwiayI6WzAsMC43ODgwMDAwMDk1NzQsMC41MjIwMDAwMDIzOTQsMV0sIml4IjozfSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo0fSwidyI6eyJhIjowLCJrIjoxMiwiaXgiOjV9LCJsYyI6MSwibGoiOjEsIm1sIjoxMCwibm0iOiJTdHJva2UgMSIsIm1uIjoiQURCRSBWZWN0b3IgR3JhcGhpYyAtIFN0cm9rZSIsImhkIjpmYWxzZX0seyJ0eSI6InRyIiwicCI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDBdLCJpeCI6M30sInIiOnsiYSI6MCwiayI6MCwiaXgiOjZ9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjd9LCJzayI6eyJhIjowLCJrIjowLCJpeCI6NH0sInNhIjp7ImEiOjAsImsiOjAsIml4Ijo1fSwibm0iOiJUcmFuc2Zvcm0ifV0sIm5tIjoiR3JvdXAgMSIsIm5wIjoyLCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5IjoidG0iLCJzIjp7ImEiOjEsImsiOlt7ImkiOnsieCI6WzBdLCJ5IjpbMV19LCJvIjp7IngiOlswLjMzM10sInkiOlswXX0sIm4iOlsiMF8xXzBwMzMzXzAiXSwidCI6NCwicyI6WzBdLCJlIjpbMTAwXX0seyJ0IjoyMn1dLCJpeCI6MX0sImUiOnsiYSI6MCwiayI6MTAwLCJpeCI6Mn0sIm8iOnsiYSI6MCwiayI6MCwiaXgiOjN9LCJtIjoxLCJpeCI6Miwibm0iOiJUcmltIFBhdGhzIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEZpbHRlciAtIFRyaW0iLCJoZCI6ZmFsc2V9XSwiaXAiOjAsIm9wIjoyOCwic3QiOjAsImJtIjowfSx7ImRkZCI6MCwiaW5kIjo3LCJ0eSI6NCwibm0iOiJMYXllciAxMCBPdXRsaW5lcyIsInNyIjoxLCJrcyI6eyJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjExfSwiciI6eyJhIjowLCJrIjowLCJpeCI6MTB9LCJwIjp7ImEiOjAsImsiOlsyOTIsNTQxLjUsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbNiwzNS41LDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDAsMTAwXSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJpbmQiOjAsInR5Ijoic2giLCJpeCI6MSwia3MiOnsiYSI6MCwiayI6eyJpIjpbWzAsMF0sWzAsMF1dLCJvIjpbWzAsMF0sWzAsMF1dLCJ2IjpbWzYsNjVdLFs2LDZdXSwiYyI6ZmFsc2V9LCJpeCI6Mn0sIm5tIjoiUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5Ijoic3QiLCJjIjp7ImEiOjAsImsiOlswLDAuNzg4MDAwMDA5NTc0LDAuNTIyMDAwMDAyMzk0LDFdLCJpeCI6M30sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NH0sInciOnsiYSI6MCwiayI6MTIsIml4Ijo1fSwibGMiOjEsImxqIjoxLCJtbCI6MTAsIm5tIjoiU3Ryb2tlIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEdyYXBoaWMgLSBTdHJva2UiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0ciIsInAiOnsiYSI6MCwiayI6WzAsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwXSwiaXgiOjN9LCJyIjp7ImEiOjAsImsiOjAsIml4Ijo2fSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo3fSwic2siOnsiYSI6MCwiayI6MCwiaXgiOjR9LCJzYSI6eyJhIjowLCJrIjowLCJpeCI6NX0sIm5tIjoiVHJhbnNmb3JtIn1dLCJubSI6Ikdyb3VwIDEiLCJucCI6MiwiY2l4IjoyLCJpeCI6MSwibW4iOiJBREJFIFZlY3RvciBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InRtIiwicyI6eyJhIjowLCJrIjowLCJpeCI6MX0sImUiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0Ijo0LCJzIjpbMTAwXSwiZSI6WzBdfSx7InQiOjIyfV0sIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6MCwib3AiOjI4LCJzdCI6MCwiYm0iOjB9LHsiZGRkIjowLCJpbmQiOjgsInR5Ijo0LCJubSI6IkxheWVyIDExIE91dGxpbmVzIiwic3IiOjEsImtzIjp7Im8iOnsiYSI6MCwiayI6MTAwLCJpeCI6MTF9LCJyIjp7ImEiOjAsImsiOjAsIml4IjoxMH0sInAiOnsiYSI6MCwiayI6WzI5MS41LDQzLDBdLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzYsMzUuNSwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwLDEwMF0sIml4Ijo2fX0sImFvIjowLCJzaGFwZXMiOlt7InR5IjoiZ3IiLCJpdCI6W3siaW5kIjowLCJ0eSI6InNoIiwiaXgiOjEsImtzIjp7ImEiOjAsImsiOnsiaSI6W1swLDBdLFswLDBdXSwibyI6W1swLDBdLFswLDBdXSwidiI6W1s2LDY1XSxbNiw2XV0sImMiOmZhbHNlfSwiaXgiOjJ9LCJubSI6IlBhdGggMSIsIm1uIjoiQURCRSBWZWN0b3IgU2hhcGUgLSBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InN0IiwiYyI6eyJhIjowLCJrIjpbMCwwLjc4ODAwMDAwOTU3NCwwLjUyMjAwMDAwMjM5NCwxXSwiaXgiOjN9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjR9LCJ3Ijp7ImEiOjAsImsiOjEyLCJpeCI6NX0sImxjIjoxLCJsaiI6MSwibWwiOjEwLCJubSI6IlN0cm9rZSAxIiwibW4iOiJBREJFIFZlY3RvciBHcmFwaGljIC0gU3Ryb2tlIiwiaGQiOmZhbHNlfSx7InR5IjoidHIiLCJwIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzAsMF0sIml4IjoxfSwicyI6eyJhIjowLCJrIjpbMTAwLDEwMF0sIml4IjozfSwiciI6eyJhIjowLCJrIjowLCJpeCI6Nn0sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6N30sInNrIjp7ImEiOjAsImsiOjAsIml4Ijo0fSwic2EiOnsiYSI6MCwiayI6MCwiaXgiOjV9LCJubSI6IlRyYW5zZm9ybSJ9XSwibm0iOiJHcm91cCAxIiwibnAiOjIsImNpeCI6MiwiaXgiOjEsIm1uIjoiQURCRSBWZWN0b3IgR3JvdXAiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0bSIsInMiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0Ijo0LCJzIjpbMF0sImUiOlsxMDBdfSx7InQiOjIyfV0sIml4IjoxfSwiZSI6eyJhIjowLCJrIjoxMDAsIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6MCwib3AiOjI4LCJzdCI6MCwiYm0iOjB9XX1dLCJsYXllcnMiOlt7ImRkZCI6MCwiaW5kIjoxLCJ0eSI6NCwibm0iOiJTaGFwZSBMYXllciAyIiwic3IiOjEsImtzIjp7Im8iOnsiYSI6MCwiayI6MTAwLCJpeCI6MTF9LCJyIjp7ImEiOjAsImsiOjAsIml4IjoxMH0sInAiOnsiYSI6MCwiayI6WzMwMCwzMDAsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMCwwLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDAsMTAwXSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJkIjoxLCJ0eSI6ImVsIiwicyI6eyJhIjowLCJrIjpbMzY3Ljg1OSwzNjcuODU5XSwiaXgiOjJ9LCJwIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6M30sIm5tIjoiRWxsaXBzZSBQYXRoIDEiLCJtbiI6IkFEQkUgVmVjdG9yIFNoYXBlIC0gRWxsaXBzZSIsImhkIjpmYWxzZX0seyJ0eSI6InRtIiwicyI6eyJhIjoxLCJrIjpbeyJpIjp7IngiOlswXSwieSI6WzFdfSwibyI6eyJ4IjpbMC4zMzNdLCJ5IjpbMF19LCJuIjpbIjBfMV8wcDMzM18wIl0sInQiOjI1LCJzIjpbMF0sImUiOlswXX0seyJpIjp7IngiOlswLjA4OV0sInkiOlsxXX0sIm8iOnsieCI6WzAuNjU1XSwieSI6WzBdfSwibiI6WyIwcDA4OV8xXzBwNjU1XzAiXSwidCI6MzYsInMiOlswXSwiZSI6WzEwMF19LHsidCI6NTB9XSwiaXgiOjF9LCJlIjp7ImEiOjEsImsiOlt7ImkiOnsieCI6WzAuMzMzXSwieSI6WzFdfSwibyI6eyJ4IjpbMC44MjldLCJ5IjpbMF19LCJuIjpbIjBwMzMzXzFfMHA4MjlfMCJdLCJ0IjoyNSwicyI6WzBdLCJlIjpbMTAwXX0seyJ0IjozOX1dLCJpeCI6Mn0sIm8iOnsiYSI6MCwiayI6MCwiaXgiOjN9LCJtIjoxLCJpeCI6Miwibm0iOiJUcmltIFBhdGhzIDEiLCJtbiI6IkFEQkUgVmVjdG9yIEZpbHRlciAtIFRyaW0iLCJoZCI6ZmFsc2V9LHsidHkiOiJzdCIsImMiOnsiYSI6MCwiayI6WzAuODkzMzgyMzUyOTQxLDAuODkzMzgyMzUyOTQxLDAuODkzMzgyMzUyOTQxLDFdLCJpeCI6M30sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NH0sInciOnsiYSI6MCwiayI6MjAsIml4Ijo1fSwibGMiOjEsImxqIjoxLCJtbCI6NCwibm0iOiJTdHJva2UgMSIsIm1uIjoiQURCRSBWZWN0b3IgR3JhcGhpYyAtIFN0cm9rZSIsImhkIjpmYWxzZX0seyJ0eSI6InRyIiwicCI6eyJhIjowLCJrIjpbMS45MywtMTAuMDddLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzAsMF0sIml4IjoxfSwicyI6eyJhIjowLCJrIjpbMTAwLDEwMF0sIml4IjozfSwiciI6eyJhIjowLCJrIjowLCJpeCI6Nn0sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6N30sInNrIjp7ImEiOjAsImsiOjAsIml4Ijo0fSwic2EiOnsiYSI6MCwiayI6MCwiaXgiOjV9LCJubSI6IlRyYW5zZm9ybSJ9XSwibm0iOiJFbGxpcHNlIDEiLCJucCI6NCwiY2l4IjoyLCJpeCI6MSwibW4iOiJBREJFIFZlY3RvciBHcm91cCIsImhkIjpmYWxzZX1dLCJpcCI6MjUsIm9wIjo1MCwic3QiOjI1LCJibSI6MH0seyJkZGQiOjAsImluZCI6MiwidHkiOjQsIm5tIjoiU2hhcGUgTGF5ZXIgMSIsInNyIjoxLCJrcyI6eyJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjExfSwiciI6eyJhIjowLCJrIjowLCJpeCI6MTB9LCJwIjp7ImEiOjAsImsiOlszMDAsMzAwLDBdLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzAsMCwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwLDEwMF0sIml4Ijo2fX0sImFvIjowLCJzaGFwZXMiOlt7InR5IjoiZ3IiLCJpdCI6W3siZCI6MSwidHkiOiJlbCIsInMiOnsiYSI6MCwiayI6WzM2Ny44NTksMzY3Ljg1OV0sIml4IjoyfSwicCI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjN9LCJubSI6IkVsbGlwc2UgUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEVsbGlwc2UiLCJoZCI6ZmFsc2V9LHsidHkiOiJ0bSIsInMiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMF0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwXzFfMHAzMzNfMCJdLCJ0IjowLCJzIjpbMF0sImUiOlswXX0seyJpIjp7IngiOlswLjA4OV0sInkiOlsxXX0sIm8iOnsieCI6WzAuNjU1XSwieSI6WzBdfSwibiI6WyIwcDA4OV8xXzBwNjU1XzAiXSwidCI6MTEsInMiOlswXSwiZSI6WzEwMF19LHsidCI6MjV9XSwiaXgiOjF9LCJlIjp7ImEiOjEsImsiOlt7ImkiOnsieCI6WzAuMzMzXSwieSI6WzFdfSwibyI6eyJ4IjpbMC44MjldLCJ5IjpbMF19LCJuIjpbIjBwMzMzXzFfMHA4MjlfMCJdLCJ0IjowLCJzIjpbMF0sImUiOlsxMDBdfSx7InQiOjE0fV0sIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX0seyJ0eSI6InN0IiwiYyI6eyJhIjowLCJrIjpbMC44OTMzODIzNTI5NDEsMC44OTMzODIzNTI5NDEsMC44OTMzODIzNTI5NDEsMV0sIml4IjozfSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo0fSwidyI6eyJhIjowLCJrIjoyMCwiaXgiOjV9LCJsYyI6MSwibGoiOjEsIm1sIjo0LCJubSI6IlN0cm9rZSAxIiwibW4iOiJBREJFIFZlY3RvciBHcmFwaGljIC0gU3Ryb2tlIiwiaGQiOmZhbHNlfSx7InR5IjoidHIiLCJwIjp7ImEiOjAsImsiOlsxLjkzLC0xMC4wN10sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMCwwXSwiaXgiOjF9LCJzIjp7ImEiOjAsImsiOlsxMDAsMTAwXSwiaXgiOjN9LCJyIjp7ImEiOjAsImsiOjAsIml4Ijo2fSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo3fSwic2siOnsiYSI6MCwiayI6MCwiaXgiOjR9LCJzYSI6eyJhIjowLCJrIjowLCJpeCI6NX0sIm5tIjoiVHJhbnNmb3JtIn1dLCJubSI6IkVsbGlwc2UgMSIsIm5wIjo0LCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfV0sImlwIjowLCJvcCI6MjUsInN0IjowLCJibSI6MH0seyJkZGQiOjAsImluZCI6MywidHkiOjAsIm5tIjoiUHJlLWNvbXAgMSIsInJlZklkIjoiY29tcF8wIiwic3IiOjEsImtzIjp7Im8iOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMC44MzNdLCJ5IjpbMC44MzNdfSwibyI6eyJ4IjpbMC4xNjddLCJ5IjpbMC4xNjddfSwibiI6WyIwcDgzM18wcDgzM18wcDE2N18wcDE2NyJdLCJ0Ijo1NCwicyI6WzBdLCJlIjpbMTAwXX0seyJpIjp7IngiOlswLjgzM10sInkiOlswLjgzM119LCJvIjp7IngiOlswLjE2N10sInkiOlswLjE2N119LCJuIjpbIjBwODMzXzBwODMzXzBwMTY3XzBwMTY3Il0sInQiOjU2LCJzIjpbMTAwXSwiZSI6WzEwMF19LHsidCI6NjJ9XSwiaXgiOjExfSwiciI6eyJhIjowLCJrIjowLCJpeCI6MTB9LCJwIjp7ImEiOjAsImsiOlszMDAsMzAwLDBdLCJpeCI6Mn0sImEiOnsiYSI6MCwiayI6WzMwMCwzMDAsMF0sIml4IjoxfSwicyI6eyJhIjoxLCJrIjpbeyJpIjp7IngiOlswLjgzMywwLjgzMywwLjgzM10sInkiOlswLjgzMywwLjgzMywwLjgzM119LCJvIjp7IngiOlswLjE2NywwLjE2NywwLjE2N10sInkiOlswLjE2NywwLjE2NywwLjE2N119LCJuIjpbIjBwODMzXzBwODMzXzBwMTY3XzBwMTY3IiwiMHA4MzNfMHA4MzNfMHAxNjdfMHAxNjciLCIwcDgzM18wcDgzM18wcDE2N18wcDE2NyJdLCJ0Ijo1NCwicyI6Wzg2LDg2LDEwMF0sImUiOls5NCw5NCwxMDBdfSx7InQiOjYyfV0sIml4Ijo2fX0sImFvIjowLCJ3Ijo2MDAsImgiOjYwMCwiaXAiOjU0LCJvcCI6MzU0LCJzdCI6NTQsImJtIjowfSx7ImRkZCI6MCwiaW5kIjo0LCJ0eSI6NCwibm0iOiJMYXllciAyIE91dGxpbmVzIiwic3IiOjEsImtzIjp7Im8iOnsiYSI6MCwiayI6MTAwLCJpeCI6MTF9LCJyIjp7ImEiOjAsImsiOjAsIml4IjoxMH0sInAiOnsiYSI6MCwiayI6WzMwMCwzMDAsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMTM3LjM3OCwxMDkuMzA5LDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDAsMTAwXSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJpbmQiOjAsInR5Ijoic2giLCJpeCI6MSwia3MiOnsiYSI6MCwiayI6eyJpIjpbWzAsMF0sWzAsMF0sWzAsMF1dLCJvIjpbWzAsMF0sWzAsMF0sWzAsMF1dLCJ2IjpbWy04NC44NzgsMC42NjldLFstMjguNzM4LDU2LjgwOV0sWzg0Ljg3OCwtNTYuODA5XV0sImMiOmZhbHNlfSwiaXgiOjJ9LCJubSI6IlBhdGggMSIsIm1uIjoiQURCRSBWZWN0b3IgU2hhcGUgLSBHcm91cCIsImhkIjpmYWxzZX0seyJ0eSI6InN0IiwiYyI6eyJhIjowLCJrIjpbMSwxLDEsMV0sIml4IjozfSwibyI6eyJhIjowLCJrIjoxMDAsIml4Ijo0fSwidyI6eyJhIjowLCJrIjoyMSwiaXgiOjV9LCJsYyI6MSwibGoiOjEsIm1sIjoxMCwibm0iOiJTdHJva2UgMSIsIm1uIjoiQURCRSBWZWN0b3IgR3JhcGhpYyAtIFN0cm9rZSIsImhkIjpmYWxzZX0seyJ0eSI6InRyIiwicCI6eyJhIjowLCJrIjpbMTM3LjM3OCwxMDkuMzA4XSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDBdLCJpeCI6M30sInIiOnsiYSI6MCwiayI6MCwiaXgiOjZ9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjd9LCJzayI6eyJhIjowLCJrIjowLCJpeCI6NH0sInNhIjp7ImEiOjAsImsiOjAsIml4Ijo1fSwibm0iOiJUcmFuc2Zvcm0ifV0sIm5tIjoiR3JvdXAgMSIsIm5wIjoyLCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5IjoidG0iLCJzIjp7ImEiOjEsImsiOlt7ImkiOnsieCI6WzAuMTg1XSwieSI6WzFdfSwibyI6eyJ4IjpbMC4zMzNdLCJ5IjpbMF19LCJuIjpbIjBwMTg1XzFfMHAzMzNfMCJdLCJ0Ijo1OSwicyI6WzBdLCJlIjpbNl19LHsiaSI6eyJ4IjpbMC4zMDZdLCJ5IjpbMV19LCJvIjp7IngiOlswLjMzM10sInkiOlswXX0sIm4iOlsiMHAzMDZfMV8wcDMzM18wIl0sInQiOjYyLCJzIjpbNl0sImUiOlswXX0seyJ0Ijo2Nn1dLCJpeCI6MX0sImUiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMC4zNV0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwcDM1XzFfMHAzMzNfMCJdLCJ0Ijo1NCwicyI6WzBdLCJlIjpbMTAwXX0seyJpIjp7IngiOlswLjAzMl0sInkiOlsxXX0sIm8iOnsieCI6WzAuMzMzXSwieSI6WzBdfSwibiI6WyIwcDAzMl8xXzBwMzMzXzAiXSwidCI6NjIsInMiOlsxMDBdLCJlIjpbOTRdfSx7InQiOjY2fV0sIml4IjoyfSwibyI6eyJhIjowLCJrIjowLCJpeCI6M30sIm0iOjEsIml4IjoyLCJubSI6IlRyaW0gUGF0aHMgMSIsIm1uIjoiQURCRSBWZWN0b3IgRmlsdGVyIC0gVHJpbSIsImhkIjpmYWxzZX1dLCJpcCI6NTQsIm9wIjozNTQsInN0Ijo1NCwiYm0iOjB9LHsiZGRkIjowLCJpbmQiOjUsInR5Ijo0LCJubSI6IkxheWVyIDEgT3V0bGluZXMiLCJzciI6MSwia3MiOnsibyI6eyJhIjowLCJrIjoxMDAsIml4IjoxMX0sInIiOnsiYSI6MCwiayI6MCwiaXgiOjEwfSwicCI6eyJhIjowLCJrIjpbMjk5Ljk4OCwyOTkuOTEsMF0sIml4IjoyfSwiYSI6eyJhIjowLCJrIjpbMTkwLjg3OCwxODkuMDE0LDBdLCJpeCI6MX0sInMiOnsiYSI6MSwiayI6W3siaSI6eyJ4IjpbMC4wNDYsMC4wNDYsMC42NjddLCJ5IjpbMSwxLDFdfSwibyI6eyJ4IjpbMC4zMzMsMC4zMzMsMC4zMzNdLCJ5IjpbMCwwLDBdfSwibiI6WyIwcDA0Nl8xXzBwMzMzXzAiLCIwcDA0Nl8xXzBwMzMzXzAiLCIwcDY2N18xXzBwMzMzXzAiXSwidCI6NTAsInMiOlswLDAsMTAwXSwiZSI6WzExNiwxMTYsMTAwXX0seyJpIjp7IngiOlswLjAxOSwwLjAxOSwwLjY2N10sInkiOlsxLDEsMV19LCJvIjp7IngiOlswLjMzMywwLjMzMywwLjMzM10sInkiOlswLjAzMiwwLjAzMiwwXX0sIm4iOlsiMHAwMTlfMV8wcDMzM18wcDAzMiIsIjBwMDE5XzFfMHAzMzNfMHAwMzIiLCIwcDY2N18xXzBwMzMzXzAiXSwidCI6NjEsInMiOlsxMTYsMTE2LDEwMF0sImUiOlsxMDAsMTAwLDEwMF19LHsidCI6Njd9XSwiaXgiOjZ9fSwiYW8iOjAsInNoYXBlcyI6W3sidHkiOiJnciIsIml0IjpbeyJpbmQiOjAsInR5Ijoic2giLCJpeCI6MSwia3MiOnsiYSI6MCwiayI6eyJpIjpbWy00LjA2NywtMy41NzNdLFswLDBdLFstMi42NjUsLTAuNTg4XSxbMCwwXSxbLTEuOTM3LC01LjA0M10sWzAsMF0sWy0yLjA4NywtMS43NTNdLFswLDBdLFswLjYzNSwtNS4zNTddLFswLDBdLFstMS4wMzMsLTIuNTE3XSxbMCwwXSxbMy4wNjMsLTQuNDQ0XSxbMCwwXSxbMC4yNTksLTIuNzA0XSxbMCwwXSxbNC43ODksLTIuNTEzXSxbMCwwXSxbMS40OTIsLTIuMjczXSxbMCwwXSxbNS40MTgsLTAuMDA3XSxbMCwwXSxbMi4zODMsLTEuMzJdLFswLDBdLFs0LjgwNiwyLjUwMV0sWzAsMF0sWzIuNzI3LC0wLjA2NF0sWzAsMF0sWzMuMDkzLDQuNDM3XSxbMCwwXSxbMi40NDgsMS4yMDVdLFswLDBdLFswLjY3LDUuMzU2XSxbMCwwXSxbMS42MDcsMi4xOThdLFswLDBdLFstMS45MDQsNS4wNDddLFswLDBdLFswLjM5OSwyLjY4OV0sWzAsMF0sWy00LjA0MywzLjU4M10sWzAsMF0sWy0wLjkwMSwyLjU2NF0sWzAsMF0sWy01LjI1NywxLjI5OF0sWzAsMF0sWy0xLjk5NSwxLjg1XSxbMCwwXSxbLTUuMjY1LC0xLjI4NF0sWzAsMF0sWy0yLjYzMiwwLjcxM10sWzAsMF1dLCJvIjpbWzAsMF0sWzIuMDQ5LDEuOF0sWzAsMF0sWzUuMjkyLDEuMTY2XSxbMCwwXSxbMC45NzYsMi41MzldLFswLDBdLFs0LjE0NiwzLjQ4MV0sWzAsMF0sWy0wLjMyLDIuNjk4XSxbMCwwXSxbMi4wNSw0Ljk5OF0sWzAsMF0sWy0xLjU0MiwyLjIzOV0sWzAsMF0sWy0wLjUxNCw1LjM3Ml0sWzAsMF0sWy0yLjQxMiwxLjI2Nl0sWzAsMF0sWy0yLjk2MSw0LjUxMl0sWzAsMF0sWy0yLjcyOCwwLjAwM10sWzAsMF0sWy00LjczLDIuNjJdLFswLDBdLFstMi40MiwtMS4yNl0sWzAsMF0sWy01LjQxNiwwLjEyOV0sWzAsMF0sWy0xLjU1NywtMi4yMzNdLFswLDBdLFstNC44NjEsLTIuMzkzXSxbMCwwXSxbLTAuMzM4LC0yLjY5N10sWzAsMF0sWy0zLjE5MiwtNC4zNjddLFswLDBdLFswLjk1OSwtMi41NDJdLFswLDBdLFstMC43OTIsLTUuMzM5XSxbMCwwXSxbMi4wMzYsLTEuODA1XSxbMCwwXSxbMS43ODksLTUuMDldLFswLDBdLFsyLjY0NywtMC42NTNdLFswLDBdLFszLjk2MSwtMy42NzRdLFswLDBdLFsyLjY1MSwwLjY0Nl0sWzAsMF0sWzUuMjI2LC0xLjQxNl1dLCJ2IjpbWzQ5LjcyOCwtMTgzLjg5M10sWzc1Ljk0OCwtMTYwLjg2MV0sWzgzLjEzNCwtMTU3LjIyMV0sWzExNy4yNTEsLTE0OS43MDRdLFsxMjguODM0LC0xMzkuNzU4XSxbMTQxLjMyOSwtMTA3LjI0OV0sWzE0NiwtMTAwLjcwNF0sWzE3Mi43MzQsLTc4LjI2NF0sWzE3OC4zNiwtNjQuMTA0XSxbMTc0LjI2NSwtMjkuNTY4XSxbMTc1LjM1MiwtMjEuNjE3XSxbMTg4LjU3OCwxMC42MDZdLFsxODYuOTU3LDI1LjczNF0sWzE2Ny4yMTEsNTQuMzg5XSxbMTY0LjQ2NSw2MS45MjRdLFsxNjEuMTUyLDk2LjU0Nl0sWzE1Mi42NTcsMTA5LjE3OF0sWzEyMS43ODUsMTI1LjM4NV0sWzExNS44MzMsMTMwLjc4XSxbOTYuNzQyLDE1OS44NzFdLFs4My4zMTcsMTY3LjExMl0sWzQ4LjM5LDE2Ny4xNTldLFs0MC41OTgsMTY5LjE3Nl0sWzEwLjEwMSwxODYuMDcyXSxbLTUuMTc3LDE4Ni4yNjNdLFstMzYuMTU3LDE3MC4xMzhdLFstNDQuMDA1LDE2OC4zMTddLFstNzguOTIxLDE2OS4xNDZdLFstOTIuNTUzLDE2Mi4yNDRdLFstMTEyLjQ4OSwxMzMuNjQyXSxbLTExOC41OTYsMTI4LjM5OV0sWy0xNDkuOTMxLDExMi45NzJdLFstMTU4Ljc5MywxMDAuNTU4XSxbLTE2My4xMTksNjYuMDMzXSxbLTE2Ni4wODQsNTguNTY3XSxbLTE4Ni42NjEsMzAuNDE4XSxbLTE4OC43MjQsMTUuMzM2XSxbLTE3Ni40NDcsLTE3LjIwNl0sWy0xNzUuNTkzLC0yNS4xODJdLFstMTgwLjY5NywtNTkuNjA0XSxbLTE3NS40ODgsLTczLjg5OF0sWy0xNDkuNDIyLC05Ny4wMDFdLFstMTQ0Ljk0MywtMTAzLjY2XSxbLTEzMy40MDUsLTEzNi40N10sWy0xMjIuMTE3LC0xNDYuNzAzXSxbLTg4LjIzMywtMTU1LjA3NF0sWy04MS4xNTYsLTE1OC44OTFdLFstNTUuNjIsLTE4Mi41NzJdLFstNDAuODM5LC0xODYuNF0sWy02Ljg5OSwtMTc4LjEyXSxbMS4xNTYsLTE3OC4yMl0sWzM0Ljg0LC0xODcuMzQ5XV0sImMiOnRydWV9LCJpeCI6Mn0sIm5tIjoiUGF0aCAxIiwibW4iOiJBREJFIFZlY3RvciBTaGFwZSAtIEdyb3VwIiwiaGQiOmZhbHNlfSx7InR5IjoiZmwiLCJjIjp7ImEiOjAsImsiOlswLDAuNzg4MDAwMDA5NTc0LDAuNTIyMDAwMDAyMzk0LDFdLCJpeCI6NH0sIm8iOnsiYSI6MCwiayI6MTAwLCJpeCI6NX0sInIiOjEsIm5tIjoiRmlsbCAxIiwibW4iOiJBREJFIFZlY3RvciBHcmFwaGljIC0gRmlsbCIsImhkIjpmYWxzZX0seyJ0eSI6InRyIiwicCI6eyJhIjowLCJrIjpbMTkwLjg3OCwxODkuMDE1XSwiaXgiOjJ9LCJhIjp7ImEiOjAsImsiOlswLDBdLCJpeCI6MX0sInMiOnsiYSI6MCwiayI6WzEwMCwxMDBdLCJpeCI6M30sInIiOnsiYSI6MCwiayI6MCwiaXgiOjZ9LCJvIjp7ImEiOjAsImsiOjEwMCwiaXgiOjd9LCJzayI6eyJhIjowLCJrIjowLCJpeCI6NH0sInNhIjp7ImEiOjAsImsiOjAsIml4Ijo1fSwibm0iOiJUcmFuc2Zvcm0ifV0sIm5tIjoiR3JvdXAgMSIsIm5wIjoyLCJjaXgiOjIsIml4IjoxLCJtbiI6IkFEQkUgVmVjdG9yIEdyb3VwIiwiaGQiOmZhbHNlfV0sImlwIjo1MCwib3AiOjM1MCwic3QiOjUwLCJibSI6MH1dLCJtYXJrZXJzIjpbXX0="></lottie-player>
+                                            </button>
                                         </td>
                                     </tr>
                                 `).join('')}
@@ -1344,6 +1523,138 @@
                 showInfoMessage('نظام الإشعارات جاهز!');
             }, 1000);
         });
+
+        /**
+         * يقوم بإنشاء سجل إشعار جديد في قاعدة بيانات Supabase.
+         * @param {string} studentId - UUID الخاص بالطالب.
+         * @param {string} quizTitle - عنوان الاختبار.
+         * @param {string} accessCode - كود الدخول.
+         * @returns {boolean} - true عند النجاح، false عند الفشل.
+         */
+        async function createNotificationInDB(studentId, quizTitle, accessCode) {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('notifications') // تأكد أن اسم الجدول 'notifications' صحيح
+                    .insert({
+                        user_id: studentId, // UUID الخاص بالطالب
+                        title: `كود اختبار جديد: ${quizTitle}`,
+                        message: `الكود الخاص بك لبدء الاختبار هو: ${accessCode}`,
+                        type: 'test-code', // نوع الإشعار للفلترة
+                        access_code: accessCode // <-- السطر الجديد
+                    });
+
+                if (error) {
+                    throw error;
+                }
+
+                console.log('Notification created:', data);
+                return true; // نجاح
+
+            } catch (error) {
+                console.error('Error creating notification:', error);
+                // التحقق مما إذا كان الخطأ بسبب تكرار القيد الفريد
+                if (error.message && error.message.includes('notifications_user_id_access_code_key')) {
+                    // عرض رسالة "مكرر" سهلة الفهم للمستخدم
+                    createCustomNotification('تم إرسال إشعار بهذا الكود لهذا الطالب مسبقاً.', 'warning'); 
+                } else {
+                    // عرض رسالة خطأ عامة لأي أخطاء أخرى
+                    createCustomNotification(`فشل إرسال الإشعار: ${error.message}`, 'error');
+                }
+                return false; // فشل في كلتا الحالتين
+            }
+        }
+
+        /**
+         * يتم استدعاؤها عند الضغط على زر إرسال الإشعار.
+         * تتحكم في الأنيميشن (CSS + Lottie) وتستدعي دالة الإرسال لقاعدة البيانات.
+         * @param {HTMLElement} button - الزر الذي تم الضغط عليه.
+         */
+        async function sendNotification(button) {
+            // 1. امنع الضغط المتكرر
+            if (button.classList.contains('sending') || button.classList.contains('sent')) {
+                return;
+            }
+
+            // 2. ابدأ أنيميشن الطيارة
+            button.classList.add('sending');
+
+            // 3. احصل على البيانات من الزر
+            const studentId = button.dataset.studentId;
+            const accessCode = button.dataset.accessCode;
+            const quizTitle = button.dataset.quizTitle;
+
+            // 4. أرسل البيانات إلى قاعدة البيانات
+            
+            // --- بداية كود التحقق من التكرار ---
+            try {
+                // ابحث عن إشعار سابق لنفس الطالب يحتوي على نفس كود الدخول
+                const { data: existingNotifications, error: checkError } = await supabaseClient
+                    .from('notifications')
+                    .select('id', { count: 'exact', head: true }) // أسرع للتحقق فقط
+                    .eq('user_id', studentId)       // نفس الطالب
+                    .eq('access_code', accessCode) // نفس الكود (باستخدام العمود الجديد)
+                    .limit(1);
+                if (checkError) {
+                    console.error('خطأ أثناء التحقق من الإشعارات السابقة:', checkError);
+                    // اختياري: إظهار خطأ للأدمن، لكن سنكمل عملية الإرسال كإجراء احتياطي
+                } else if (existingNotifications && existingNotifications.count > 0) {
+                    // تم العثور على إشعار مكرر!
+                    console.warn(`إشعار مكرر للطالب ${studentId} بالكود ${accessCode}. تم منع الإرسال.`);
+                    // استخدم دالة الإشعارات الموجودة عندك (استبدل showNotification بالاسم الصحيح إذا اختلف)
+                    createCustomNotification('تم إرسال إشعار بهذا الكود لهذا الطالب مسبقاً.', 'warning');
+                    // أوقف الدالة هنا لمنع الإرسال
+                    button.classList.remove('sending'); // إزالة حالة الإرسال
+                    return; 
+                }
+            } catch (error) {
+                console.error('خطأ غير متوقع أثناء التحقق من التكرار:', error);
+                // في حالة حدوث خطأ غير متوقع، يمكن اختيار إكمال الإرسال أو إيقافه
+            }
+            // --- نهاية كود التحقق من التكرار ---
+            
+            const success = await createNotificationInDB(studentId, quizTitle, accessCode);
+
+            // 5. اعثر على مشغل Lottie داخل الزر
+            const lottiePlayer = button.querySelector('lottie-player');
+
+            // 6. انتظر مدة أنيميشن الطيارة (1000ms = 1s)
+            setTimeout(() => {
+                button.classList.remove('sending'); // إخفاء الطيارة
+                
+                if (success) {
+                    // --- ابدأ اللصق من هنا ---
+                    // أظهر الأنيميشن بالـ CSS
+                    button.classList.add('sent');
+                    console.log('[sendNotification] Added sent class.');
+                    createCustomNotification('تم إرسال الإشعار بنجاح!', 'success');
+
+                    // شغل الأنيميشن مباشرة (سيقرأ الـ src المضمن)
+                    setTimeout(() => { // تأخير بسيط احتياطي
+                        if (button.classList.contains('sent') && lottiePlayer) { // Added check for lottiePlayer
+                            console.log('[sendNotification] Attempting to play animation (from data URL)');
+                            lottiePlayer.stop();
+                            lottiePlayer.play();
+                        }
+                    }, 50);
+
+                    // استنى 2.5 ثانية قبل ما تخفيه
+                    setTimeout(() => {
+                        console.log('[sendNotification] Hiding animation after 2.5s');
+                        button.classList.remove('sent');
+                        if(lottiePlayer){ // Added check for lottiePlayer
+                            lottiePlayer.stop();
+                        }
+                        console.log('[sendNotification] Removed sent class and stopped player.');
+                    }, 2500);
+                    // --- انتهى اللصق هنا ---
+
+                } else {
+                    // 10. إذا فشل الإرسال (تم عرض رسالة الخطأ من الدالة الأخرى)
+                    // لا تفعل شيئاً، الزرار رجع لوضعه الطبيعي بعد إزالة 'sending'
+                }
+
+            }, 1000); // يجب أن تتطابق هذه المدة مع مدة أنيميشن 'flyAway'
+        }
     </script>
 </body>
 </html>

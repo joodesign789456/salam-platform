@@ -103,26 +103,37 @@
         /* الهيدر الفاخر */
         .luxury-header {
             height: var(--header-height);
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1000;
-            overflow: hidden;
+            z-index: 1010;
             transition: all 0.3s ease;
         }
 
+        /* حاوية الخلفية الجديدة */
+        .header-background-container {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
+        }
+
         body.light-mode .luxury-header {
+            /* Background styles moved to .header-background-container */
+        }
+
+        body.light-mode .header-background-container {
             background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
             border-bottom: 1px solid var(--border);
             box-shadow: 0 4px 20px var(--shadow);
         }
 
-        .luxury-header::before {
+        .header-background-container::before {
             content: '';
             position: absolute;
             top: -50%;
@@ -134,7 +145,7 @@
             opacity: 0.5;
         }
 
-        body.light-mode .luxury-header::before {
+        body.light-mode .header-background-container::before {
             background: conic-gradient( from 0deg, transparent 0deg, rgba(95, 15, 64, 0.1) 90deg, transparent 180deg, rgba(95, 15, 64, 0.1) 270deg, transparent 360deg );
         }
 
@@ -557,6 +568,156 @@
         .user-avatar:hover {
             border-color: var(--gold);
             transform: scale(1.05);
+        }
+
+        /* إضافة تنسيقات القائمة المنسدلة والطبقة العاكسة */
+        /* User Menu */
+        .user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            cursor: pointer;
+        }
+
+        .user-profile .user-menu {
+            display: none;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: auto;
+            background: #1e2749;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            z-index: 1011;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            margin-top: 1.5rem;
+        }
+
+        /* Ensure dropdown appears above other content */
+        .user-dropdown {
+            z-index: 1011;
+        }
+
+        /* Ensure dropdown is positioned correctly in RTL */
+        [dir="rtl"] .user-dropdown {
+            right: 0;
+            left: auto;
+        }
+
+        body.light-mode .user-dropdown {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* كلاس جديد هنضيفه بالـ JS */
+        .user-dropdown.user-dropdown-show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .page-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .page-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #f8fafc;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #FFED4E;
+        }
+
+        body.light-mode .dropdown-item:hover {
+            background: rgba(95, 15, 64, 0.1);
+            color: #FFED4E;
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0.5rem 0;
+        }
+
+        body.light-mode .dropdown-divider {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Dark Mode User Dropdown */
+        [data-theme="dark"] .user-dropdown {
+            background: #1e2749;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.15);
+        }
+
+        [data-theme="dark"] .dropdown-item {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .dropdown-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+        }
+
+        [data-theme="dark"] .dropdown-item.logout {
+            color: #f43f5e;
+        }
+
+        [data-theme="dark"] .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f43f5e;
+        }
+
+        [data-theme="dark"] .dropdown-divider {
+            background: rgba(255, 255, 255, 0.15);
         }
 
         /* زر القائمة */
@@ -3712,6 +3873,7 @@
 
     <!-- الهيدر الثابت -->
     <header class="luxury-header">
+        <div class="header-background-container"></div>
         <div class="header-content flex items-center justify-between">
             <div class="flex items-center gap-4">
                 <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة" data-action="toggle-sidebar">
@@ -3751,7 +3913,7 @@
                         <span class="notification-badge" aria-hidden="true">3</span>
                     </button>
                 </div>
-                <div class="user-section">
+                <div class="user-section" onclick="toggleUserMenu(event)" style="cursor: pointer;">
                     <div class="user-info">
                         <span class="user-name" id="header-user-name">أحمد محمد</span>
                         <span class="user-status">
@@ -3760,6 +3922,24 @@
                         </span>
                     </div>
                     <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                    <!-- إضافة القائمة المنسدلة -->
+                    <div class="user-menu">
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="../صفحة البروفايل/index.html" class="dropdown-item">
+                                <i class="fas fa-id-card"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="../تسجيل دخول/index.html" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -5059,7 +5239,11 @@
                 const final = getDecodedFinalsData()[finalId];
             if (!final) return;
 
-            alert(`تفاصيل اختبار ${final.title}:\n\nالمدة: ${final.duration} دقيقة\nعدد الأسئلة: ${final.questions.length}\nدرجة النجاح: ${final.passingScore}%`);
+            alert(`تفاصيل اختبار ${final.title}:
+
+المدة: ${final.duration} دقيقة
+عدد الأسئلة: ${final.questions.length}
+درجة النجاح: ${final.passingScore}%`);
         }
 
         function toggleSidebar() {
@@ -5649,6 +5833,69 @@
 
         // تشغيل فحص رسائل الحظر عند تحميل الصفحة
         document.addEventListener('DOMContentLoaded', checkBanMessage);
+    </script>
+
+    <!-- إضافة طبقة التعتيم -->
+    <div id="pageOverlay" class="page-overlay"></div>
+
+    <!-- إضافة دوال JavaScript للقائمة المنسدلة -->
+    <script>
+        // Update the user menu toggle function with proper positioning
+        function toggleUserMenu(event) {
+            if (event) { event.stopPropagation(); }
+            const dropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+            if (!dropdown || !overlay) return;
+
+            const isOpening = !dropdown.classList.contains('user-dropdown-show');
+
+            if (isOpening) {
+                // Reset styles FIRST
+                dropdown.style.left = '';
+                dropdown.style.right = '';
+
+                // Add show class and overlay active class
+                dropdown.classList.add('user-dropdown-show');
+                overlay.classList.add('active');
+
+                // Then calculate position
+                setTimeout(() => {
+                    const rect = dropdown.getBoundingClientRect();
+                    const viewportWidth = window.innerWidth;
+
+                    if (rect.left < 0) {
+                        dropdown.style.left = '0px';
+                        dropdown.style.right = 'auto';
+                    } else if (rect.right > viewportWidth) {
+                        dropdown.style.right = '0px';
+                        dropdown.style.left = 'auto';
+                    }
+                }, 0);
+            } else {
+                // Just remove classes if closing via trigger
+                dropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const userProfile = document.querySelector('.user-section');
+            const userDropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+
+            if (!userDropdown || !overlay) return;
+
+            const isClickInsideDropdown = userDropdown.contains(event.target);
+            const isClickInsideProfileTrigger = userProfile.contains(event.target);
+
+            // أغلق إذا كانت القائمة مفتوحة والنقرة كانت خارج القائمة وخارج زر البروفايل
+            if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
+                userDropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+                // لا تقم بإعادة تعيين left/right هنا
+            }
+        });
     </script>
 </body>
 </html>

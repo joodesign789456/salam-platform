@@ -576,10 +576,9 @@ body { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); color:var(--t
 body.light-mode { background:linear-gradient(135deg,var(--primary) 0%,#fefefe 100%); }
 .luxury-bg { position:fixed; top:0; left:0; width:100%; height:100%; background:radial-gradient(circle at 25% 25%, rgba(245,158,11,.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(59,130,246,.05) 0%, transparent 50%); z-index:-1; transition:all .3s ease; }
 body.light-mode .luxury-bg { background:radial-gradient(circle at 25% 25%, rgba(95,15,64,.05) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(95,15,64,.05) 0%, transparent 50%); }
-.luxury-header { height:var(--header-height); background:linear-gradient(135deg, rgba(15,23,42,.98) 0%, rgba(26,31,54,.95) 50%, rgba(45,53,97,.98) 100%); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.1); box-shadow:0 4px 20px rgba(0,0,0,.4), 0 0 40px rgba(245,158,11,.1); position:fixed; top:0; left:0; right:0; z-index:1000; overflow:hidden; transition:all .3s ease; }
-body.light-mode .luxury-header { background:linear-gradient(135deg, rgba(253,251,247,.9) 0%, rgba(253,251,247,.85) 100%); border-bottom:1px solid var(--border); box-shadow:0 4px 20px var(--shadow); }
-.luxury-header::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:conic-gradient(from 0deg, transparent 0deg, rgba(245,158,11,.1) 90deg, transparent 180deg, rgba(59,130,246,.1) 270deg, transparent 360deg); animation:header-glow 20s linear infinite; opacity:.5; }
-body.light-mode .luxury-header::before { background:conic-gradient(from 0deg, transparent 0deg, rgba(95,15,64,.1) 90deg, transparent 180deg, rgba(95,15,64,.1) 270deg, transparent 360deg); }
+.luxury-header { height:var(--header-height); position:fixed; top:0; left:0; right:0; z-index:1000; transition:all .3s ease; }
+body.light-mode .luxury-header { /* Background styles moved to .header-background-container */ }
+/* ::before styles moved to index.html */
 @keyframes header-glow { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
 .header-content { position:relative; z-index:10; height:100%; padding:clamp(.5rem,2vw,1rem); display:flex; align-items:center; justify-content:space-between; }
 .logo-section { display:flex; align-items:center; gap:clamp(.5rem,2vw,.75rem); }

@@ -12,14 +12,12 @@ class CourseCreator {
 
     // Setup Supabase connection
     setupSupabase() {
-        // Check if Supabase is available
-        if (typeof supabase !== 'undefined') {
-            const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
-            const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
-            this.supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
-            console.log('✅ Supabase connected successfully for Course Creator');
+        // Use the globally available supabaseClient
+        if (window.supabaseClient) {
+            this.supabaseClient = window.supabaseClient;
+            console.log('✅ Course Creator is using the global Supabase client.');
         } else {
-            console.error('❌ Supabase is not loaded');
+            console.error('❌ Global Supabase client not found. Make sure supabase-client.js is loaded first.');
         }
     }
 
@@ -29,9 +27,9 @@ class CourseCreator {
         const createCourseBtn1 = document.querySelector('[onclick="openModal(\'addCourse\')"]');
         const createCourseBtn2 = document.querySelector('.quick-action-card:nth-child(1) .action-btn');
         const createCourseBtn3 = document.querySelector('button[onclick*="addCourse"]');
-        
+
         const createCourseButtons = [createCourseBtn1, createCourseBtn2, createCourseBtn3].filter(Boolean);
-        
+
         createCourseButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -48,11 +46,11 @@ class CourseCreator {
         // Cancel Buttons
         const cancelCourseBtn = document.getElementById('cancelCourseBtn');
         const cancelVideoBtn = document.getElementById('cancelVideoBtn');
-        
+
         if (cancelCourseBtn) {
             cancelCourseBtn.addEventListener('click', () => this.hideCreateCourseModal());
         }
-        
+
         if (cancelVideoBtn) {
             cancelVideoBtn.addEventListener('click', () => this.hideCreateCourseModal());
         }
@@ -63,11 +61,11 @@ class CourseCreator {
         // Form Submissions
         const createCourseForm = document.getElementById('createCourseForm');
         const addVideoForm = document.getElementById('addVideoForm');
-        
+
         if (createCourseForm) {
             createCourseForm.addEventListener('submit', (e) => this.submitCourse(e));
         }
-        
+
         if (addVideoForm) {
             addVideoForm.addEventListener('submit', (e) => this.submitVideo(e));
         }
@@ -84,11 +82,11 @@ class CourseCreator {
         tabButtons.forEach(button => {
             button.addEventListener('click', () => {
                 const targetTab = button.getAttribute('data-tab');
-                
+
                 // Remove active class from all buttons and contents
                 tabButtons.forEach(btn => btn.classList.remove('active'));
                 tabContents.forEach(content => content.classList.remove('active'));
-                
+
                 // Add active class to clicked button and corresponding content
                 button.classList.add('active');
                 const targetContent = document.getElementById(`${targetTab}-tab`);
@@ -107,16 +105,16 @@ class CourseCreator {
             modal.style.display = 'flex';
             modal.style.zIndex = '1060';
             document.body.style.overflow = 'hidden';
-            
+
             // Reset forms
             this.resetForms();
-            
+
             // Load courses for video dropdown
             this.loadCoursesForVideoDropdown();
-            
+
             // Switch to first tab
             this.switchToTab('add-course');
-            
+
             // Animate in
             setTimeout(() => {
                 modal.classList.add('show');
@@ -132,11 +130,11 @@ class CourseCreator {
         // Remove active class from all buttons and contents
         tabButtons.forEach(btn => btn.classList.remove('active'));
         tabContents.forEach(content => content.classList.remove('active'));
-        
+
         // Add active class to target button and content
         const targetButton = document.querySelector(`[data-tab="${tabName}"]`);
         const targetContent = document.getElementById(`${tabName}-tab`);
-        
+
         if (targetButton) targetButton.classList.add('active');
         if (targetContent) targetContent.classList.add('active');
     }
@@ -157,11 +155,11 @@ class CourseCreator {
     resetForms() {
         const createCourseForm = document.getElementById('createCourseForm');
         const addVideoForm = document.getElementById('addVideoForm');
-        
+
         if (createCourseForm) {
             createCourseForm.reset();
         }
-        
+
         if (addVideoForm) {
             addVideoForm.reset();
         }
@@ -176,9 +174,23 @@ class CourseCreator {
         videoCourseSelect.innerHTML = '<option value="">جاري تحميل الكورسات...</option>';
 
         try {
+            // ================== START OF EDIT 1 ==================
+            // 1. Get current logged-in user's ID
+            const { data: { user }, error: userError } = await this.supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                console.error('Error getting user:', userError);
+                videoCourseSelect.innerHTML = '<option value="">خطأ: لم يتم التعرف على المستخدم</option>';
+                return; // Stop if we can't get the user
+            }
+            // ================== END OF EDIT 1 ==================
+
             const { data: courses, error } = await this.supabaseClient
                 .from('courses')
                 .select('id, title')
+                // ================== START OF EDIT 2 ==================
+                .eq('teacher_id', user.id) // 2. Filter courses by the logged-in user's ID
+                // ================== END OF EDIT 2 ==================
                 .order('title', { ascending: true });
 
             if (error) {
@@ -187,13 +199,20 @@ class CourseCreator {
                 return;
             }
 
-            videoCourseSelect.innerHTML = '<option value="">-- اختر الكورس --</option>';
-            courses.forEach(course => {
-                const option = document.createElement('option');
-                option.value = course.id;
-                option.textContent = course.title;
-                videoCourseSelect.appendChild(option);
-            });
+            // ================== START OF EDIT 3 ==================
+            // Clear dropdown and check if any courses were found
+            if (courses.length === 0) {
+                videoCourseSelect.innerHTML = '<option value="">-- لا توجد كورسات خاصة بك --</option>';
+            } else {
+                videoCourseSelect.innerHTML = '<option value="">-- اختر الكورس --</option>';
+                courses.forEach(course => {
+                    const option = document.createElement('option');
+                    option.value = course.id;
+                    option.textContent = course.title;
+                    videoCourseSelect.appendChild(option);
+                });
+            }
+            // ================== END OF EDIT 3 ==================
 
             videoCourseSelect.disabled = false;
         } catch (error) {
@@ -205,7 +224,7 @@ class CourseCreator {
     // Submit course form
     async submitCourse(event) {
         event.preventDefault();
-        
+
         const submitButton = document.getElementById('submitCourseBtn');
         if (!submitButton || !this.supabaseClient) return;
 
@@ -214,37 +233,59 @@ class CourseCreator {
         submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
 
         try {
+            // 1. Get current logged-in user's ID
+            const { data: { user }, error: userError } = await this.supabaseClient.auth.getUser();
+
+            if (userError || !user) {
+                console.error('Error getting user:', userError);
+                this.showNotification('لم يتم التعرف على المستخدم، الرجاء تسجيل الدخول مرة أخرى', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-save"></i> حفظ الكورس';
+                return; // Stop if we can't get the user
+            }
+
             // Get form data
             const courseData = {
                 title: document.getElementById('courseTitle').value,
                 description: document.getElementById('courseDescription').value,
                 video_url: document.getElementById('courseVideoUrl').value,
                 image_url: document.getElementById('courseImageUrl').value,
-                course_type: document.getElementById('courseType').value
+                course_type: document.getElementById('courseType').value,
+                teacher_id: user.id // 2. Add the user's ID here
             };
 
             // Validate required fields
             if (!courseData.title || !courseData.course_type) {
                 this.showNotification('الرجاء ملء جميع الحقول المطلوبة', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-save"></i> حفظ الكورس';
                 return;
             }
 
             // Validate video URL format if provided
             if (courseData.video_url && !this.isValidYouTubeUrl(courseData.video_url)) {
                 this.showNotification('رابط الفيديو غير صحيح. يجب أن يكون رابط YouTube صالح', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-save"></i> حفظ الكورس';
                 return;
             }
 
             // Validate image URL format if provided
             if (courseData.image_url && !this.isValidUrl(courseData.image_url)) {
                 this.showNotification('رابط الصورة غير صحيح', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-save"></i> حفظ الكورس';
                 return;
             }
 
             // Insert course into database
             const { data, error } = await this.supabaseClient
                 .from('courses')
-                .insert([courseData]);
+                .insert([courseData]); // <--- courseData يتضمن الآن teacher_id
 
             if (error) {
                 console.error('Error adding course:', error);
@@ -253,7 +294,7 @@ class CourseCreator {
                 console.log('Course added successfully:', data);
                 this.showNotification('تم إضافة الكورس بنجاح!', 'success');
                 this.resetForms();
-                
+
                 // Reload courses dropdown
                 this.loadCoursesForVideoDropdown();
             }
@@ -270,7 +311,7 @@ class CourseCreator {
     // Submit video form
     async submitVideo(event) {
         event.preventDefault();
-        
+
         const submitButton = document.getElementById('submitVideoBtn');
         if (!submitButton || !this.supabaseClient) return;
 
@@ -285,19 +326,25 @@ class CourseCreator {
                 title: document.getElementById('videoTitle').value,
                 description: document.getElementById('videoDescription').value,
                 video_url: document.getElementById('videoUrl').value,
-                duration_in_minutes: (parseInt(document.getElementById('videoDurationHours').value, 10) || 0) * 60 + 
-                                   (parseInt(document.getElementById('videoDurationMinutes').value, 10) || 0)
+                duration_in_minutes: (parseInt(document.getElementById('videoDurationHours').value, 10) || 0) * 60 +
+                    (parseInt(document.getElementById('videoDurationMinutes').value, 10) || 0)
             };
 
             // Validate required fields
             if (!videoData.course_id || !videoData.title || !videoData.video_url) {
                 this.showNotification('الرجاء ملء جميع الحقول المطلوبة', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-video"></i> إضافة الفيديو';
                 return;
             }
 
             // Validate video URL format
             if (!this.isValidYouTubeUrl(videoData.video_url)) {
                 this.showNotification('رابط الفيديو غير صحيح. يجب أن يكون رابط YouTube صالح', 'error');
+                // Re-enable button before stopping
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-video"></i> إضافة الفيديو';
                 return;
             }
 
@@ -354,7 +401,7 @@ class CourseCreator {
 // Initialize course creator
 let courseCreator;
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     courseCreator = new CourseCreator();
     // Export for global access after initialization
     window.courseCreator = courseCreator;

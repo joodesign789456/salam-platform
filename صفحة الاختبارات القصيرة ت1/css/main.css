@@ -14,7 +14,7 @@
     --shadow: rgba(0, 0, 0, 0.3);
     --gold: #FFD700;
     --gold-light: #FFED4E;
-    --gold-dark: #B8860B;
+    --gold-dark: #790303;
 }
 
 /* تنسيقات البطاقات - مطابقة للاختبارات النهائية بالضبط */
@@ -465,7 +465,6 @@ body.light-mode .luxury-bg {
     left: 0;
     right: 0;
     z-index: 1000;
-    overflow: hidden;
     transition: all 0.3s ease;
 }
 
@@ -487,21 +486,9 @@ body.light-mode .luxury-header {
         border-radius: 3px 3px 0 0;
     }
 
-.luxury-header::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.1) 90deg, transparent 180deg, rgba(59, 130, 246, 0.1) 270deg, transparent 360deg);
-    animation: header-glow 20s linear infinite;
-    opacity: 0.5;
-}
 
-body.light-mode .luxury-header::before {
-    background: conic-gradient(from 0deg, transparent 0deg, rgba(67, 97, 238, 0.08) 90deg, transparent 180deg, rgba(67, 97, 238, 0.08) 270deg, transparent 360deg);
-}
+
+
 
 @keyframes header-glow {
     0% {

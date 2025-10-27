@@ -15,22 +15,15 @@
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/responsive.css">
     <style>
-
         /* إضافة بعض التنسيقات المخصصة */
-                .mobile-controls {
-                        display: flex;
-
+        .mobile-controls {
+            display: flex;
         }
 
-                @media (min-width: 640px) {
-                        .mobile-controls
-
-        {
-                            display: none;
-
-        }
-
-
+        @media (min-width: 640px) {
+            .mobile-controls {
+                display: none;
+            }
         }
 
         /* هيدر الداشبورد - نفس التصميم والخصائص */
@@ -50,21 +43,247 @@
             --border: rgba(42,42,42,0.1);
         }
 
+        /* إضافة تنسيقات القائمة المنسدلة والطبقة العاكسة */
+        /* User Menu */
+        .user-menu {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile {
+            cursor: pointer;
+        }
+
+        .user-profile .user-menu {
+            display: none;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: auto;
+            background: #1e2749;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+            min-width: 200px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            z-index: 1011;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            margin-top: 1.5rem;
+        }
+
+        /* Ensure dropdown appears above other content */
+        .user-dropdown {
+            z-index: 1011;
+        }
+
+        /* Ensure dropdown is positioned correctly in RTL */
+        [dir="rtl"] .user-dropdown {
+            right: 0;
+            left: auto;
+        }
+
+        body.light-mode .user-dropdown {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* كلاس جديد هنضيفه بالـ JS */
+        .user-dropdown.user-dropdown-show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .page-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .page-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: #f8fafc;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #FFED4E;
+        }
+
+        body.light-mode .dropdown-item:hover {
+            background: rgba(95, 15, 64, 0.1);
+            color: #FFED4E;
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0.5rem 0;
+        }
+
+        body.light-mode .dropdown-divider {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Dark Mode User Dropdown */
+        [data-theme="dark"] .user-dropdown {
+            background: #1e2749;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.15);
+        }
+
+        [data-theme="dark"] .dropdown-item {
+            color: #f8fafc;
+        }
+
+        [data-theme="dark"] .dropdown-item:hover {
+            background: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+        }
+
+        [data-theme="dark"] .dropdown-item.logout {
+            color: #f43f5e;
+        }
+
+        [data-theme="dark"] .dropdown-item.logout:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f43f5e;
+        }
+
+        [data-theme="dark"] .dropdown-divider {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* القاعدة الأصلية للهيدر - أبقِ فقط على التموضع والارتفاع والـ z-index الأساسي */
         .luxury-header {
             height: var(--header-height);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000; /* Set to 1000 to ensure it's above main content */
+        }
+
+        /* حاوية الخلفية الجديدة */
+        .header-background-container {
+            position: absolute;
+            inset: 0; /* يغني عن top/left/right/bottom: 0 */
+            z-index: 1; /* خلف محتوى الهيدر */
+            overflow: hidden; /* تأكد من وجود هذا السطر */
+            /* الصق الخصائص المنقولة من .luxury-header هنا */
             background: linear-gradient(135deg, rgba(15, 23, 42, 0.98) 0%, rgba(26, 31, 54, 0.95) 50%, rgba(45, 53, 97, 0.98) 100%);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 40px rgba(245, 158, 11, 0.1);
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 1000;
+            /* أضف transition إذا أردت حركة ناعمة عند تغيير الثيم */
+             transition: all 0.3s ease;
         }
 
-        body.light-mode .luxury-header {
+        /* الضوء الدوار الآن مرتبط بحاوية الخلفية */
+        .header-background-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(245, 158, 11, 0.1) 90deg, transparent 180deg, rgba(59, 130, 246, 0.1) 270deg, transparent 360deg);
+            animation: header-glow 20s linear infinite;
+            opacity: 0.5;
+        }
+
+        /* حاوية الخلفية في الوضع المضيء */
+        body.light-mode .header-background-container {
+             /* الصق الخصائص المنقولة من body.light-mode .luxury-header هنا */
             background: linear-gradient(135deg, rgba(253, 251, 247, 0.9) 0%, rgba(253, 251, 247, 0.85) 100%);
             border-bottom: 1px solid var(--border);
             box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* تعديل الضوء الدوار للوضع المضيء */
+        body.light-mode .header-background-container::before {
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(67, 97, 238, 0.08) 90deg, transparent 180deg, rgba(67, 97, 238, 0.08) 270deg, transparent 360deg);
+        }
+
+        @keyframes header-glow {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* حاوية محتوى الهيدر */
+        .luxury-header {
+            height: var(--header-height);
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1010;
+        }
+
+        body.light-mode .luxury-header {
+            /* background, border-bottom, and box-shadow properties were moved to .header-background-container */
+        }
+
+        .header-content {
+            position: relative; /* مهم لجعل z-index يعمل */
+            z-index: 10; /* فوق حاوية الخلفية */
+            height: 100%;
+            /* احتفظ بالـ padding والـ flex properties الموجودة لديك */
+             padding: 1rem;
+             display: flex; /* تأكد أنها موجودة */
+             align-items: center; /* تأكد أنها موجودة */
+             justify-content: space-between; /* تأكد أنها موجودة */
+        }
+
+        /* تأكد أن القائمة المنسدلة لها z-index أعلى من الهيدر نفسه */
+        .user-dropdown {
+             z-index: 1011; /* يجب أن يكون أعلى من z-index بتاع .luxury-header */
+             /* ... باقي خصائص القائمة ... */
+        }
+
+        body.light-mode .luxury-header {
+            /* Removed background, border-bottom, and box-shadow properties as they were moved to .header-background-container */
         }
 
         .header-content { height: 100%; padding: 1rem; }
@@ -335,7 +554,10 @@
 </head>
 <body class="no-select">
     <div class="luxury-bg"></div>
+    <!-- إضافة طبقة التعتيم -->
+    <div id="pageOverlay" class="page-overlay"></div>
     <header class="luxury-header">
+        <div class="header-background-container"></div>
         <div class="header-content flex items-center justify-between">
             <div class="flex items-center gap-4">
                 <button id="mobileMenuToggle" class="menu-toggle lg:hidden" aria-label="فتح القائمة">
@@ -375,12 +597,31 @@
                         <span class="notification-badge" aria-hidden="true">3</span>
                     </button>
                 </div>
-                <div class="user-section">
+                <!-- تعديل قسم المستخدم لإضافة القائمة المنسدلة -->
+                <div class="user-section" onclick="toggleUserMenu(event)" style="cursor: pointer;">
                     <div class="user-info">
                         <span class="user-name" id="header-user-name">أحمد محمد</span>
                         <span class="user-status"><span class="status-dot" aria-hidden="true"></span>متصل</span>
                     </div>
                     <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                    <!-- إضافة القائمة المنسدلة -->
+                    <div class="user-menu">
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="../صفحة البروفايل/index.html" class="dropdown-item">
+                                <i class="fas fa-id-card"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="../تسجيل دخول/index.html" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1031,14 +1272,6 @@
             });
         }
         
-        // قسم المستخدم - الانتقال للبروفايل
-        const userSection = document.querySelector('.user-section');
-        if (userSection) {
-            userSection.addEventListener('click', () => {
-                window.location.href = '../صفحة البروفايل/index.html';
-            });
-        }
-        
         // نظام الفلاتر للاختبارات
         const activeFilters = {
             subject: 'all',
@@ -1350,6 +1583,65 @@
         }
     </script>
 
+    <!-- إضافة دوال JavaScript للقائمة المنسدلة -->
+    <script>
+        // Update the user menu toggle function with proper positioning
+        function toggleUserMenu(event) {
+            if (event) { event.stopPropagation(); }
+            const dropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+            if (!dropdown || !overlay) return;
+
+            const isOpening = !dropdown.classList.contains('user-dropdown-show');
+
+            if (isOpening) {
+                // Reset styles FIRST
+                dropdown.style.left = '';
+                dropdown.style.right = '';
+
+                // Add show class and overlay active class
+                dropdown.classList.add('user-dropdown-show');
+                overlay.classList.add('active');
+
+                // Then calculate position
+                setTimeout(() => {
+                    const rect = dropdown.getBoundingClientRect();
+                    const viewportWidth = window.innerWidth;
+
+                    if (rect.left < 0) {
+                        dropdown.style.left = '0px';
+                        dropdown.style.right = 'auto';
+                    } else if (rect.right > viewportWidth) {
+                        dropdown.style.right = '0px';
+                        dropdown.style.left = 'auto';
+                    }
+                }, 0);
+            } else {
+                // Just remove classes if closing via trigger
+                dropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+            }
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function (event) {
+            const userProfile = document.querySelector('.user-section');
+            const userDropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+
+            if (!userDropdown || !overlay) return;
+
+            const isClickInsideDropdown = userDropdown.contains(event.target);
+            const isClickInsideProfileTrigger = userProfile.contains(event.target);
+
+            // أغلق إذا كانت القائمة مفتوحة والنقرة كانت خارج القائمة وخارج زر البروفايل
+            if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
+                userDropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+                // لا تقم بإعادة تعيين left/right هنا
+            }
+        });
+    </script>
 
     <script>
         // تهيئة Supabase

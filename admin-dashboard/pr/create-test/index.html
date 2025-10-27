@@ -1144,7 +1144,7 @@
                         <img src="https://i.top4top.io/p_3556runai1.jpg" alt="صورة المدير">
                     </div>
                     <div class="user-info">
-                        <span class="user-name">محمد سلام</span>
+                        <span class="user-name" id="user-profile-name">جاري التحميل...</span>
                         <span class="user-role">مدير النظام</span>
                     </div>
                     <div class="user-menu">
@@ -1483,12 +1483,22 @@
                     })
                 );
                 
+                // Get the current authenticated user's data
+                const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+                
+                if (userError || !userData?.user) {
+                    throw new Error('User not authenticated or error fetching user data');
+                }
+                
+                const teacherId = userData.user.id;
+                
                 const { data: quizData, error: quizError } = await supabaseClient
                     .from('quizzes').insert({ 
                         title: quizTitle, 
                         description: document.getElementById('quizDescription').value.trim(),
                         quiz_type: document.getElementById('quizType').value,
-                        time_limit_minutes: parseInt(document.getElementById('quizDuration').value)
+                        time_limit_minutes: parseInt(document.getElementById('quizDuration').value),
+                        teacher_id: teacherId
                     }).select().single();
                 if (quizError) throw quizError;
                 
@@ -1625,7 +1635,7 @@
                         ${question.choices.map((choice, choiceIndex) => `
                             <div class="choice-display ${choiceIndex === question.correctAnswer ? 'correct' : ''}">
                                 <span class="choice-label">${String.fromCharCode(65 + choiceIndex)})</span>
-                                <span class="choice-text">${choice}</span>
+                                <span class="choice-text">${choice.type === 'text' ? choice.content : 'محتوى صورة'}</span>
                                 ${choiceIndex === question.correctAnswer ? '<i class="fas fa-check-circle correct-icon"></i>' : ''}
                             </div>
                         `).join('')}

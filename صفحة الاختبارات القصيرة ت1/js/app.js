@@ -685,7 +685,7 @@ function submitQuiz() {
 function calculateResults() {
     let correctCount = 0;
     currentQuiz.questions.forEach((question, index) => {
-        if (userAnswers[index] === question.correct_answer_index) {
+        if (userAnswers[index] === question.correct_option) {
             correctCount++;
         }
     });
@@ -694,7 +694,7 @@ function calculateResults() {
     return { correct: correctCount, score: score, total: currentQuiz.questions.length };
 }
 
-function showResults(results) {
+async function showResults(results) {
     if (isBanned) {
         // ممنوع عرض النتائج عند الحظر
         const examScreen = document.getElementById('examScreen');
@@ -703,6 +703,36 @@ function showResults(results) {
         if (!existing) showBanModal();
         return;
     }
+    
+    // --- START OF CODE TO ADD ---
+    try {
+        const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+        if (userError || !user) throw new Error("User not found, cannot save score.");
+
+        const attemptData = {
+            user_id: user.id,
+            quiz_id: currentQuizId, // <--- ID الاختبار الحالي
+            score: results.score,   // <--- النسبة المئوية
+            xp_earned: results.score // <--- نقاط الخبرة (هنستخدم نفس النسبة)
+        };
+
+        const { error: insertError } = await supabaseClient
+            .from('quiz_attempts')
+            .insert([attemptData]);
+
+        if (insertError) {
+            throw insertError;
+        }
+        
+        console.log('تم حفظ محاولة الاختبار بنجاح!');
+
+    } catch (error) {
+        console.error('Error saving quiz attempt:', error.message);
+        // إظهار إشعار للطالب
+        showNotification('error', 'خطأ في الحفظ', 'حدث خطأ أثناء حفظ نتيجتك. يرجى إبلاغ المشرف.');
+    }
+    // --- END OF CODE TO ADD ---
+    
     document.getElementById('examScreen').style.display = 'none';
     document.getElementById('resultsScreen').style.display = 'flex';
     

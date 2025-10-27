@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإشعارات - منصة سلام</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* متغيرات CSS الفاخرة */
+        :root {
+            --primary-gold: #d4af37;
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-purple: #7c3aed;
+            --soft-white: #f8fafc;
+            --deep-dark: #0f172a;
+            --glass-white: rgba(255, 255, 255, 0.95);
+            --glass-dark: rgba(15, 23, 42, 0.95);
+            --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #7c3aed 100%);
+            --gradient-gold: linear-gradient(135deg, #fbbf24 0%, #d4af37 50%, #f59e0b 100%);
+            --gradient-success: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --gradient-info: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            --gradient-warning: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+            --gradient-danger: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-light: rgba(226, 232, 240, 0.5);
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 10px 40px rgba(0, 0, 0, 0.12);
+            --shadow-strong: 0 20px 60px rgba(0, 0, 0, 0.15);
+            --font-primary: 'Tajawal', 'Cairo', sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --blur-strong: blur(20px);
+            --blur-medium: blur(10px);
+        }
+
+        /* الوضع الليلي الفاخر */
+        [data-theme="dark"] {
+            --soft-white: #0f172a;
+            --glass-white: rgba(15, 23, 42, 0.95);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-light: rgba(71, 85, 105, 0.5);
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --shadow-medium: 0 10px 40px rgba(0, 0, 0, 0.5);
+            --shadow-strong: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        /* إعدادات أساسية */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden; /* ضمان إضافي على مستوى الـ html */
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background: var(--soft-white);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: var(--transition-smooth);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden; /* منع التمرير الأفقي للـ body */
+        }
+
+        /* كلاس لمنع تمرير الصفحة عند فتح القائمة */
+        .body-no-scroll {
+            overflow: hidden;
+        }
+
+        /* خلفية فاخرة متحركة */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(30, 58, 138, 0.1) 0%, transparent 50%), radial-gradient(circle at 40% 40%, rgba(124, 58, 237, 0.05) 0%, transparent 50%);
+            animation: backgroundFloat 20s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        [data-theme="dark"] body::before {
+            background: radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%), radial-gradient(circle at 40% 40%, rgba(124, 58, 237, 0.03) 0%, transparent 50%);
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            33% {
+                transform: translate(-20px, -20px) rotate(120deg);
+            }
+
+            66% {
+                transform: translate(20px, -10px) rotate(240deg);
+            }
+        }
+
+        /* الهيدر الفاخر المتجاوب */
+        .premium-header {
+            background: var(--glass-white);
+            backdrop-filter: var(--blur-strong);
+            -webkit-backdrop-filter: var(--blur-strong);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: var(--shadow-soft);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 60px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .menu-toggle:hover {
+                background: rgba(59, 130, 246, 0.1);
+                color: var(--secondary-blue);
+            }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 0;
+        }
+
+        .logo-section {
+            gap: 0.75rem;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .logo-container {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .logo-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-gold), var(--accent-purple));
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .logo-icon {
+            position: absolute;
+            inset: 2px;
+            background: var(--deep-dark);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-gold);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--primary-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            width: 36px;
+            height: 36px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .theme-toggle:hover {
+                background: rgba(59, 130, 246, 0.1);
+                color: var(--secondary-blue);
+            }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+            .btn::before {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: translate(-50%, -50%);
+                transition: width 0.6s, height 0.6s;
+            }
+
+            .btn:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+            }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border-light);
+        }
+
+            .btn-secondary:hover {
+                background: rgba(59, 130, 246, 0.1);
+                border-color: var(--secondary-blue);
+                transform: translateY(-2px);
+            }
+
+        /* الحاوية الرئيسية */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+            position: relative;
+            overflow-x: hidden; /* <--- منع التمرير الأفقي */
+        }
+
+        /* الشريط الجانبي الفاخر */
+        .premium-sidebar {
+            width: 280px;
+            background: var(--glass-white);
+            backdrop-filter: var(--blur-medium);
+            -webkit-backdrop-filter: var(--blur-medium);
+            border-left: 1px solid var(--border-light);
+            padding: 2rem 1.5rem;
+            transition: var(--transition-smooth);
+            position: fixed;
+            right: 0;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            z-index: 99;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 98;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+            .sidebar-overlay.active {
+                display: block;
+                opacity: 1;
+            }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.8rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .sidebar-item::before {
+                content: '';
+                position: absolute;
+                right: 0;
+                top: 0;
+                height: 100%;
+                width: 0;
+                background: var(--gradient-primary);
+                transition: width 0.3s;
+                opacity: 0.1;
+            }
+
+            .sidebar-item:hover::before {
+                width: 100%;
+            }
+
+            .sidebar-item:hover {
+                color: var(--secondary-blue);
+                transform: translateX(-5px);
+            }
+
+            .sidebar-item.active {
+                background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%);
+                color: var(--secondary-blue);
+                font-weight: 700;
+            }
+
+            .sidebar-item i {
+                font-size: 1.2rem;
+                width: 24px;
+                text-align: center;
+            }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem;
+            transition: var(--transition-smooth);
+            width: 100%;
+            margin-right: 280px;
+        }
+
+        .notifications-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+            .notifications-header h2 {
+                font-size: 1.5rem;
+                font-weight: 800;
+                background: var(--gradient-primary);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            background: var(--glass-white);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            overflow-x: auto;
+            white-space: nowrap;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+            .filter-tabs::-webkit-scrollbar {
+                display: none;
+            }
+
+        .tab {
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            flex: 0 0 auto;
+        }
+
+            .tab:hover {
+                background: rgba(59, 130, 246, 0.08);
+                color: var(--secondary-blue);
+                transform: translateY(-1px);
+            }
+
+            .tab.active {
+                background: var(--gradient-primary);
+                color: white;
+                box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+                transform: scale(1.02);
+            }
+
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .notification-item {
+            background: var(--glass-white);
+            backdrop-filter: var(--blur-medium);
+            -webkit-backdrop-filter: var(--blur-medium);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .notification-item::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, transparent 0%, rgba(59, 130, 246, 0.03) 100%);
+                opacity: 0;
+                transition: opacity 0.3s;
+                pointer-events: none;
+            }
+
+            .notification-item:hover::before {
+                opacity: 1;
+            }
+
+            .notification-item:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-medium);
+            }
+
+            .notification-item.unread {
+                background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%);
+                border-color: rgba(59, 130, 246, 0.2);
+            }
+
+                .notification-item.unread::after {
+                    content: '';
+                    position: absolute;
+                    right: 0;
+                    top: 0;
+                    height: 100%;
+                    width: 4px;
+                    background: var(--gradient-primary);
+                    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+                    pointer-events: none;
+                }
+
+        .icon-container {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+            .icon-container::before {
+                content: '';
+                position: absolute;
+                inset: -2px;
+                border-radius: 50%;
+                padding: 2px;
+                background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+                mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                mask-composite: exclude;
+                -webkit-mask-composite: xor;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+        .notification-item:hover .icon-container::before {
+            opacity: 1;
+        }
+
+        .icon-container.test-code {
+            background: var(--gradient-info);
+        }
+
+        .icon-container.course {
+            background: var(--gradient-success);
+        }
+
+        .icon-container.achievement {
+            background: var(--gradient-gold);
+        }
+
+        .icon-container.system {
+            background: var(--gradient-primary);
+        }
+
+        .icon-container.message {
+            background: var(--gradient-danger);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+            .notification-content h4 {
+                font-size: 1rem;
+                font-weight: 700;
+                margin-bottom: 0.3rem;
+                color: var(--text-primary);
+                line-height: 1.3;
+            }
+
+            .notification-content p {
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+                line-height: 1.4;
+            }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+            .timestamp i {
+                font-size: 0.65rem;
+            }
+
+        .test-code-container {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+            border: 2px dashed rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 0.7rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .test-code {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-gold);
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .copy-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: var(--transition-smooth);
+            white-space: nowrap;
+            box-shadow: 0 4px 16px rgba(30, 58, 138, 0.3);
+        }
+
+            .copy-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 6px 20px rgba(30, 58, 138, 0.5);
+            }
+
+            .copy-btn.copied {
+                background: var(--gradient-success);
+                color: white;
+            }
+
+        .notification-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(59, 130, 246, 0.1);
+            border: none;
+            color: var(--secondary-blue);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            font-size: 0.9rem;
+        }
+
+            .action-btn:hover {
+                background: var(--gradient-primary);
+                color: white;
+                transform: scale(1.1) rotate(5deg);
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                opacity: 0.3;
+                background: var(--gradient-primary);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .empty-state p {
+                font-size: 1rem;
+                font-weight: 500;
+            }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: var(--blur-medium);
+            -webkit-backdrop-filter: var(--blur-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-smooth);
+            padding: 1rem;
+        }
+
+            .modal-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .modal-content {
+            background: var(--glass-white);
+            backdrop-filter: var(--blur-strong);
+            -webkit-backdrop-filter: var(--blur-strong);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.9) translateY(20px);
+            transition: var(--transition-smooth);
+            box-shadow: var(--shadow-strong);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+            .modal-header h3 {
+                font-size: 1.2rem;
+                font-weight: 700;
+                background: var(--gradient-primary);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.1);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+            color: var(--danger-color);
+            font-size: 1rem;
+        }
+
+            .close-btn:hover {
+                background: var(--gradient-danger);
+                color: white;
+                transform: rotate(90deg);
+            }
+
+        .settings-section {
+            margin-bottom: 1.5rem;
+        }
+
+            .settings-section h4 {
+                font-size: 0.95rem;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                color: var(--text-secondary);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+                .settings-section h4 i {
+                    color: var(--secondary-blue);
+                }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: var(--transition-smooth);
+        }
+
+            .setting-item:hover {
+                padding-right: 0.5rem;
+            }
+
+            .setting-item:last-child {
+                border-bottom: none;
+            }
+
+        .setting-label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+            .setting-label span {
+                font-weight: 600;
+                color: var(--text-primary);
+                font-size: 0.9rem;
+            }
+
+            .setting-label small {
+                color: var(--text-muted);
+                font-size: 0.75rem;
+            }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            transition: var(--transition-smooth);
+            border-radius: 34px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+            .toggle-slider:before {
+                position: absolute;
+                content: "";
+                height: 18px;
+                width: 18px;
+                left: 3px;
+                bottom: 3px;
+                background: white;
+                transition: var(--transition-smooth);
+                border-radius: 50%;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            }
+
+        input:checked + .toggle-slider {
+            background: var(--gradient-primary);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+            input:checked + .toggle-slider:before {
+                transform: translateX(20px);
+            }
+
+        .theme-toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 90px;
+            height: 40px;
+            border: 1px solid rgb(58, 58, 58);
+            border-radius: 22px;
+            cursor: pointer;
+        }
+
+            .theme-toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .theme-toggle-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #62cff0;
+            border-radius: 20px;
+            transition: 0.4s;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+            .theme-toggle-slider:before {
+                position: absolute;
+                content: "";
+                height: 30px;
+                width: 30px;
+                left: 4px;
+                bottom: 5px;
+                background-color: orange;
+                transition: 1s;
+                border-radius: 50%;
+                overflow: hidden;
+                transform: translateX(52px);
+            }
+
+        .moons-hole {
+            content: "";
+            position: absolute;
+            opacity: 0;
+            transition: 1s;
+            transform: translateX(52px);
+        }
+
+        .moon-hole {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+            .moon-hole:nth-child(1) {
+                background-color: rgb(85, 85, 85);
+                height: 5px;
+                width: 5px;
+                top: 26px;
+                left: 20px;
+            }
+
+            .moon-hole:nth-child(2) {
+                background-color: rgb(85, 85, 85);
+                height: 10px;
+                width: 10px;
+                top: 16px;
+                left: 7px;
+            }
+
+            .moon-hole:nth-child(3) {
+                background-color: rgb(85, 85, 85);
+                height: 4px;
+                width: 4px;
+                top: 12px;
+                left: 21px;
+            }
+
+        input:checked + .theme-toggle-slider {
+            background-color: black;
+        }
+
+            input:checked + .theme-toggle-slider:before {
+                transform: translateX(0);
+                background-color: white;
+            }
+
+            input:checked + .theme-toggle-slider .moons-hole {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+        .stars {
+            right: 6px;
+            top: 0;
+            bottom: 0;
+            transition: 1s;
+            transform: translateY(-32px);
+            position: absolute;
+            opacity: 0;
+        }
+
+        .star {
+            position: absolute;
+            fill: white;
+            animation: star-twinkle 2s infinite;
+        }
+
+            .star:nth-child(1) {
+                top: 5px;
+                right: 29px;
+                width: 20px;
+                animation-delay: 0.3s;
+            }
+
+            .star:nth-child(2) {
+                top: 18px;
+                right: 9px;
+                width: 15px;
+            }
+
+            .star:nth-child(3) {
+                top: 5px;
+                right: 15px;
+                width: 10px;
+                animation-delay: 0.6s;
+            }
+
+            .star:nth-child(4) {
+                top: 26px;
+                right: 28px;
+                width: 12px;
+                animation-delay: 0.9s;
+            }
+
+            .star:nth-child(5) {
+                top: 2px;
+                right: 50px;
+                width: 8px;
+                animation-delay: 1.2s;
+            }
+
+        input:checked + .theme-toggle-slider .stars {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes star-twinkle {
+            0% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.2);
+            }
+
+            80% {
+                transform: scale(0.8);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .clouds {
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            transition: 1s;
+            transform: translateX(32px);
+            opacity: 1;
+        }
+
+        .black-clouds {
+            position: absolute;
+            left: 6px;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            transition: 1s;
+            transform: translateX(32px);
+            opacity: 1;
+            z-index: 0;
+        }
+
+        .black-cloud {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #555;
+            opacity: 60%;
+            border-radius: 50%;
+            animation: cloud-move 6s infinite;
+            animation-delay: 1s;
+        }
+
+            .black-cloud:nth-child(1) {
+                top: 1px;
+                right: 3px;
+            }
+
+            .black-cloud:nth-child(2) {
+                top: 15px;
+                left: 9px;
+            }
+
+            .black-cloud:nth-child(3) {
+                top: 20px;
+                left: 27px;
+            }
+
+        input:checked + .theme-toggle-slider .black-clouds {
+            transform: translateX(-55px);
+            opacity: 0;
+        }
+
+        .cloud {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            z-index: 1;
+            animation: cloud-move 6s infinite;
+        }
+
+            .cloud:nth-child(1) {
+                top: 0;
+                height: 21px;
+                width: 21px;
+                right: 14px;
+            }
+
+            .cloud:nth-child(2) {
+                height: 25px;
+                width: 25px;
+                border-radius: 50%;
+                top: 14px;
+                right: 6px;
+            }
+
+            .cloud:nth-child(3) {
+                height: 23px;
+                width: 23px;
+                top: 28px;
+                left: 4px;
+            }
+
+            .cloud:nth-child(4) {
+                top: 26px;
+                left: 20px;
+            }
+
+            .cloud:nth-child(5) {
+                top: 30px;
+                left: 30px;
+            }
+
+            .cloud:nth-child(6) {
+                top: 27px;
+                left: 46px;
+            }
+
+            .cloud:nth-child(7) {
+                top: 31px;
+                left: 58px;
+            }
+
+        input:checked + .theme-toggle-slider .clouds {
+            transform: translateX(-55px);
+            opacity: 0;
+        }
+
+        @keyframes cloud-move {
+            0% {
+                transform: translateX(-32px);
+            }
+
+            40% {
+                transform: translateX(-36px);
+            }
+
+            80% {
+                transform: translateX(-28px);
+            }
+
+            100% {
+                transform: translateX(-32px);
+            }
+        }
+
+        /* Media Queries */
+        @media (min-width: 1025px) {
+            .premium-sidebar {
+                right: 0;
+                transform: translateX(0);
+                box-shadow: none;
+            }
+
+            .main-content {
+                margin-right: 280px;
+            }
+
+            .menu-toggle {
+                display: none;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .premium-sidebar {
+                width: 100%;
+                max-width: 300px;
+                right: 0;
+                transform: translateX(100%);
+                box-shadow: var(--shadow-strong);
+            }
+
+                .premium-sidebar.active {
+                    transform: translateX(0);
+                }
+
+            .main-content {
+                margin-right: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .theme-toggle-switch {
+                display: none;
+            }
+
+            .theme-toggle {
+                display: flex;
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                font-size: 1.1rem;
+                background: rgba(148, 163, 184, 0.1);
+            }
+
+            .logo-section .logo-text {
+                display: none;
+            }
+
+            .header-actions {
+                gap: 0.3rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+
+                .btn span {
+                    display: none;
+                }
+
+            .notifications-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-tabs {
+                justify-content: flex-start;
+            }
+
+            .notification-item {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .notification-actions {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 0.5rem;
+            }
+
+            .test-code-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .premium-header {
+                padding: 0.5rem;
+                min-height: 50px;
+            }
+
+            .header-left {
+                gap: 0.5rem;
+            }
+
+            .header-actions {
+                gap: 0.3rem;
+            }
+
+            .btn {
+                padding: 0.6rem 0.8rem;
+            }
+
+            .theme-toggle {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+                padding: 0;
+            }
+
+            .logo-container {
+                width: 32px;
+                height: 32px;
+            }
+
+                .logo-container .logo-bg {
+                    border-radius: 8px;
+                }
+
+                .logo-container .logo-icon {
+                    inset: 2px;
+                    border-radius: 6px;
+                    font-size: 1rem;
+                }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .notifications-container {
+                max-width: 100%;
+            }
+
+            .notifications-header h2 {
+                font-size: 1.1rem;
+            }
+
+            .tab {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .notification-item {
+                padding: 0.8rem;
+            }
+
+            .notification-content h4 {
+                font-size: 0.9rem;
+            }
+
+            .notification-content p {
+                font-size: 0.8rem;
+            }
+
+            .timestamp {
+                font-size: 0.7rem;
+            }
+
+            .modal-content {
+                padding: 1rem;
+            }
+
+            .modal-header h3 {
+                font-size: 1rem;
+            }
+
+            .setting-label span {
+                font-size: 0.85rem;
+            }
+
+            .setting-label small {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header class="premium-header">
+        <div class="header-left">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="header-title">
+                <div class="logo-section" style="gap: 0.75rem; display: flex; align-items: center;">
+                    <div class="logo-container" style="position: relative; width: 40px; height: 40px;">
+                        <div class="logo-bg" style="position: absolute; inset: 0; background: linear-gradient(135deg, var(--primary-gold), var(--accent-purple)); border-radius: 12px; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);"></div>
+                        <div class="logo-icon" style="position: absolute; inset: 2px; background: var(--deep-dark); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--primary-gold); font-size: 1.2rem;">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="logo-text" style="font-size: 1.2rem; font-weight: 900; background: linear-gradient(135deg, var(--text-primary), var(--primary-gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">مركز الإشعارات</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" id="simpleThemeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            <label class="theme-toggle-switch" id="fancyThemeToggle">
+                <input type="checkbox" id="themeToggle">
+                <span class="theme-toggle-slider">
+                    <div class="moons-hole"> <div class="moon-hole"></div> <div class="moon-hole"></div> <div class="moon-hole"></div> </div>
+                    <div class="black-clouds"> <div class="black-cloud"></div> <div class="black-cloud"></div> <div class="black-cloud"></div> </div>
+                    <div class="clouds"> <div class="cloud"></div> <div class="cloud"></div> <div class="cloud"></div> <div class="cloud"></div> <div class="cloud"></div> <div class="cloud"></div> <div class="cloud"></div> </div>
+                    <div class="stars"> <svg class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg> <svg class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg> <svg class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg> <svg class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg> <svg class="star" viewBox="0 0 20 20"><path d="M 0 10 C 10 10,10 10 ,0 10 C 10 10 , 10 10 , 10 20 C 10 10 , 10 10 , 20 10 C 10 10 , 10 10 , 10 0 C 10 10,10 10 ,0 10 Z"></path></svg> </div>
+                </span>
+            </label>
+            <button class="btn btn-secondary" id="markAllReadBtn">
+                <i class="fas fa-check-double"></i>
+                <span>تحديد الكل كمقروء</span>
+            </button>
+            <button class="btn btn-primary" id="openSettingsBtn">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-item active"> <i class="fas fa-bell"></i> <span>الإشعارات</span> </div>
+            <div class="sidebar-item"> <i class="fas fa-home"></i> <span>الرئيسية</span> </div>
+            <div class="sidebar-item"> <i class="fas fa-book-open"></i> <span>كورساتي</span> </div>
+            <div class="sidebar-item"> <i class="fas fa-clipboard-check"></i> <span>الاختبارات</span> </div>
+            <div class="sidebar-item"> <i class="fas fa-medal"></i> <span>الإنجازات</span> </div>
+            <div class="sidebar-item"> <i class="fas fa-user-circle"></i> <span>الملف الشخصي</span> </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <main class="main-content">
+            <div class="notifications-container">
+                <div class="notifications-header">
+                    <h2> <i class="fas fa-bell"></i> مركز الإشعارات </h2>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="sortBtn"> <i class="fas fa-sort-amount-down"></i> <span>ترتيب حسب الأحدث</span> </button>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="tab active" data-filter="all">الكل</button>
+                    <button class="tab" data-filter="unread">غير مقروءة</button>
+                    <button class="tab" data-filter="test-code">أكواد الاختبارات</button>
+                    <button class="tab" data-filter="course">كورسات</button>
+                    <button class="tab" data-filter="achievement">إنجازات</button>
+                    <button class="tab" data-filter="system">النظام</button>
+                </div>
+
+                <div class="notifications-list" id="notificationsList">
+                    <div class="notification-item unread" data-type="test-code">
+                        <div class="icon-container test-code"> <i class="fas fa-key"></i> </div>
+                        <div class="notification-content">
+                            <h4>كود اختبار الفيزياء متاح الآن</h4>
+                            <p>تم إصدار كود خاص بك لاختبار الفيزياء للفصل الدراسي الثاني.</p>
+                            <div class="test-code-container"> <span class="test-code">PH-2024-789</span> <button class="copy-btn" onclick="copyCode(this, 'PH-2024-789')"> <i class="fas fa-copy"></i> <span>نسخ</span> </button> </div>
+                            <span class="timestamp"> <i class="fas fa-clock"></i> منذ 10 دقائق </span>
+                        </div>
+                        <div class="notification-actions"> <button class="action-btn" onclick="markAsRead(this)"> <i class="fas fa-check"></i> </button> </div>
+                    </div>
+                    <div class="notification-item unread" data-type="course">
+                        <div class="icon-container course"> <i class="fas fa-play-circle"></i> </div>
+                        <div class="notification-content">
+                            <h4>درس جديد: التكامل المتقدم</h4>
+                            <p>تم إضافة الدرس الخامس "التكامل المتقدم" إلى كورس الرياضيات.</p>
+                            <span class="timestamp"> <i class="fas fa-clock"></i> منذ ساعة </span>
+                        </div>
+                        <div class="notification-actions"> <button class="action-btn" onclick="viewDetails(this, 'course')"> <i class="fas fa-arrow-left"></i> </button> </div>
+                    </div>
+                    <div class="notification-item" data-type="achievement">
+                        <div class="icon-container achievement"> <i class="fas fa-trophy"></i> </div>
+                        <div class="notification-content">
+                            <h4>مبهر! لقد حصلت على شارة الذهب</h4>
+                            <p>بفضل تفوقك المستمر، حصلت على شارة "الطالب المتميز" الشهرية.</p>
+                            <span class="timestamp"> <i class="fas fa-clock"></i> أمس </span>
+                        </div>
+                        <div class="notification-actions"> <button class="action-btn" onclick="viewDetails(this, 'achievement')"> <i class="fas fa-eye"></i> </button> </div>
+                    </div>
+                    <div class="notification-item" data-type="system">
+                        <div class="icon-container system"> <i class="fas fa-info-circle"></i> </div>
+                        <div class="notification-content">
+                            <h4>تحديث هام في المنصة</h4>
+                            <p>تم إضافة ميزة المتابعة المباشرة للمعلمين والقدرة على تحديد مواعيد الاختبارات.</p>
+                            <span class="timestamp"> <i class="fas fa-clock"></i> 20 أكتوبر </span>
+                        </div>
+                        <div class="notification-actions"> <button class="action-btn" onclick="viewDetails(this, 'system')"> <i class="fas fa-eye"></i> </button> </div>
+                    </div>
+                    <div class="notification-item" data-type="message">
+                        <div class="icon-container message"> <i class="fas fa-envelope"></i> </div>
+                        <div class="notification-content">
+                            <h4>رسالة من الأستاذ/ أحمد محمد</h4>
+                            <p>أحسنت الأداء في الاختبار الأخير! يرجى مراجعة الملاحظات التفصيلية.</p>
+                            <span class="timestamp"> <i class="fas fa-clock"></i> 18 أكتوبر </span>
+                        </div>
+                        <div class="notification-actions"> <button class="action-btn" onclick="replyToMessage(this)"> <i class="fas fa-reply"></i> </button> </div>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="emptyState" style="display: none;"> <i class="fas fa-bell-slash"></i> <p>لا توجد إشعارات جديدة حالياً</p> </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header"> <h3>إعدادات الإشعارات</h3> <button class="close-btn" id="closeSettingsBtn"> <i class="fas fa-times"></i> </button> </div>
+            <div class="settings-section">
+                <h4><i class="fas fa-bell"></i> الإشعارات داخل المنصة</h4>
+                <div class="setting-item"> <div class="setting-label"> <span>أكواد الاختبارات</span> <small>تلقي إشعارات فورية عند توفر كود جديد</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>تحديثات الكورسات</span> <small>إشعارات عند إضافة دروس أو مواد جديدة</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>الإنجازات والمكافآت</span> <small>إشعارات عند الحصول على إنجازات جديدة</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>تحديثات النظام</span> <small>إشعارات حول ميزات وتحديثات المنصة</small> </div> <label class="toggle-switch"> <input type="checkbox"> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>الرسائل المباشرة</span> <small>إشعارات عند استلام رسائل من المعلمين</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+            </div>
+            <div class="settings-section">
+                <h4><i class="fas fa-envelope"></i> الإشعارات عبر البريد الإلكتروني</h4>
+                <div class="setting-item"> <div class="setting-label"> <span>النشرة الأسبوعية</span> <small>ملخص شامل بأنشطتك وتقدمك الأسبوعي</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>تذكيرات الاختبارات</span> <small>تذكيرات قبل 24 ساعة من موعد الاختبار</small> </div> <label class="toggle-switch"> <input type="checkbox" checked> <span class="toggle-slider"></span> </label> </div>
+                <div class="setting-item"> <div class="setting-label"> <span>العروض والخصومات</span> <small>إشعارات عن العروض الخاصة على الكورسات</small> </div> <label class="toggle-switch"> <input type="checkbox"> <span class="toggle-slider"></span> </label> </div>
+            </div>
+            <div class="modal-footer"> <button class="btn btn-primary" id="saveSettingsBtn"> <i class="fas fa-save"></i> <span>حفظ الإعدادات</span> </button> </div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة المتغيرات
+        let currentFilter = 'all';
+        let sortOrder = 'newest';
+
+        // === كود القائمة الجانبية ===
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const bodyEl = document.body;
+
+        function openSidebar() {
+            sidebar.classList.add('active');
+            sidebarOverlay.classList.add('active');
+            bodyEl.classList.add('body-no-scroll');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            bodyEl.classList.remove('body-no-scroll');
+        }
+
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (sidebar.classList.contains('active')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            closeSidebar();
+        });
+        // === نهاية كود القائمة الجانبية ===
+
+
+        // === كود تبديل الوضع (المعدل) ===
+        const themeToggle = document.getElementById('themeToggle'); // Checkbox
+        const simpleThemeToggle = document.getElementById('simpleThemeToggle'); // Button
+        const simpleThemeIcon = simpleThemeToggle.querySelector('i');
+
+        // دالة لتحديث أيقونة الزر البسيط
+        function updateSimpleThemeIcon(theme) {
+            if (theme === 'dark') {
+                simpleThemeIcon.classList.remove('fa-sun');
+                simpleThemeIcon.classList.add('fa-moon');
+            } else {
+                simpleThemeIcon.classList.remove('fa-moon');
+                simpleThemeIcon.classList.add('fa-sun');
+            }
+        }
+
+        // 1. تحقق من الوضع المحفوظ عند تحميل الصفحة
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        bodyEl.setAttribute('data-theme', savedTheme);
+        themeToggle.checked = (savedTheme === 'dark');
+        updateSimpleThemeIcon(savedTheme); // مزامنة الأيقونة عند التحميل
+
+        // 2. مستمع حدث لزر التبديل الفاخر (Checkbox)
+        themeToggle.addEventListener('change', () => {
+            const newTheme = themeToggle.checked ? 'dark' : 'light';
+            bodyEl.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateSimpleThemeIcon(newTheme); // مزامنة الأيقونة عند التغيير
+        });
+
+        // 3. مستمع حدث لزر التبديل البسيط (Button)
+        simpleThemeToggle.addEventListener('click', () => {
+            themeToggle.checked = !themeToggle.checked;
+            themeToggle.dispatchEvent(new Event('change'));
+        });
+        // === نهاية كود تبديل الوضع ===
+
+
+        // فتح وإغلاق نافذة الإعدادات
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+
+        openSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('active');
+            bodyEl.classList.add('body-no-scroll');
+        });
+
+        function closeSettings() {
+            settingsModal.classList.remove('active');
+            if (!sidebar.classList.contains('active')) {
+                bodyEl.classList.remove('body-no-scroll');
+            }
+        }
+
+        closeSettingsBtn.addEventListener('click', closeSettings);
+
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                closeSettings();
+            }
+        });
+
+        saveSettingsBtn.addEventListener('click', () => {
+            const checkboxes = settingsModal.querySelectorAll('input[type="checkbox"]');
+            const settings = {};
+            checkboxes.forEach(checkbox => {
+                const label = checkbox.closest('.setting-item').querySelector('span').textContent;
+                settings[label] = checkbox.checked;
+            });
+            localStorage.setItem('notificationSettings', JSON.stringify(settings));
+
+            saveSettingsBtn.innerHTML = '<i class="fas fa-check"></i><span>تم الحفظ!</span>';
+            saveSettingsBtn.style.background = 'var(--gradient-success)';
+
+            setTimeout(() => {
+                saveSettingsBtn.innerHTML = '<i class="fas fa-save"></i><span>حفظ الإعدادات</span>';
+                saveSettingsBtn.style.background = '';
+                closeSettings();
+            }, 1500);
+        });
+
+        // تبويبات الفلترة
+        const tabs = document.querySelectorAll('.tab');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentFilter = tab.getAttribute('data-filter');
+                filterNotifications();
+            });
+        });
+
+        // فلترة الإشعارات
+        function filterNotifications() {
+            const notifications = document.querySelectorAll('.notification-item');
+            const emptyState = document.getElementById('emptyState');
+            let visibleCount = 0;
+
+            notifications.forEach(notification => {
+                let shouldShow = false;
+
+                if (currentFilter === 'all') {
+                    shouldShow = true;
+                } else if (currentFilter === 'unread') {
+                    shouldShow = notification.classList.contains('unread');
+                } else {
+                    shouldShow = notification.getAttribute('data-type') === currentFilter;
+                }
+
+                if (shouldShow) {
+                    notification.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    notification.style.display = 'none';
+                }
+            });
+
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        // === كود نسخ الاختبار (المعدل) ===
+
+        // دالة احتياطية للنسخ (الطريقة القديمة)
+        function tryFallbackCopy(button, code) {
+            const textArea = document.createElement('textarea');
+            textArea.value = code;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showCopySuccess(button);
+                } else {
+                    showToast('فشل النسخ. يرجى النسخ يدوياً: ' + code, 'warning');
+                }
+            } catch (err) {
+                console.error('execCommand فشل النسخ بـ:', err);
+                showToast('فشل النسخ. يرجى النسخ يدوياً: ' + code, 'warning');
+            } finally {
+                if (document.body.contains(textArea)) {
+                    document.body.removeChild(textArea);
+                }
+            }
+        }
+
+        // دالة النسخ الرئيسية
+        function copyCode(button, code) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(code).then(() => {
+                    showCopySuccess(button);
+                }).catch(err => {
+                    console.warn('navigator.clipboard.writeText فشل:', err);
+                    tryFallbackCopy(button, code);
+                });
+            } else {
+                tryFallbackCopy(button, code);
+            }
+        }
+
+        // عرض رسالة نجاح النسخ وتغيير مظهر الزر
+        function showCopySuccess(button) {
+            const originalHTML = button.innerHTML;
+            const originalWidth = button.offsetWidth;
+
+            button.innerHTML = '<i class="fas fa-check"></i><span>تم النسخ!</span>';
+            button.classList.add('copied');
+            button.style.minWidth = originalWidth + 'px';
+
+            showToast('تم نسخ الكود بنجاح!', 'success');
+
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.classList.remove('copied');
+                button.style.minWidth = '';
+            }, 2000);
+        }
+        // === نهاية كود نسخ الاختبار ===
+
+
+        // تحديد الإشعار كمقروء
+        function markAsRead(button) {
+            const notificationItem = button.closest('.notification-item');
+            if (notificationItem.classList.contains('unread')) {
+                notificationItem.classList.remove('unread');
+                updateNotificationCount(-1);
+                showToast('تم تحديد الإشعار كمقروء', 'success');
+            }
+        }
+
+        // تحديد الكل كمقروء
+        const markAllReadBtn = document.getElementById('markAllReadBtn');
+        markAllReadBtn.addEventListener('click', () => {
+            const unreadNotifications = document.querySelectorAll('.notification-item.unread');
+            const count = unreadNotifications.length;
+
+            if (count > 0) {
+                unreadNotifications.forEach(notification => {
+                    notification.classList.remove('unread');
+                });
+                updateNotificationCount(-count);
+                showToast(`تم تحديد ${count} إشعارات كمقروءة`, 'success');
+            } else {
+                showToast('لا توجد إشعارات غير مقروءة', 'info');
+            }
+        });
+
+        // تحديث عدد الإشعارات
+        function updateNotificationCount(change) {
+            const badgeCount = document.querySelector('.badge-count');
+            if (!badgeCount) {
+                return;
+            }
+            let count = parseInt(badgeCount.textContent) || 0;
+            count = Math.max(0, count + change);
+            badgeCount.textContent = count;
+            badgeCount.style.display = count === 0 ? 'none' : 'inline-block';
+        }
+
+        // عرض التفاصيل
+        function viewDetails(button, type) {
+            const messages = {
+                course: 'جاري فتح صفحة الكورس...',
+                achievement: 'جاري فتح صفحة الإنجازات...',
+                system: 'جاري فتح صفحة التفاصيل...'
+            };
+            showToast(messages[type] || 'جاري فتح التفاصيل...', 'info');
+        }
+
+        // الرد على رسالة
+        function replyToMessage(button) {
+            showToast('جاري فتح نافذة الرد...', 'info');
+        }
+
+        // ترتيب الإشعارات
+        const sortBtn = document.getElementById('sortBtn');
+        sortBtn.addEventListener('click', () => {
+            sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+            sortNotifications();
+
+            const icon = sortBtn.querySelector('i');
+            icon.className = sortOrder === 'newest' ? 'fas fa-sort-amount-down' : 'fas fa-sort-amount-up';
+            sortBtn.querySelector('span').textContent = sortOrder === 'newest' ? 'ترتيب حسب الأحدث' : 'ترتيب حسب الأقدم';
+        });
+
+        function sortNotifications() {
+            const notificationsList = document.getElementById('notificationsList');
+            const notifications = Array.from(notificationsList.children);
+            notifications.sort((a, b) => {
+                const timeA = a.querySelector('.timestamp').textContent;
+                const timeB = b.querySelector('.timestamp').textContent;
+                if (sortOrder === 'newest') {
+                    return timeA.includes('منذ') ? -1 : 1;
+                } else {
+                    return timeA.includes('منذ') ? 1 : -1;
+                }
+            });
+            notifications.forEach(notification => {
+                notificationsList.appendChild(notification);
+            });
+        }
+
+        // نظام الرسائل المنبثقة
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas ${getToastIcon(type)}"></i><span>${message}</span>`;
+            const style = document.createElement('style');
+            style.textContent = `.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: ${getToastBackground(type)}; color: white; padding: 12px 20px; border-radius: 50px; display: flex; align-items: center; gap: 8px; font-weight: 600; z-index: 10000; animation: slideUp 0.3s ease; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); font-size: 0.9rem; } @keyframes slideUp { from { transform: translateX(-50%) translateY(100px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }`;
+            if (!document.querySelector('style[data-toast]')) {
+                style.setAttribute('data-toast', 'true');
+                document.head.appendChild(style);
+            }
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideUp 0.3s ease reverse';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        function getToastIcon(type) {
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle', warning: 'fa-exclamation-triangle' };
+            return icons[type] || icons.info;
+        }
+
+        function getToastBackground(type) {
+            const backgrounds = { success: 'var(--gradient-success)', error: 'var(--gradient-danger)', info: 'var(--gradient-info)', warning: 'var(--gradient-warning)' };
+            return backgrounds[type] || backgrounds.info;
+        }
+
+        // إضافة تأثيرات حركية عند التمرير
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
+            item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            observer.observe(item);
+        });
+
+        // تحميل الإعدادات المحفوظة
+        const savedSettings = localStorage.getItem('notificationSettings');
+        if (savedSettings) {
+            const settings = JSON.parse(savedSettings);
+            const checkboxes = settingsModal.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                const label = checkbox.closest('.setting-item').querySelector('span').textContent;
+                if (settings[label] !== undefined) {
+                    checkbox.checked = settings[label];
+                }
+            });
+        }
+
+        // محاكاة إشعارات جديدة
+        setTimeout(() => {
+            showToast('لديك إشعار جديد!', 'info');
+        }, 5000);
+
+        // معالجة تغيير حجم الشاشة
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (window.innerWidth > 1024) {
+                    closeSidebar();
+                }
+            }, 250);
+        });
+
+    </script>
+</body>
+</html>

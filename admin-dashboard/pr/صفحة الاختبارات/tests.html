@@ -1237,7 +1237,7 @@
             
             // Calculate other statistics
             const totalStudents = currentTests.reduce((sum, test) => sum + (test.students_count || 0), 0);
-            const completedTests = currentTests.filter(test => test.status === 'completed').length;
+            const completedTests = 0; // تم التعديل - عمود 'status' غير موجود
             const averageScore = calculateAverageScore();
             
             // Update students count
@@ -1268,10 +1268,18 @@
         // Fetch and render quizzes from Supabase
         async function fetchAndRenderQuizzes() {
             try {
-                const { data, error } = await supabaseClient
-                    .from('quizzes')
-                    .select('*')
-                    .order('created_at', { ascending: false });
+                // 1. جلب المستخدم (المدرس) الحالي
+                const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            if (userError || !user) {
+                showNotification('خطأ في التعرف على المستخدم', 'error');
+                return;
+            }
+            // 2. استدعاء الدالة الجديدة (RPC) وإرسال ID المدرس لها
+            const { data, error } = await supabaseClient
+                .rpc('get_quizzes_with_stats', {
+                    p_teacher_id: user.id
+                })
+                .order('created_at', { ascending: false });
 
                 if (error) {
                     showNotification('خطأ في جلب الاختبارات', 'error');
@@ -1317,9 +1325,7 @@
                             <h3>${test.title || 'بدون عنوان'}</h3>
                             <span class="test-type">${test.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}</span>
                         </div>
-                        <div class="test-status">
-                            <span class="status-badge ${test.status || 'active'}">${(test.status || 'active') === 'active' ? 'نشط' : 'غير نشط'}</span>
-                        </div>
+
                     </div>
                     
                     <div class="test-stats">
@@ -1414,9 +1420,7 @@
                             <h3>${test.title || 'بدون عنوان'}</h3>
                             <span class="test-type">${test.quiz_type === 'short' ? 'اختبار قصير' : 'اختبار نهائي'}</span>
                         </div>
-                        <div class="test-status">
-                            <span class="status-badge ${test.status || 'active'}">${(test.status || 'active') === 'active' ? 'نشط' : 'غير نشط'}</span>
-                        </div>
+
                     </div>
                     
                     <div class="test-stats">

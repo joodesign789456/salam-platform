@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أنيميشنات الإشعارات - مركز القيادة التعليمي</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/cards.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/dark-mode.css">
+    <link rel="stylesheet" href="../css/enhanced-header.css">
+    
+    <style>
+        .animations-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-6);
+            min-height: calc(100vh - 120px);
+        }
+        
+        .animations-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-8);
+            padding: var(--space-6);
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animations-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .animations-title-section h1 {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            background: linear-gradient(135deg, var(--dark-text-primary), var(--admin-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-2);
+        }
+        
+        .animations-title-section p {
+            font-size: var(--text-lg);
+            color: var(--dark-text-muted);
+            font-weight: var(--font-medium);
+        }
+        
+        .animations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--space-6);
+            margin-top: var(--space-6);
+        }
+        
+        .animation-card {
+            background: var(--glass-admin);
+            border: 1px solid var(--glass-admin-border);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-6);
+            backdrop-filter: blur(20px);
+            box-shadow: var(--glass-admin-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .animation-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .animation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .animation-card-header {
+            margin-bottom: var(--space-4);
+        }
+        
+        .animation-card-header h3 {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--dark-text-primary);
+            margin-bottom: var(--space-2);
+        }
+        
+        .animation-card-header p {
+            font-size: var(--text-sm);
+            color: var(--dark-text-muted);
+        }
+        
+        .animation-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+            margin: var(--space-4) 0;
+        }
+        
+        .btn-send-notification {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-send-notification i {
+            position: absolute;
+            transition: all 0.5s ease;
+        }
+        
+        .btn-send-notification .icon-default {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        
+        .btn-send-notification .icon-sent {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+        
+        .animation-controls {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+        
+        .control-btn {
+            padding: var(--space-2) var(--space-4);
+            background: var(--gradient-admin-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-weight: var(--font-semibold);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: var(--text-sm);
+        }
+        
+        .control-btn:hover {
+            transform: var(--button-hover-scale);
+        }
+        
+        .control-btn.reset {
+            background: var(--gradient-warning);
+        }
+        
+        /* Animation 1: Bounce */
+        .animation-1 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-1 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-1 .btn-send-notification.sending .icon-default {
+            animation: bounceSend 1s ease-in-out forwards;
+        }
+        
+        .animation-1 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-1 .btn-send-notification.sent .icon-sent {
+            animation: bounceShow 0.4s ease-out forwards;
+        }
+        
+        @keyframes bounceSend {
+            0% { transform: translateY(0); opacity: 1; }
+            25% { transform: translateY(-20px); opacity: 0.7; }
+            50% { transform: translateY(0); opacity: 1; }
+            75% { transform: translateY(-10px); opacity: 0.8; }
+            100% { transform: translateY(20px); opacity: 0; }
+        }
+        
+        @keyframes bounceShow {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animation 2: Rotate */
+        .animation-2 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-2 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-2 .btn-send-notification.sending .icon-default {
+            animation: rotateSend 1s ease-in-out forwards;
+        }
+        
+        .animation-2 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-2 .btn-send-notification.sent .icon-sent {
+            animation: rotateShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes rotateSend {
+            0% { transform: rotate(0deg); opacity: 1; }
+            100% { transform: rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes rotateShow {
+            0% { transform: rotate(-180deg) scale(0.5); opacity: 0; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+        
+        /* Animation 3: Fade */
+        .animation-3 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-3 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-3 .btn-send-notification.sending .icon-default {
+            animation: fadeSend 1s ease-in-out forwards;
+        }
+        
+        .animation-3 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-3 .btn-send-notification.sent .icon-sent {
+            animation: fadeShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes fadeSend {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+        
+        @keyframes fadeShow {
+            0% { opacity: 0; transform: scale(1.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Animation 4: Slide */
+        .animation-4 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-4 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-4 .btn-send-notification.sending .icon-default {
+            animation: slideSend 1s ease-in-out forwards;
+        }
+        
+        .animation-4 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-4 .btn-send-notification.sent .icon-sent {
+            animation: slideShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes slideSend {
+            0% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(50px); opacity: 0; }
+        }
+        
+        @keyframes slideShow {
+            0% { transform: translateX(-30px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Animation 5: Pulse */
+        .animation-5 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-5 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-5 .btn-send-notification.sending .icon-default {
+            animation: pulseSend 1s ease-in-out forwards;
+        }
+        
+        .animation-5 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-5 .btn-send-notification.sent .icon-sent {
+            animation: pulseShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes pulseSend {
+            0% { transform: scale(1); opacity: 1; }
+            25% { transform: scale(1.2); opacity: 0.8; }
+            50% { transform: scale(0.9); opacity: 0.6; }
+            75% { transform: scale(1.1); opacity: 0.4; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes pulseShow {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animation 6: Flip */
+        .animation-6 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-6 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-6 .btn-send-notification.sending .icon-default {
+            animation: flipSend 1s ease-in-out forwards;
+        }
+        
+        .animation-6 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-6 .btn-send-notification.sent .icon-sent {
+            animation: flipShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes flipSend {
+            0% { transform: rotateY(0); opacity: 1; }
+            100% { transform: rotateY(180deg); opacity: 0; }
+        }
+        
+        @keyframes flipShow {
+            0% { transform: rotateY(-180deg); opacity: 0; }
+            100% { transform: rotateY(0); opacity: 1; }
+        }
+        
+        /* Animation 7: Zoom */
+        .animation-7 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-7 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-7 .btn-send-notification.sending .icon-default {
+            animation: zoomSend 1s ease-in-out forwards;
+        }
+        
+        .animation-7 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-7 .btn-send-notification.sent .icon-sent {
+            animation: zoomShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes zoomSend {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes zoomShow {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animation 8: Swing */
+        .animation-8 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-8 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-8 .btn-send-notification.sending .icon-default {
+            animation: swingSend 1s ease-in-out forwards;
+        }
+        
+        .animation-8 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-8 .btn-send-notification.sent .icon-sent {
+            animation: swingShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes swingSend {
+            0% { transform: rotate(0deg); opacity: 1; }
+            20% { transform: rotate(15deg); }
+            40% { transform: rotate(-10deg); }
+            60% { transform: rotate(5deg); }
+            80% { transform: rotate(-5deg); }
+            100% { transform: rotate(0deg); opacity: 0; }
+        }
+        
+        @keyframes swingShow {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animation 9: Pop */
+        .animation-9 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-9 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-9 .btn-send-notification.sending .icon-default {
+            animation: popSend 1s ease-in-out forwards;
+        }
+        
+        .animation-9 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-9 .btn-send-notification.sent .icon-sent {
+            animation: popShow 0.4s ease-out forwards;
+        }
+        
+        @keyframes popSend {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes popShow {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Animation 10: Wave */
+        .animation-10 .btn-send-notification {
+            background: var(--gradient-info);
+            box-shadow: 0 4px 16px rgba(8, 145, 178, 0.3);
+        }
+        
+        .animation-10 .btn-send-notification:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.5);
+        }
+        
+        .animation-10 .btn-send-notification.sending .icon-default {
+            animation: waveSend 1s ease-in-out forwards;
+        }
+        
+        .animation-10 .btn-send-notification.sent {
+            background: var(--gradient-success);
+            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.3);
+        }
+        
+        .animation-10 .btn-send-notification.sent .icon-sent {
+            animation: waveShow 0.5s ease-out forwards;
+        }
+        
+        @keyframes waveSend {
+            0% { transform: translate(0, 0); opacity: 1; }
+            25% { transform: translate(5px, -5px); }
+            50% { transform: translate(10px, 0); }
+            75% { transform: translate(15px, 5px); }
+            100% { transform: translate(20px, 0); opacity: 0; }
+        }
+        
+        @keyframes waveShow {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .animations-container {
+                padding: var(--space-4);
+            }
+            
+            .animations-header {
+                padding: var(--space-4);
+            }
+            
+            .animations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles-container"></div>
+    </div>
+
+    <!-- Premium Header -->
+    <header class="premium-header">
+        <div class="header-content">
+            <!-- Left Section: Logo & Navigation -->
+            <div class="header-left">
+                <button id="mobileMenuToggle" class="menu-toggle" aria-label="فتح القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-section">
+                    <div class="logo-container">
+                        <div class="logo-bg"></div>
+                        <div class="logo-icon">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                    </div>
+                    <div class="logo-text-section">
+                        <span class="logo-text">مركز القيادة التعليمي</span>
+                        <div class="logo-subtitle">أنيميشنات الإشعارات</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section: Tools & User -->
+            <div class="header-right">
+                <!-- Control Tools -->
+                <div class="control-tools">
+                    <button class="tool-btn" title="إشعارات" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="tool-btn" title="إعادة تعيين" onclick="refreshPage()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="tool-btn" title="تبديل الوضع" onclick="toggleTheme()">
+                        <i class="fas fa-sun" id="themeIconHeader"></i>
+                    </button>
+                </div>
+
+                <!-- User Profile -->
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <img src="https://i.top4top.io/p_3556runai1.jpg" alt="صورة المدير">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-profile-name">جاري التحميل...</span>
+                        <span class="user-role">مدير النظام</span>
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" onclick="toggleUserMenu()">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i>
+                                الملف الشخصي
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                الإعدادات
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-chart-bar"></i>
+                                التقارير
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="premium-sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <!-- Navigation -->
+                <nav class="sidebar-nav">
+                    <!-- Main Navigation -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>الرئيسية</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToDashboard()">
+                                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                                    <span class="nav-text">لوحة التحكم</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="if(typeof navigateToTests === 'function') { navigateToTests(); } else { console.error('Function navigateToTests not found'); alert('خطأ: الدالة غير موجودة'); } return false;">
+                                    <i class="fas fa-clipboard-check nav-icon"></i>
+                                    <span class="nav-text">الاختبارات</span>
+                                    <span class="nav-badge" id="testsCount">0</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tests Management Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>إدارة الاختبارات</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="../student-codes/index.html" class="nav-link">
+                                    <i class="fas fa-user-graduate nav-icon"></i>
+                                    <span class="nav-text">كود الطالب</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../create-test/index.html" class="nav-link">
+                                    <i class="fas fa-plus-circle nav-icon"></i>
+                                    <span class="nav-text">إنشاء اختبار جديد</span>
+                                </a>
+                            </li>
+                            <li class="nav-item active">
+                                <a href="#" class="nav-link">
+                                    <i class="fas fa-bell nav-icon"></i>
+                                    <span class="nav-text">أنيميشنات الإشعارات</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- System Section -->
+                    <div class="nav-section">
+                        <div class="nav-section-header">
+                            <h3>النظام</h3>
+                            <div class="nav-section-indicator"></div>
+                        </div>
+                        <ul class="nav-list">
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#settings" class="nav-link">
+                                    <i class="fas fa-cog nav-icon"></i>
+                                    <span class="nav-text">الإعدادات</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#security" class="nav-link">
+                                    <i class="fas fa-shield-alt nav-icon"></i>
+                                    <span class="nav-text">الأمان</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../صفحة داشبورد الادمن/index.html#backups" class="nav-link">
+                                    <i class="fas fa-database nav-icon"></i>
+                                    <span class="nav-text">النسخ الاحتياطية</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+
+                <!-- System Status Card -->
+                <div class="system-status-card">
+                    <div class="status-item">
+                        <span>الخادم الرئيسي</span>
+                        <span class="status-text">
+                            <span class="status-dot-small"></span>
+                            متصل
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="animations-container">
+                <!-- Header -->
+                <div class="animations-header">
+                    <div class="animations-title-section">
+                        <h1>أنيميشنات الإشعارات</h1>
+                        <p>اختر الأنيميشن المفضل لديك لزر إرسال الإشعارات</p>
+                    </div>
+                </div>
+
+                <!-- Animations Grid -->
+                <div class="animations-grid">
+                    <!-- Animation 1: Bounce -->
+                    <div class="animation-card animation-1">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن القفز</h3>
+                            <p>أيقونة ترتد للأعلى ثم تختفي</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 1)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 1)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 2: Rotate -->
+                    <div class="animation-card animation-2">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن التدوير</h3>
+                            <p>أيقونة تدور 360 درجة أثناء الاختفاء</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 2)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 2)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 3: Fade -->
+                    <div class="animation-card animation-3">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن التلاشي</h3>
+                            <p>أيقونة تتلاشى مع تصغير الحجم</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 3)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 3)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 4: Slide -->
+                    <div class="animation-card animation-4">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن الانزلاق</h3>
+                            <p>أيقونة تنزلق إلى الجانب وتختفي</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 4)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 4)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 5: Pulse -->
+                    <div class="animation-card animation-5">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن النبض</h3>
+                            <p>أيقونة تنبض وتتغير الحجم عدة مرات</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 5)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 5)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 6: Flip -->
+                    <div class="animation-card animation-6">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن الانقلاب</h3>
+                            <p>أيقونة تقلب رأساً على عقب</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 6)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 6)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 7: Zoom -->
+                    <div class="animation-card animation-7">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن التكبير</h3>
+                            <p>أيقونة تكبر ثم تصغر وتختفي</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 7)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 7)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 8: Swing -->
+                    <div class="animation-card animation-8">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن التأرجح</h3>
+                            <p>أيقونة تتأرجح يميناً ويساراً</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 8)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 8)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 9: Pop -->
+                    <div class="animation-card animation-9">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن الظهور</h3>
+                            <p>أيقونة تظهر بتكبير مفاجئ</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 9)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 9)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+
+                    <!-- Animation 10: Wave -->
+                    <div class="animation-card animation-10">
+                        <div class="animation-card-header">
+                            <h3>أنيميشن الموجة</h3>
+                            <p>أيقونة تتحرك بحركة مموجة</p>
+                        </div>
+                        <div class="animation-preview">
+                            <button class="btn-send-notification" onclick="triggerAnimation(this, 10)">
+                                <i class="icon-default fas fa-paper-plane"></i>
+                                <i class="icon-sent fas fa-check"></i>
+                            </button>
+                        </div>
+                        <div class="animation-controls">
+                            <button class="control-btn" onclick="triggerAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'), 10)">تشغيل</button>
+                            <button class="control-btn reset" onclick="resetAnimation(this.parentElement.previousElementSibling.querySelector('.btn-send-notification'))">إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase-client.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/animations.js"></script>
+    
+    <script>
+        // Function to trigger animation
+        function triggerAnimation(button, animationNumber) {
+            // Reset any existing animation classes
+            resetAnimation(button);
+            
+            // Add sending class to trigger animation
+            setTimeout(() => {
+                button.classList.add('sending');
+                
+                // After animation duration, show success state
+                setTimeout(() => {
+                    button.classList.remove('sending');
+                    button.classList.add('sent');
+                    
+                    // Reset to default state after 2 seconds
+                    setTimeout(() => {
+                        button.classList.remove('sent');
+                    }, 2000);
+                }, 1000);
+            }, 100);
+        }
+        
+        // Function to reset animation
+        function resetAnimation(button) {
+            button.classList.remove('sending', 'sent');
+        }
+        
+        // Navigation functions
+        function navigateToDashboard() {
+            console.log('Navigating to dashboard...');
+            try {
+                showInfoMessage('جاري الانتقال إلى لوحة التحكم...');
+                setTimeout(() => {
+                    window.location.href = '../صفحة داشبورد الادمن/index.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to dashboard:', error);
+                showErrorMessage('خطأ في التنقل إلى لوحة التحكم: ' + error.message);
+            }
+        }
+
+        function navigateToTests() {
+            console.log('Navigating to tests...');
+            try {
+                showInfoMessage('جاري الانتقال إلى صفحة الاختبارات...');
+                setTimeout(() => {
+                    window.location.href = '../صفحة الاختبارات/tests.html';
+                }, 1000);
+            } catch (error) {
+                console.error('Error navigating to tests:', error);
+                showErrorMessage('خطأ في التنقل إلى صفحة الاختبارات: ' + error.message);
+            }
+        }
+
+        function refreshPage() {
+            showInfoMessage('جاري تحديث الصفحة...');
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+
+        // Export functions for global use
+        window.navigateToDashboard = navigateToDashboard;
+        window.navigateToTests = navigateToTests;
+        window.refreshPage = refreshPage;
+        window.triggerAnimation = triggerAnimation;
+        window.resetAnimation = resetAnimation;
+    </script>
+</body>
+</html>

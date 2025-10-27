@@ -28,12 +28,52 @@ async function verifyAdmin() {
     
     if (userRole === 'admin') {
         console.log("✅ [auth.js] تم التحقق بنجاح. المستخدم هو مدير.");
-        // إذا كان المستخدم مديرًا، لا تفعل شيئًا واسمح للصفحة بالتحميل
+        // تحميل اسم المدير
+        loadAdminProfile(session.user);
     } else {
         console.error(`🚫 [auth.js] وصول مرفوض. دور المستخدم هو '${userRole}' وليس 'admin'.`);
         // إذا لم يكن مديرًا، قم بتسجيل الخروج وإعادة التوجيه
         await supabaseClient.auth.signOut();
         window.location.href = '../تسجيل دخول/index.html';
+    }
+}
+
+// دالة لجلب وعرض اسم المدير من جدول profiles
+async function loadAdminProfile(user) {
+    const userNameElement = document.getElementById('user-profile-name');
+    if (!userNameElement) {
+        console.error('[auth.js] عنصر اسم المستخدم (user-profile-name) غير موجود في الصفحة.');
+        return;
+    }
+
+    try {
+        // جلب الاسم الكامل من جدول profiles المطابق لـ user.id
+        const { data, error } = await supabaseClient
+            .from('profiles')
+            .select('full_name')
+            .eq('id', user.id)
+            .single();
+
+        if (error) {
+            // إذا كان الخطأ بسبب عدم العثور على صف، فهذا ليس خطأً حقيقياً
+            if (error.code === 'PGRST116') {
+                console.warn('[auth.js] لم يتم العثور على ملف شخصي للمستخدم.');
+                userNameElement.textContent = 'مدير النظام';
+                return;
+            }
+            throw error;
+        }
+
+        if (data && data.full_name) {
+            userNameElement.textContent = data.full_name;
+            console.log(`[auth.js] تم عرض اسم المستخدم بنجاح: ${data.full_name}`);
+        } else {
+            userNameElement.textContent = 'مدير النظام';
+            console.warn('[auth.js] تم جلب الملف الشخصي ولكن حقل full_name فارغ.');
+        }
+    } catch (error) {
+        console.error('[auth.js] حدث خطأ أثناء جلب بيانات المدير:', error.message);
+        userNameElement.textContent = 'مدير النظام'; // اسم احتياطي عند حدوث خطأ
     }
 }
 
