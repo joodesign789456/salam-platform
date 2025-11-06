@@ -1,4 +1,11 @@
 // ===================================
+// تهيئة Supabase Client (يجب أن يكون أول شيء)
+// ===================================
+const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+// ===================================
 // المتغيرات العامة والأساسية
 // ===================================
 let currentQuiz = null; // سيحتوي على كائن الاختبار الكامل من Supabase
@@ -56,17 +63,157 @@ const religiousMessages = [
     "قال تعالى: {وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا}"
 ];
 
+// ===================================
+// نظام الوضع المضيء/المظلم (Theme System)
+// ===================================
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    const themeIcon = document.getElementById('themeIconHeader');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        themeIcon?.classList.remove('fa-sun');
+        themeIcon?.classList.add('fa-moon');
+    }
+}
+
+// تحميل الثيم فوراً (قبل DOMContentLoaded)
+loadTheme();
+
+// ===================================
+// دوال تحميل البيانات من الكاش (Cache-First Hydration)
+// ===================================
+function loadCachedProfile() {
+    try {
+        const cachedProfile = JSON.parse(localStorage.getItem('user_profile'));
+        if (cachedProfile) {
+            if (cachedProfile.full_name) {
+                const headerUserName = document.getElementById('header-user-name');
+                if (headerUserName) headerUserName.textContent = cachedProfile.full_name;
+            }
+            if (cachedProfile.avatar_url) {
+                // 1. جلب الرابط المكيش (اللي ممكن يكون فيه ?t=...)
+                const cachedUrl = cachedProfile.avatar_url;
+
+                // 2. تنظيف الرابط (عشان نضمن إننا نضيف مقاسات صح)
+                const cleanUrl = cachedUrl.split('?')[0];
+
+                // 3. إنشاء رابط بالمقاس + الصيغة المطلوبة للهيدر (صورة صغيرة)
+                const headerAvatarUrl = cleanUrl + '?width=64&height=64&format=webp';
+
+                // 4. تحديث صورة الهيدر
+                const headerUserAvatar = document.querySelector('.user-avatar'); // استخدمنا querySelector عشان ده كلاس
+                if (headerUserAvatar) headerUserAvatar.src = headerAvatarUrl;
+            }
+        }
+    } catch (error) {
+        console.warn('Error loading cached profile:', error);
+    }
+}
+
+async function loadUserHeaderInfo() {
+    try {
+        const userInfoString = localStorage.getItem('user_info');
+        if (!userInfoString) {
+            console.warn('No user info found in localStorage');
+            return;
+        }
+
+        const userInfo = JSON.parse(userInfoString);
+        
+        const { data: profileData, error: profileError } = await supabaseClient
+            .from('profiles')
+            .select('avatar_url, full_name')
+            .eq('id', userInfo.id)
+            .single();
+
+        const headerUserNameElement = document.getElementById('header-user-name');
+        if (headerUserNameElement) {
+            if (profileData?.full_name) {
+                headerUserNameElement.textContent = profileData.full_name;
+            } else {
+                const userMetadata = userInfo.user_metadata;
+                const displayName = (userMetadata?.first_name && userMetadata?.last_name)
+                    ? `${userMetadata.first_name} ${userMetadata.last_name}`
+                    : userInfo.email || 'مستخدم';
+                headerUserNameElement.textContent = displayName;
+            }
+        }
+
+        if (profileData?.avatar_url) {
+            // 1. جلب الرابط الأساسي من قاعدة البيانات (ده نظيف مفيهوش ?t)
+            const baseAvatarUrl = profileData.avatar_url;
+
+            // 2. إنشاء كود كسر الكاش (ضروري عشان لو غير الصورة)
+            const cacheBuster = 't=' + new Date().getTime();
+
+            // 3. إنشاء رابط بالمقاس + الصيغة + كسر الكاش للهيدر
+            const headerAvatarUrl = baseAvatarUrl + '?width=64&height=64&format=webp&' + cacheBuster;
+
+            // 4. تحديث صورة الهيدر
+            const userAvatarElement = document.querySelector('.user-avatar');
+            if (userAvatarElement) {
+                userAvatarElement.src = headerAvatarUrl;
+            }
+
+            // 5. (مهم) تحديث الكاش بالرابط "الوسط" (200x200) عشان المرة الجاية
+            const profileAvatarUrl = baseAvatarUrl + '?width=200&height=200&format=webp&' + cacheBuster;
+            const cachedProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
+            cachedProfile.avatar_url = profileAvatarUrl; // <-- حفظنا الرابط أبو مقاس 200
+            if (profileData.full_name) {
+                cachedProfile.full_name = profileData.full_name;
+            }
+            localStorage.setItem('user_profile', JSON.stringify(cachedProfile));
+        }
+    } catch (error) {
+        console.error('Error loading user header info:', error);
+    }
+}
 
 // ===================================
 // 1. تحميل وعرض الاختبارات عند فتح الصفحة
 // ===================================
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    // 1. (فوري) تحميل الكاش لحل "الومضة"
+    loadCachedProfile();
+
+    // 2. (فوري) فحص الصلاحية
+    const userRole = localStorage.getItem('user_role');
+    if (!userRole || userRole !== 'student') {
+        console.error('Access Denied: User is not a student. Redirecting to login.');
+        window.location.href = '../تسجيل دخول/index.html';
+        return;
+    }
+
+    // 3. (مهم) حقن الجلسة الآمنة
+    try {
+        const savedSession = JSON.parse(localStorage.getItem('user_session'));
+        if (!savedSession) throw new Error('الجلسة غير موجودة.');
+        const { error } = await supabaseClient.auth.setSession(savedSession);
+        if (error) throw error;
+    } catch (e) {
+        console.error('فشل في استعادة الجلسة:', e.message);
+        alert('حدث خطأ أثناء استعادة جلستك. يرجى تسجيل الدخول مرة أخرى.');
+        window.location.href = '../تسجيل دخول/index.html';
+        return;
+    }
+
+    // 4. (غير متزامن) تحديث بيانات الهيدر من السيرفر
+    loadUserHeaderInfo(); 
+
+    // 5. (غير متزامن) تحميل الاختبارات (الكود الأصلي)
     loadAndDisplayQuizzes();
-    // ربط الأحداث العامة التي لا تتغير
+    
+    // 6. ربط الأحداث العامة (الكود الأصلي)
     setupGeneralEventListeners();
     
-    // بدء التحديث التلقائي
+    // 7. بدء التحديث التلقائي (الكود الأصلي)
     startAutoRefresh();
+    
+    // 8. تهيئة نظام الفلاتر
+    setupFilterEventListeners();
+    
+    // 9. تهيئة أزرار الهيدر (PRO, الإشعارات, القائمة الجانبية)
+    setupHeaderButtons();
     
     // إضافة مستمع زر التحديث اليدوي
     document.getElementById('refreshQuizzesBtn')?.addEventListener('click', function() {
@@ -1907,3 +2054,296 @@ function addWatermarkCSS() {
 document.addEventListener('DOMContentLoaded', function() {
     addWatermarkCSS();
 });
+
+// ===================================
+// نظام الفلاتر للاختبارات
+// ===================================
+const activeFilters = {
+    subject: 'all',
+    level: 'all',
+    duration: 'all',
+    status: 'all'
+};
+
+// DOM Elements للفلاتر
+let subjectFilter, levelFilter, durationFilter, statusFilter, quizCards;
+
+function setupFilterEventListeners() {
+    // تهيئة العناصر
+    subjectFilter = document.getElementById('subjectFilter');
+    levelFilter = document.getElementById('levelFilter');
+    durationFilter = document.getElementById('durationFilter');
+    statusFilter = document.getElementById('statusFilter');
+    quizCards = document.querySelectorAll('.quiz-card');
+
+    // ربط الفلاتر المنسدلة
+    subjectFilter?.addEventListener('change', applyAllFilters);
+    levelFilter?.addEventListener('change', applyAllFilters);
+    durationFilter?.addEventListener('change', applyAllFilters);
+    statusFilter?.addEventListener('change', applyAllFilters);
+
+    // تطبيق الفلاتر المبدئية
+    applyAllFilters();
+}
+
+// الدالة المركزية لتطبيق كل الفلاتر
+function applyAllFilters() {
+    // تحديث كائن الفلاتر
+    updateActiveFilters();
+
+    let visibleCount = 0;
+
+    // المرور على كل اختبار وتطبيق منطق الفلترة
+    quizCards.forEach(card => {
+        const cardData = {
+            subject: card.dataset.subject || '',
+            level: card.dataset.level || '',
+            duration: card.dataset.duration || '',
+            status: card.dataset.status || ''
+        };
+
+        let shouldShow = true;
+
+        // التحقق من المادة
+        if (activeFilters.subject !== 'all' && activeFilters.subject !== cardData.subject) {
+            shouldShow = false;
+        }
+        // التحقق من المستوى
+        if (activeFilters.level !== 'all' && activeFilters.level !== cardData.level) {
+            shouldShow = false;
+        }
+        // التحقق من المدة
+        if (activeFilters.duration !== 'all' && activeFilters.duration !== cardData.duration) {
+            shouldShow = false;
+        }
+        // التحقق من الحالة
+        if (activeFilters.status !== 'all' && activeFilters.status !== cardData.status) {
+            shouldShow = false;
+        }
+
+        // إظهار أو إخفاء الاختبار
+        if (shouldShow) {
+            card.classList.remove('hidden');
+            card.classList.add('visible');
+            visibleCount++;
+        } else {
+            card.classList.remove('visible');
+            card.classList.add('hidden');
+        }
+    });
+
+    // عرض رسالة جميلة عند الفلترة
+    showFilterNotification(visibleCount);
+}
+
+// دالة مساعدة لتحديث كائن الفلاتر
+function updateActiveFilters() {
+    activeFilters.subject = subjectFilter?.value || 'all';
+    activeFilters.level = levelFilter?.value || 'all';
+    activeFilters.duration = durationFilter?.value || 'all';
+    activeFilters.status = statusFilter?.value || 'all';
+}
+
+// دالة لعرض رسائل الفلترة الجميلة
+function showFilterNotification(visibleCount) {
+    const totalCount = quizCards.length;
+    
+    let message = '';
+    let icon = 'fas fa-filter';
+    let type = 'info';
+    
+    // تحديد الرسالة حسب الفلاتر النشطة
+    if (activeFilters.subject !== 'all' || activeFilters.level !== 'all' || 
+        activeFilters.duration !== 'all' || activeFilters.status !== 'all') {
+        
+        const filterTexts = [];
+        
+        if (activeFilters.subject !== 'all') {
+            const subjectTexts = {
+                'physics': 'الفيزياء',
+                'chemistry': 'الكيمياء',
+                'biology': 'الأحياء',
+                'mathematics': 'الرياضيات'
+            };
+            filterTexts.push(subjectTexts[activeFilters.subject] || activeFilters.subject);
+        }
+        
+        if (activeFilters.level !== 'all') {
+            const levelTexts = {
+                'beginner': 'مبتدئ',
+                'intermediate': 'متوسط',
+                'advanced': 'متقدم'
+            };
+            filterTexts.push(levelTexts[activeFilters.level] || activeFilters.level);
+        }
+        
+        if (activeFilters.duration !== 'all') {
+            const durationTexts = {
+                'short': 'أقل من 10 دقائق',
+                'medium': '10-30 دقيقة',
+                'long': 'أكثر من 30 دقيقة'
+            };
+            filterTexts.push(durationTexts[activeFilters.duration] || activeFilters.duration);
+        }
+        
+        if (activeFilters.status !== 'all') {
+            const statusTexts = {
+                'available': 'متاح',
+                'in-progress': 'قيد التقدم',
+                'completed': 'مكتمل'
+            };
+            filterTexts.push(statusTexts[activeFilters.status] || activeFilters.status);
+        }
+        
+        if (visibleCount > 0) {
+            message = `تم العثور على ${visibleCount} اختبار من ${totalCount} بناءً على: ${filterTexts.join(' • ')}`;
+            icon = 'fas fa-search';
+            type = 'success';
+        } else {
+            message = `لم يتم العثور على اختبارات تطابق: ${filterTexts.join(' • ')}`;
+            icon = 'fas fa-exclamation-triangle';
+            type = 'error';
+        }
+    } else {
+        message = `عرض جميع الاختبارات (${totalCount} اختبار)`;
+        icon = 'fas fa-list';
+        type = 'info';
+    }
+    
+    // تم إزالة الإشعارات القديمة
+}
+
+// ===================================
+// تهيئة أزرار الهيدر (Header Buttons)
+// ===================================
+function setupHeaderButtons() {
+    // فتح نافذة PRO
+    const proButton = document.getElementById('proButton');
+    const proModal = document.getElementById('proModal');
+    if (proButton && proModal) {
+        proButton.addEventListener('click', () => {
+            proModal.classList.add('active');
+        });
+        // إغلاق عند الضغط خارج المحتوى
+        proModal.addEventListener('click', (e) => {
+            if (e.target === proModal) {
+                proModal.classList.remove('active');
+            }
+        });
+        // أزرار الإغلاق والاختيار
+        const closeBtn = proModal.querySelector('.pro-modal-close');
+        closeBtn?.addEventListener('click', () => proModal.classList.remove('active'));
+        proModal.querySelectorAll('.pro-plan-button').forEach(button => {
+            button.addEventListener('click', function () {
+                const plan = this.closest('.pro-plan').querySelector('.pro-plan-name')?.textContent?.trim();
+                const price = this.closest('.pro-plan').querySelector('.new-price')?.textContent?.trim() || this.closest('.pro-plan').querySelector('.pro-plan-price')?.textContent?.trim();
+                alert(`تم اختيار باقة ${plan} بسعر ${price} جنيه مصري`);
+                proModal.classList.remove('active');
+            });
+        });
+    }
+
+    // تبديل القائمة الجانبية
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const mainContent = document.getElementById('mainContent');
+        
+        if (sidebar && overlay && mainContent) {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-open');
+        }
+    }
+    
+    // إغلاق القائمة عند النقر على التغميق
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', function() {
+            toggleSidebar();
+        });
+    }
+    
+    // زر القائمة للموبايل
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    if (mobileMenuToggle) {
+        mobileMenuToggle.addEventListener('click', function() {
+            toggleSidebar();
+        });
+    }
+
+    // زر الإشعارات
+    const notificationBtn = document.getElementById('notificationBtn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', () => {
+            window.location.href = '../صفحة الإشعارات/index.html';
+        });
+    }
+
+    // ربط القائمة المنسدلة للمستخدم
+    setupUserMenu();
+}
+
+function setupUserMenu() {
+    const userSection = document.querySelector('.user-section');
+    if (userSection) {
+        userSection.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleUserMenu(event);
+        });
+    }
+    
+    document.addEventListener('click', function (event) {
+        const userDropdown = document.getElementById('userDropdown');
+        const overlay = document.getElementById('pageOverlay');
+        if (!userDropdown || !overlay) return;
+        
+        const isClickInsideDropdown = userDropdown.contains(event.target);
+        const isClickInsideProfileTrigger = userSection && userSection.contains(event.target);
+
+        if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
+            userDropdown.classList.remove('user-dropdown-show');
+            overlay.classList.remove('active');
+        }
+    });
+}
+
+function toggleUserMenu(event) {
+    if (event) { event.stopPropagation(); }
+    const dropdown = document.getElementById('userDropdown');
+    const overlay = document.getElementById('pageOverlay');
+    if (!dropdown || !overlay) return;
+
+    const isOpening = !dropdown.classList.contains('user-dropdown-show');
+
+    if (isOpening) {
+        // Reset styles FIRST
+        dropdown.style.left = '';
+        dropdown.style.right = '';
+
+        // Add show class and overlay active class
+        dropdown.classList.add('user-dropdown-show');
+        overlay.classList.add('active');
+
+        // Then calculate position
+        setTimeout(() => {
+            const rect = dropdown.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+
+            if (rect.left < 0) {
+                dropdown.style.left = '0px';
+                dropdown.style.right = 'auto';
+            } else if (rect.right > viewportWidth) {
+                dropdown.style.right = '0px';
+                dropdown.style.left = 'auto';
+            }
+        }, 0);
+    } else {
+        // Just remove classes if closing via trigger
+        dropdown.classList.remove('user-dropdown-show');
+        overlay.classList.remove('active');
+    }
+}
+
+// Export for onclick handlers
+window.toggleUserMenu = toggleUserMenu;

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الخطة التعليمية - منصة سلام</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <style>
@@ -548,6 +549,7 @@
             border: 2px solid rgba(245, 158, 11, 0.5);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
+            object-fit: cover; /* منع تشوه الصورة */
         }
 
         body.light-mode .user-avatar {
@@ -3150,42 +3152,77 @@
     </script>
 
     <script>
-        // انتظر حتى يتم تحميل كل عناصر الصفحة
-        window.addEventListener('DOMContentLoaded', () => {
-            // 1. اقرأ بيانات المستخدم من الذاكرة المحلية
-            const userInfoString = localStorage.getItem('user_info');
+        // ===== تهيئة Supabase =====
+        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
 
-            // 2. تأكد من وجود بيانات
-            if (userInfoString) {
+        // ===== دالة موحدة لتحديث معلومات المستخدم في الهيدر =====
+        async function loadUserHeaderInfo() {
+            try {
+            const userInfoString = localStorage.getItem('user_info');
+                if (!userInfoString) {
+                    console.warn('No user info found in localStorage');
+                    return;
+                }
+
                 const userInfo = JSON.parse(userInfoString);
                 
-                // Supabase يخزن البيانات الإضافية مثل الاسم داخل user_metadata
-                const userMetadata = userInfo.user_metadata;
+                const { data: profileData, error: profileError } = await supabaseClient
+                    .from('profiles')
+                    .select('avatar_url, full_name')
+                    .eq('id', userInfo.id)
+                    .single();
 
-                // 3. قم بتكوين الاسم الكامل
-                // استخدم الاسم الأول والأخير إذا كانا موجودين، وإلا استخدم البريد الإلكتروني
-                const displayName = (userMetadata.first_name && userMetadata.last_name) 
-                    ? `${userMetadata.first_name} ${userMetadata.last_name}` 
-                    : userInfo.email;
-
-                // 4. ابحث عن العناصر في الصفحة وقم بتحديثها
-                const userDisplayNameElement = document.getElementById('user-display-name');
+                // تحديث الاسم
                 const headerUserNameElement = document.getElementById('header-user-name');
-
-                if (userDisplayNameElement) {
-                    userDisplayNameElement.textContent = displayName;
-                }
                 if (headerUserNameElement) {
+                    if (profileData?.full_name) {
+                        headerUserNameElement.textContent = profileData.full_name;
+                    } else {
+                        const userMetadata = userInfo.user_metadata;
+                        const displayName = (userMetadata?.first_name && userMetadata?.last_name)
+                            ? `${userMetadata.first_name} ${userMetadata.last_name}`
+                            : userInfo.email || 'مستخدم';
                     headerUserNameElement.textContent = displayName;
                 }
+                }
 
-                console.log('تم تحديث الخطة التعليمية باسم:', displayName);
-            } else {
-                // في حالة عدم وجود بيانات مستخدم (ربما دخل الصفحة مباشرة)
-                console.log('لا يوجد مستخدم مسجل دخوله.');
-                // يمكننا لاحقاً إضافة كود هنا ليعيده إلى صفحة تسجيل الدخول
-                // window.location.href = '../تسجيل-دخول/index.html';
+                // تحديث الصورة (هندسة تحميل - مقاس صغير للهيدر + كسر الكاش)
+                if (profileData?.avatar_url) {
+                    // 1. جلب الرابط الأساسي من قاعدة البيانات (ده نظيف مفيهوش ?t)
+                    const baseAvatarUrl = profileData.avatar_url;
+
+                    // 2. إنشاء كود كسر الكاش (ضروري عشان لو غير الصورة)
+                    const cacheBuster = 't=' + new Date().getTime();
+
+                    // 3. إنشاء رابط بالمقاس + الصيغة + كسر الكاش للهيدر
+                    const headerAvatarUrl = baseAvatarUrl + '?width=64&height=64&format=webp&' + cacheBuster;
+
+                    // 4. تحديث صورة الهيدر
+                    const userAvatarElement = document.querySelector('.user-avatar');
+                    if (userAvatarElement) {
+                        userAvatarElement.src = headerAvatarUrl;
+                    }
+
+                    // 5. (مهم) تحديث الكاش بالرابط "الوسط" (200x200) عشان المرة الجاية
+                    const profileAvatarUrl = baseAvatarUrl + '?width=200&height=200&format=webp&' + cacheBuster;
+                    const cachedProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
+                    cachedProfile.avatar_url = profileAvatarUrl; // <-- حفظنا الرابط أبو مقاس 200
+                    if (profileData.full_name) {
+                        cachedProfile.full_name = profileData.full_name;
+                    }
+                    localStorage.setItem('user_profile', JSON.stringify(cachedProfile));
+                }
+            } catch (error) {
+                console.error('Error loading user header info:', error);
             }
+        }
+
+        // انتظر حتى يتم تحميل كل عناصر الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            // تحميل معلومات المستخدم في الهيدر
+            loadUserHeaderInfo();
         });
     </script>
 </body>

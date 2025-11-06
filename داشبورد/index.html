@@ -697,6 +697,7 @@
             border: 2px solid rgba(245, 158, 11, 0.5);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
+            object-fit: cover; /* منع تشوه الصورة */
         }
 
         body.light-mode .user-avatar {
@@ -708,6 +709,12 @@
             border-color: var(--gold);
             transform: scale(1.05);
         }
+
+        /* إصلاح تشوه صورة البطاقة الرئيسية */
+        #user-profile-avatar {
+            object-fit: cover;
+        }
+
         /* زر القائمة الجانبية */
         .menu-toggle {
             width: 36px; /* تقليل الحجم */
@@ -2516,7 +2523,7 @@
                             متصل
                         </span>
                     </div>
-                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                    <img src="" alt="صورة المستخدم" class="user-avatar">
                     <div class="user-menu">
                         <div class="user-dropdown" id="userDropdown">
                             <a href="../صفحة البروفايل/index.html" class="dropdown-item">
@@ -2629,7 +2636,7 @@
         <div class="luxury-card mb-4 sm:mb-6">
             <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-reverse sm:space-x-6">
                 <div class="relative">
-                    <img src="https://picsum.photos/seed/user123/100/100.jpg" alt="صورة المستخدم" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-3 border-[var(--accent)]/50">
+                    <img id="user-profile-avatar" src="" alt="صورة المستخدم" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-3 border-[var(--accent)]/50">
                     <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-gray-900 flex items-center justify-center">
                         <i class="fas fa-check text-white text-xs"></i>
                     </div>
@@ -3028,6 +3035,39 @@
         </div>
     </div>
 
+    <!-- ===== مودال استكمال الملف الشخصي ===== -->
+    <div id="avatarOnboardingModal" class="pro-modal">
+        <div class="pro-modal-content" style="max-width: 500px; text-align: center;">
+            
+            <div class="pro-close" id="closeAvatarModal">
+                <i class="fas fa-times"></i>
+            </div>
+
+            <div class="gold-icon" style="margin: 0 auto 1.5rem auto; width: 70px; height: 70px; font-size: 2rem;">
+                <i class="fas fa-camera-retro"></i>
+            </div>
+
+            <div class="pro-modal-header" style="margin-bottom: 1.5rem;">
+                <h2 class="pro-modal-title" style="font-size: 1.75rem;">أكمل ملفك الشخصي!</h2>
+                <p style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6;">
+                    أهلاً بك في منصة سلام! لاحظنا أنك لم تقم برفع صورة شخصية.
+                    <br>
+                    صورتك تساعد مدرسيك وزملائك على التعرف عليك بسهولة.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="goToProfileBtn" class="pro-plan-button primary" style="width: 100%;">
+                    <i class="fas fa-upload ml-2"></i>
+                    رفع صورة الآن
+                </button>
+                <button id="skipAvatarBtn" class="pro-plan-button secondary" style="width: 100%;">
+                    لاحقاً
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         // نظام الوضع المضيء
         function toggleTheme() {
@@ -3281,27 +3321,141 @@
         const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s'; // تم التعيين حسب طلب المستخدم
         const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
 
+        // ===== دالة تحميل البيانات من الكاش (Cache-First Hydration) =====
+        function loadCachedProfile() {
+            try {
+                const cachedProfile = JSON.parse(localStorage.getItem('user_profile'));
+                if (cachedProfile) {
+                    // تحديث الاسم في بطاقة المستخدم (الداشبورد)
+                    const userDisplayNameElement = document.getElementById('user-display-name');
+                    if (userDisplayNameElement && cachedProfile.full_name) {
+                        userDisplayNameElement.textContent = cachedProfile.full_name;
+                    }
+
+                    // تحديث الاسم في الهيدر
+                    const headerUserName = document.getElementById('header-user-name');
+                    if (headerUserName && cachedProfile.full_name) {
+                        headerUserName.textContent = cachedProfile.full_name;
+                    }
+
+                    // تحديث صورة بطاقة المستخدم (هندسة تحميل - مقاسات مختلفة)
+                    if (cachedProfile.avatar_url) {
+                        // 1. جلب الرابط المكيش (اللي ممكن يكون فيه ?t=...)
+                        const cachedUrl = cachedProfile.avatar_url;
+
+                        // 2. تنظيف الرابط (عشان نضمن إننا نضيف مقاسات صح)
+                        const cleanUrl = cachedUrl.split('?')[0];
+
+                        // 3. إنشاء روابط بالمقاسات + الصيغة المطلوبة
+                        const headerAvatarUrl = cleanUrl + '?width=64&height=64&format=webp';
+                        const profileAvatarUrl = cleanUrl + '?width=200&height=200&format=webp';
+
+                        // 4. تحديث الهيدر (صورة صغيرة)
+                        const headerUserAvatar = document.querySelector('.user-avatar');
+                        if (headerUserAvatar) {
+                            headerUserAvatar.src = headerAvatarUrl;
+                        }
+
+                        // 5. تحديث بطاقة المستخدم (صورة وسط)
+                        const userProfileAvatarElement = document.getElementById('user-profile-avatar');
+                        if (userProfileAvatarElement) {
+                            userProfileAvatarElement.src = profileAvatarUrl;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.warn('Error loading cached profile:', error);
+                // Continue execution even if cache read fails
+            }
+        }
+
         // ===== الكود الديناميكي للداشبورد =====
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            // ✅ Cache-First: تحميل البيانات من الكاش فوراً (قبل أي شيء)
+            loadCachedProfile();
+
+            // 1. تعريف متغيرات المودال الجديد
+            const avatarModal = document.getElementById('avatarOnboardingModal');
+            const closeAvatarModalBtn = document.getElementById('closeAvatarModal');
+            const goToProfileBtn = document.getElementById('goToProfileBtn');
+            const skipAvatarBtn = document.getElementById('skipAvatarBtn');
+
+            // 2. دوال التحكم في المودال
+            function showAvatarOnboardingModal() {
+                // تحقق إذا كان المودال ظهر في هذه الجلسة
+                if (sessionStorage.getItem('avatarModalShown')) {
+                    return; // لا تظهره مرة أخرى
+                }
+
+                if (avatarModal) {
+                    avatarModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    sessionStorage.setItem('avatarModalShown', 'true'); // سجل أنه ظهر
+                }
+            }
+
+            function hideAvatarOnboardingModal() {
+                if (avatarModal) {
+                    avatarModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+
+            // 3. ربط أزرار المودال الجديد
+            if (closeAvatarModalBtn) closeAvatarModalBtn.addEventListener('click', hideAvatarOnboardingModal);
+            if (skipAvatarBtn) skipAvatarBtn.addEventListener('click', hideAvatarOnboardingModal);
+            if (goToProfileBtn) {
+                goToProfileBtn.addEventListener('click', () => {
+                    // توجيه لصفحة البروفايل الموجودة بالفعل
+                    window.location.href = '../صفحة البروفايل/index.html'; 
+                });
+            }
+            // إغلاق المودال عند النقر خارجها (اختياري لكن احترافي)
+            if (avatarModal) {
+                avatarModal.addEventListener('click', (e) => {
+                    if (e.target === avatarModal) {
+                        hideAvatarOnboardingModal();
+                    }
+                });
+            }
+
             // هذه الدالة الرئيسية ستقوم بتشغيل كل شيء بالترتيب
             async function initializeDashboard() {
-                const userInfoString = localStorage.getItem('user_info');
+                // ✅ حقن الجلسة (Session Injection) - التحقق الأمني
+                try {
+                    const savedSession = JSON.parse(localStorage.getItem('user_session'));
+                    if (!savedSession) {
+                        // لو مفيش جلسة، رجعه لصفحة اللوجن
+                        alert('الجلسة غير موجودة. يرجى تسجيل الدخول أولاً.');
+                        window.location.href = '../تسجيل دخول/index.html';
+                        return;
+                    }
 
-                if (!userInfoString) {
-                    console.error('المستخدم غير مسجل!');
-                    // window.location.href = '../تسجيل-دخول/index.html';
+                    // هنا نقوم بتعريف العميل (Client) بالجلسة المحفوظة
+                    const { error } = await supabaseClient.auth.setSession(savedSession);
+                    if (error) throw error;
+
+                } catch (e) {
+                    console.error('فشل في استعادة الجلسة:', e);
+                    // لو الجلسة منتهية أو بايظة، رجعه للوجن
+                    alert('حدث خطأ أثناء استعادة جلستك. يرجى تسجيل الدخول مرة أخرى.');
+                    window.location.href = '../تسجيل دخول/index.html';
                     return;
                 }
 
-                const userInfo = JSON.parse(userInfoString);
+                // 2. جلب المستخدم من الجلسة الآمنة
+                const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+                if (userError || !user) {
+                    throw new Error('المستخدم غير مسجل!');
+                }
 
-                // استدعاء كل الدوال لتحديث أجزاء الصفحة
-                updateUserInfo(userInfo);
-                await fetchCourseStats(userInfo); // await لضمان حساب التقدم العام بشكل صحيح
-                await fetchGoldenStats(userInfo);
+                // 3. استدعاء باقي دوال الداشبورد
+                await updateUserInfo(user); // استخدم (user) بدل (userInfo) القديمة
+                await fetchCourseStats(user); // استخدم (user)
+                await fetchGoldenStats(user);
             }
 
-            function updateUserInfo(userInfo) {
+            async function updateUserInfo(userInfo) {
                 const userMetadata = userInfo.user_metadata;
                 const displayName = (userMetadata.first_name && userMetadata.last_name)
                     ? `${userMetadata.first_name} ${userMetadata.last_name}`
@@ -3311,73 +3465,217 @@
                 const headerUserNameElement = document.getElementById('header-user-name');
                 if (userDisplayNameElement) userDisplayNameElement.textContent = displayName;
                 if (headerUserNameElement) headerUserNameElement.textContent = displayName;
+
+                // ✅ جلب avatar_url من جدول profiles
+                try {
+                    const { data: profileData, error: profileError } = await supabaseClient
+                        .from('profiles')
+                        .select('avatar_url, full_name')
+                        .eq('id', userInfo.id)
+                        .single();
+
+                    if (!profileError && profileData) {
+                        // تحديث الاسم إذا كان full_name موجود
+                        if (profileData.full_name) {
+                            const finalName = profileData.full_name;
+                            if (userDisplayNameElement) userDisplayNameElement.textContent = finalName;
+                            if (headerUserNameElement) headerUserNameElement.textContent = finalName;
+                        }
+
+                        // تحديث الصورة إذا كان avatar_url موجود (هندسة تحميل - مقاسات مختلفة + كسر الكاش)
+                        if (profileData.avatar_url) {
+                            // 1. جلب الرابط الأساسي من قاعدة البيانات (ده نظيف مفيهوش ?t)
+                            const baseAvatarUrl = profileData.avatar_url;
+
+                            // 2. إنشاء كود كسر الكاش (ضروري عشان لو غير الصورة)
+                            const cacheBuster = 't=' + new Date().getTime();
+
+                            // 3. إنشاء روابط بالمقاسات + الصيغة + كسر الكاش
+                            const headerAvatarUrl = baseAvatarUrl + '?width=64&height=64&format=webp&' + cacheBuster;
+                            const profileAvatarUrl = baseAvatarUrl + '?width=200&height=200&format=webp&' + cacheBuster;
+
+                            // 4. تحديث الهيدر (صورة صغيرة)
+                            const userAvatarElement = document.querySelector('.user-avatar');
+                            if (userAvatarElement) {
+                                userAvatarElement.src = headerAvatarUrl;
+                            }
+
+                            // 5. تحديث بطاقة المستخدم (صورة وسط)
+                            const userProfileAvatarElement = document.getElementById('user-profile-avatar');
+                            if (userProfileAvatarElement) {
+                                userProfileAvatarElement.src = profileAvatarUrl;
+                            }
+
+                            // 6. (مهم) تحديث الكاش بالرابط "الوسط" عشان المرة الجاية
+                            const cachedProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
+                            cachedProfile.avatar_url = profileAvatarUrl; // <-- حفظنا الرابط أبو مقاس 200
+                            if (profileData.full_name) {
+                                cachedProfile.full_name = profileData.full_name;
+                            }
+                            localStorage.setItem('user_profile', JSON.stringify(cachedProfile));
+                        }
+
+                        // 4. ✅ المنطق "الذكي" - إذا لم يكن لدى المستخدم صورة
+                        if (!profileData.avatar_url) {
+                            // استدعاء المودال الفخم
+                            showAvatarOnboardingModal();
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching user profile:', error);
+                }
             }
 
             async function fetchCourseStats(userInfo) {
-                // جلب عدد المسارات الجارية
-                const { count: inProgressCount, error: inProgressError } = await supabaseClient
-                    .from('enrollments').select('*', { count: 'exact', head: true })
-                    .eq('user_id', userInfo.id).eq('status', 'in_progress');
+                try {
+                    // جلب عدد المسارات الجارية (in_progress)
+                    const { count: inProgressCount, error: inProgressError } = await supabaseClient
+                        .from('enrollments')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('user_id', userInfo.id)
+                        .eq('status', 'in_progress');
 
-                // جلب عدد المسارات المكتملة
-                const { count: completedCount, error: completedError } = await supabaseClient
-                    .from('enrollments').select('*', { count: 'exact', head: true })
-                    .eq('user_id', userInfo.id).eq('status', 'completed');
+                    if (inProgressError) {
+                        console.error('خطأ في جلب المسارات الجارية:', inProgressError);
+                        // اعرض 0 لو حصل خطأ عشان الصفحة متتكسرش
+                        document.getElementById('inprogress-courses-count').textContent = 0; 
+                    } else {
+                        document.getElementById('inprogress-courses-count').textContent = inProgressCount || 0;
+                    }
 
-                // جلب العدد الكلي للمسارات
-                const { count: totalCoursesCount, error: totalCoursesError } = await supabaseClient
-                    .from('courses').select('*', { count: 'exact', head: true });
+                    // جلب عدد المسارات المكتملة (completed)
+                    const { count: completedCount, error: completedError } = await supabaseClient
+                        .from('enrollments')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('user_id', userInfo.id)
+                        .eq('status', 'completed');
 
-                if (inProgressError || completedError || totalCoursesError) {
-                    console.error('خطأ في جلب إحصائيات المسارات:', inProgressError || completedError || totalCoursesError);
-                    return;
+                    if (completedError) {
+                        console.error('خطأ في جلب المسارات المكتملة:', completedError);
+                        document.getElementById('completed-courses-count').textContent = 0;
+                    } else {
+                        document.getElementById('completed-courses-count').textContent = completedCount || 0;
+                    }
+                    
+                    // (ده الجزء القديم زي ما هو)
+                    // جلب العدد الكلي للمسارات لحساب المتبقي
+                    const { count: totalCoursesCount, error: totalCoursesError } = await supabaseClient
+                        .from('courses')
+                        .select('*', { count: 'exact', head: true });
+
+                    if (totalCoursesError) {
+                        console.error('خطأ في جلب العدد الكلي للكورسات:', totalCoursesError);
+                        document.getElementById('remaining-courses-count').textContent = 0;
+                    } else {
+                        const inProgressCountSafe = inProgressCount || 0;
+                        const completedCountSafe = completedCount || 0;
+                        const remainingCount = totalCoursesCount - (inProgressCountSafe + completedCountSafe);
+                        document.getElementById('remaining-courses-count').textContent = Math.max(0, remainingCount);
+                    }
+
+                    // تحديث عدد الشهادات (اللي هو نفسه عدد الكورسات المكتملة)
+                    const certificatesCountElement = document.getElementById('certificates-count');
+                    if (certificatesCountElement) {
+                        certificatesCountElement.textContent = completedCount || 0;
+                    }
+
+                } catch (error) {
+                    console.error('خطأ عام في fetchCourseStats:', error);
+                    // صفر كل العدادات لو حصل خطأ كبير
+                    document.getElementById('inprogress-courses-count').textContent = 0;
+                    document.getElementById('completed-courses-count').textContent = 0;
+                    document.getElementById('remaining-courses-count').textContent = 0;
                 }
-
-                const remainingCount = totalCoursesCount - (inProgressCount + completedCount);
-
-                document.getElementById('completed-courses-count').textContent = completedCount;
-                document.getElementById('inprogress-courses-count').textContent = inProgressCount;
-                document.getElementById('remaining-courses-count').textContent = Math.max(0, remainingCount);
             }
 
+            // === الدالة الجديدة والمطورة لحساب الـ XP والشريط ===
             async function fetchGoldenStats(userInfo) {
-                // جلب XP
-                const { data: xpData, error: xpError } = await supabaseClient
-                    .from('quiz_attempts').select('xp_earned').eq('user_id', userInfo.id);
+                try {
+                    // --- 1. جلب XP من الاختبارات ---
+                    const { data: quizXpData, error: quizError } = await supabaseClient
+                        .from('quiz_attempts')
+                        .select('xp_earned')
+                        .eq('user_id', userInfo.id);
 
-                // جلب عدد الاختبارات
-                const { count: quizzesCount, error: quizError } = await supabaseClient
-                    .from('quiz_attempts').select('*', { count: 'exact', head: true }).eq('user_id', userInfo.id);
+                    if (quizError) {
+                        console.error('Error fetching quiz XP:', quizError);
+                        throw new Error('Failed to fetch quiz XP');
+                    }
 
-                // جلب الدروس المكتملة لحساب ساعات الدراسة والتقدم
-                const { data: completedLessonsData, error: lessonsError, count: completedLessonsCount } = await supabaseClient
-                    .from('lesson_progress').select('lessons(duration_in_minutes)', { count: 'exact' }).eq('user_id', userInfo.id);
+                    // --- 2. جلب XP من الدروس ---
+                    const { data: lessonXpData, error: lessonsError } = await supabaseClient
+                        .from('lesson_progress')
+                        .select('xp_earned')
+                        .eq('user_id', userInfo.id);
 
-                // جلب العدد الإجمالي للدروس
-                const { count: totalLessonsCount, error: totalLessonsError } = await supabaseClient
-                    .from('lessons').select('id', { count: 'exact' });
+                    if (lessonsError) {
+                        console.error('Error fetching lesson XP:', lessonsError);
+                        throw new Error('Failed to fetch lesson XP');
+                    }
 
-                // التعامل مع الأخطاء
-                if (xpError || quizError || lessonsError || totalLessonsError) {
-                    console.error('Error fetching golden stats', xpError || quizError || lessonsError || totalLessonsError);
-                    return;
+                    // --- 3. تجميع الحسابات ---
+                    const totalQuizXp = quizXpData.reduce((sum, attempt) => sum + (attempt.xp_earned || 0), 0);
+                    const totalLessonXp = lessonXpData.reduce((sum, progress) => sum + (progress.xp_earned || 0), 0);
+                    const totalXp = totalQuizXp + totalLessonXp;
+
+                    // --- 4. حساب الشريط (المنطق الجديد) ---
+                    // ده الرقم المستهدف للوصول للمستوى التالي (هنثبته مؤقتًا)
+                    const targetXpForLevel = 1000; // (مثلاً: المستوى الأول يتطلب 1000 XP)
+                    
+                    // حساب النسبة المئوية بناءً على الـ XP
+                    let progressPercentage = 0;
+                    if (targetXpForLevel > 0) {
+                        // بنحسب النسبة
+                        progressPercentage = (totalXp / targetXpForLevel) * 100;
+                    }
+                    
+                    // نتأكد إن الشريط ميعديش 100%
+                    const finalPercentage = Math.min(progressPercentage, 100);
+
+                    // --- 5. تحديث الواجهة (UI) ---
+                    document.getElementById('user-xp').textContent = `${totalXp} XP`;
+                    // (تحديث الشريط والنسبة المئوية)
+                    document.getElementById('user-progress-text').textContent = `مستوى التقدم العام ${Math.floor(finalPercentage)}%`;
+                    document.getElementById('user-progress-bar').style.width = `${finalPercentage}%`;
+                    
+                    
+
+                    // --- 6. جلب باقي الإحصائيات للكروت (زي ما كانت) ---
+                    const { count: quizzesCount, error: quizCountError } = await supabaseClient
+                        .from('quiz_attempts')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('user_id', userInfo.id);
+
+                    if (quizCountError) {
+                        console.error('Error fetching quiz count:', quizCountError);
+                        throw new Error('Failed to fetch quiz count');
+                    }
+
+                    const { data: completedLessonsData, error: completedLessonsError } = await supabaseClient
+                        .from('lesson_progress')
+                        .select('lessons ( duration_in_minutes )')
+                        .eq('user_id', userInfo.id)
+                        .eq('is_completed', true);
+
+                    if (completedLessonsError) {
+                        console.error('Error fetching completed lessons data:', completedLessonsError);
+                        throw new Error('Failed to fetch completed lessons data');
+                    }
+
+                    // --- 7. تحديث الكروت الذهبية (زي ما كانت) ---
+                    document.getElementById('certificates-count').textContent = document.getElementById('completed-courses-count').textContent;
+                    document.getElementById('quizzes-count').textContent = quizzesCount;
+                    const totalMinutes = completedLessonsData.reduce((sum, progress) => sum + (progress.lessons ? progress.lessons.duration_in_minutes : 0), 0);
+                    const totalHours = Math.floor(totalMinutes / 60);
+                    document.getElementById('study-hours-count').textContent = totalHours;
+
+                } catch (error) {
+                    console.error('Error fetching golden stats:', error.message);
+                    // صفر العدادات لو حصل خطأ
+                    document.getElementById('user-xp').textContent = '0 XP';
+                    document.getElementById('user-progress-text').textContent = '0%';
+                    document.getElementById('user-progress-bar').style.width = '0%';
                 }
-
-                // حساب وعرض XP
-                const totalXp = xpData.reduce((sum, attempt) => sum + attempt.xp_earned, 0);
-                document.getElementById('user-xp').textContent = `${totalXp} XP`;
-
-                // حساب وعرض التقدم العام
-                const progressPercentage = (totalLessonsCount > 0) ? Math.round((completedLessonsCount / totalLessonsCount) * 100) : 0;
-                document.getElementById('user-progress-text').textContent = `${progressPercentage}%`;
-                document.getElementById('user-progress-bar').style.width = `${progressPercentage}%`;
-
-                // تحديث الكروت الذهبية
-                document.getElementById('certificates-count').textContent = document.getElementById('completed-courses-count').textContent; // عدد الشهادات = عدد الكورسات المكتملة
-                document.getElementById('quizzes-count').textContent = quizzesCount;
-                const totalMinutes = completedLessonsData.reduce((sum, progress) => sum + (progress.lessons ? progress.lessons.duration_in_minutes : 0), 0);
-                const totalHours = Math.floor(totalMinutes / 60);
-                document.getElementById('study-hours-count').textContent = totalHours;
             }
 
             // تشغيل كل شيء

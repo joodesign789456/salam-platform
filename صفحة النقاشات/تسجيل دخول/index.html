@@ -1831,7 +1831,8 @@
 
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i>جاري إنشاء الحساب...';
 
-            // ===== START: تعديل كائن options.data ليحتوي على teacher_id =====
+            // ===== START: التعديل الجديد لمنطق إنشاء الحساب =====
+            // 1. إنشاء الحساب بدون إرسال teacher_id في options.data
             const { data, error } = await supabaseClient.auth.signUp({
                 email: email,
                 password: password,
@@ -1840,21 +1841,45 @@
                         first_name: firstName,
                         last_name: lastName,
                         phone: phone,
-                        role: 'student', // تعيين دور الطالب تلقائياً
-                        teacher_id: selectedTeacherId // إضافة معرف المدرس المحدد
+                        role: 'student' // تعيين دور الطالب تلقائياً
+                        // (تم حذف teacher_id من هنا)
                     }
                 }
             });
-            // ===== END: تعديل كائن options.data =====
 
             if (error) {
-                showSystemMessage(`خطأ: ${error.message}`, 'error');
-            } else {
-                showSystemMessage('تم إنشاء الحساب بنجاح! يرجى التحقق من بريدك الإلكتروني لتفعيل الحساب.', 'success');
-                console.log('User signed up:', data.user);
-                form.reset();
+                // لو فشل إنشاء الحساب نفسه (زي إيميل مكرر)، اعرض الخطأ
+                showSystemMessage(`خطأ في إنشاء الحساب: ${error.message}`, 'error');
+                submitBtn.innerHTML = 'إنشاء حساب';
+                submitBtn.disabled = false;
+                return; // أوقف التنفيذ
             }
 
+            // 2. (الخطوة الجديدة) لو الحساب اتنشأ بنجاح، اربط الطالب بالمدرس
+            if (data.user) {
+                console.log('User signed up:', data.user);
+
+                // 3. إضافة العلاقة في جدول الربط الجديد
+                const { error: linkError } = await supabaseClient
+                    .from('student_teacher_links')
+                    .insert({ 
+                        student_id: data.user.id, // الـ ID بتاع الطالب الجديد
+                        teacher_id: selectedTeacherId // الـ ID بتاع المدرس اللي اختاره
+                    });
+
+                if (linkError) {
+                    // لو فشل الربط (ده خطأ داخلي ولازم نتابعه)
+                    console.error('فشل في ربط الطالب بالمدرس:', linkError);
+                    showSystemMessage('تم إنشاء حسابك، ولكن حدث خطأ أثناء تسجيلك مع المدرس. يرجى التواصل مع الدعم.', 'error');
+                } else {
+                    // نجح 100%
+                    showSystemMessage('تم إنشاء الحساب وربطك بالمدرس بنجاح! يرجى التحقق من بريدك الإلكتروني.', 'success');
+                    console.log('Student linked to teacher successfully.');
+                    form.reset();
+                }
+            }
+            // ===== END: التعديل الجديد لمنطق إنشاء الحساب =====
+            
             submitBtn.innerHTML = 'إنشاء حساب';
             submitBtn.disabled = false;
         }

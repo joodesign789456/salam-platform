@@ -41,8 +41,9 @@ async function verifyAdmin() {
 // دالة لجلب وعرض اسم المدير من جدول profiles
 async function loadAdminProfile(user) {
     const userNameElement = document.getElementById('user-profile-name');
+    // كدة الكود هيقف بهدوء لو ملقاش العنصر، من غير ما يطلع إيرور أحمر
     if (!userNameElement) {
-        console.error('[auth.js] عنصر اسم المستخدم (user-profile-name) غير موجود في الصفحة.');
+        console.warn('[auth.js] عنصر (user-profile-name) غير مطلوب في هذه الصفحة.');
         return;
     }
 

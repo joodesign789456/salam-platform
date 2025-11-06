@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشاهدة الكورس - منصة سلام</title>
+
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* =================================
+           1. Global Styles & Theme Variables
+           ================================= */
+        :root {
+            --primary-color: #5F0F40;
+            --primary-light: #7D2E5C;
+            --background-color: #f8f9fa;
+            --surface-color: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --radius: 12px;
+            --transition: all 0.3s ease-in-out;
+            --youtube-red: #FF0000;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #f59e0b;
+            --primary-light: #fbbf24;
+            --background-color: #0f172a;
+            --surface-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --youtube-red: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* =================================
+           2. Layout Structure - Responsive Design
+           ================================= */
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+            .theme-toggle:hover {
+                color: var(--primary-color);
+                border-color: var(--primary-color);
+                transform: translateY(-2px);
+            }
+
+        .course-page-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        /* Responsive Layout */
+        @media (min-width: 768px) {
+            .course-page-container {
+                padding: 1.25rem;
+                gap: 1.25rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .course-page-container {
+                flex-direction: row-reverse;
+                padding: 1.5rem;
+                gap: 1.5rem;
+            }
+        }
+
+        /* =================================
+           3. Main Content & Video Player - Responsive
+           ================================= */
+        .main-content-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background-color: #000;
+            -webkit-touch-callout: none;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+        }
+
+        [data-theme="dark"] .video-container {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .lesson-details {
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        [data-theme="dark"] .lesson-details {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        #lesson-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        #lesson-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Responsive adjustments for lesson details */
+        @media (min-width: 768px) {
+            .lesson-details {
+                padding: 1.25rem;
+                margin-top: 1.25rem;
+            }
+
+            #lesson-title {
+                font-size: 1.5rem;
+            }
+
+            #lesson-description {
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .lesson-details {
+                padding: 1.5rem;
+                margin-top: 1.5rem;
+            }
+
+            #lesson-title {
+                font-size: 1.75rem;
+            }
+
+            #lesson-description {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+        }
+
+        /* =================================
+           4. Sidebar Playlist - Responsive
+           ================================= */
+        .sidebar-playlist-area {
+            width: 100%;
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            height: fit-content;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        [data-theme="dark"] .sidebar-playlist-area {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        @media (min-width: 768px) {
+            .sidebar-playlist-area {
+                padding: 1rem;
+                max-height: 400px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar-playlist-area {
+                width: 320px;
+                position: sticky;
+                top: 80px;
+                max-height: 70vh;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .sidebar-playlist-area {
+                width: 380px;
+            }
+        }
+
+        .sidebar-playlist-area h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        @media (min-width: 768px) {
+            .sidebar-playlist-area h3 {
+                font-size: 1.25rem;
+            }
+        }
+
+        #lessons-playlist {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+            #lessons-playlist::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            #lessons-playlist::-webkit-scrollbar-track {
+                background: transparent;
+            }
+
+            #lessons-playlist::-webkit-scrollbar-thumb {
+                background: var(--border-color);
+                border-radius: 3px;
+            }
+
+        .lesson-item-style {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+            .lesson-item-style:hover {
+                background-color: var(--background-color);
+                color: var(--text-primary);
+                transform: translateX(-5px);
+            }
+
+            .lesson-item-style.active {
+                background-color: var(--primary-color);
+                color: white;
+                border-color: var(--primary-color);
+                font-weight: 700;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+
+        .lesson-title {
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lesson-duration {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.15rem 0.4rem;
+            border-radius: 5px;
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .lesson-item-style.active .lesson-duration {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* =================================
+           5. Final Custom Player - Responsive YouTube Clone
+           ================================= */
+        #youtube-player-div {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #video-facade {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+            #video-facade::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.3);
+                transition: background 0.3s ease;
+            }
+
+            #video-facade:hover::before {
+                background: rgba(0, 0, 0, 0.5);
+            }
+
+        .custom-play-button {
+            background-color: rgba(30, 30, 30, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.75rem;
+            color: white;
+            cursor: pointer;
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+            .custom-play-button:hover {
+                transform: scale(1.1);
+                background-color: var(--youtube-red);
+            }
+
+        @media (min-width: 768px) {
+            .custom-play-button {
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
+            }
+        }
+
+        .click-blocker {
+            position: absolute;
+            z-index: 101;
+        }
+
+        .top-right-blocker {
+            top: 0;
+            right: 0;
+            width: 15rem;
+            height: 5rem;
+        }
+
+        #custom-controls {
+            direction: ltr;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 20%, transparent);
+            opacity: 1;
+            transition: opacity 0.3s ease-in-out;
+            padding: 0 10px;
+            padding-bottom: 5px;
+        }
+
+        .video-container.inactive #custom-controls {
+            opacity: 0;
+            pointer-events: none; /* Prevent interaction when hidden */
+        }
+
+        .controls-bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+        }
+
+        @media (min-width: 768px) {
+            #custom-controls {
+                padding: 0 12px;
+                padding-bottom: 5px;
+            }
+
+            .controls-bottom-bar {
+                height: 48px;
+            }
+        }
+
+        #custom-controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 6px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            #custom-controls button:hover {
+                color: white;
+            }
+
+        @media (min-width: 768px) {
+            #custom-controls button {
+                font-size: 1.1rem;
+                padding: 8px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .controls-left, .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (min-width: 768px) {
+            .controls-left, .controls-right {
+                gap: 8px;
+            }
+        }
+
+        #time-display {
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 768px) {
+            #time-display {
+                font-size: 0.9rem;
+            }
+        }
+
+        .volume-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .volume-container:hover #volume-bar {
+                width: 60px;
+                opacity: 1;
+            }
+
+        @media (min-width: 768px) {
+            .volume-container:hover #volume-bar {
+                width: 80px;
+                opacity: 1;
+            }
+        }
+
+        #volume-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 0;
+            opacity: 0;
+            height: 4px;
+            background: white;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            #volume-bar::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 12px;
+                height: 12px;
+                background: white;
+                border-radius: 50%;
+            }
+
+            #volume-bar::-moz-range-thumb {
+                width: 12px;
+                height: 12px;
+                background: white;
+                border-radius: 50%;
+            }
+
+        #progress-container {
+            position: relative;
+            width: 100%;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+
+        #seek-tooltip {
+            position: absolute;
+            bottom: 15px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 768px) {
+            #seek-tooltip {
+                font-size: 0.85rem;
+            }
+        }
+
+        #progress-container:hover #seek-tooltip {
+            opacity: 1;
+        }
+
+        .progress-bar-wrapper {
+            position: relative;
+            width: 100%;
+            height: 4px;
+        }
+
+        #progress-container:hover .progress-bar-wrapper {
+            height: 6px;
+        }
+
+        #progress-bar, #progress-bar-fill {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        #progress-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            outline: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        #progress-bar-fill {
+            background-color: var(--youtube-red);
+            width: var(--progress-percent, 0%);
+            pointer-events: none;
+        }
+
+        #progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--youtube-red);
+            border-radius: 50%;
+            cursor: pointer;
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+
+        #progress-bar::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: var(--youtube-red);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        #progress-container:hover #progress-bar::-webkit-slider-thumb {
+            transform: scale(1);
+        }
+
+        /* Mobile Controls Feedback */
+        .mobile-control-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .mobile-control-feedback.show {
+                opacity: 1;
+            }
+
+            .mobile-control-feedback i {
+                font-size: 1.25rem;
+            }
+
+        @media (min-width: 768px) {
+            .mobile-control-feedback {
+                padding: 10px 20px;
+                font-size: 1.2rem;
+                gap: 10px;
+            }
+
+                .mobile-control-feedback i {
+                    font-size: 1.5rem;
+                }
+        }
+
+        /* Mobile-specific adjustments */
+        @media (max-width: 767px) {
+            /* Make touch targets larger on mobile */
+            #custom-controls button {
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            /* Adjust progress bar for better touch interaction */
+            #progress-container {
+                padding: 8px 0;
+            }
+
+            .progress-bar-wrapper {
+                height: 6px;
+            }
+
+            #progress-container:hover .progress-bar-wrapper {
+                height: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>منصة سلام</span>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="تبديل الوضع">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <div class="course-page-container">
+            <aside class="sidebar-playlist-area">
+                <h3>محتويات الكورس</h3>
+                <div id="lessons-playlist"></div>
+            </aside>
+
+            <div class="main-content-area">
+                <div id="video-player-container" class="video-container">
+                    <!-- Player will be inserted here -->
+                </div>
+                <div class="lesson-details">
+                    <h2 id="lesson-title"></h2>
+                    <p id="lesson-description"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 1. تهيئة Supabase =====
+        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+        // ===== 2. جلب عناصر الصفحة والمتغيرات العامة =====
+        const playlistContainer = document.getElementById('lessons-playlist');
+        const videoContainer = document.getElementById('video-player-container');
+        const lessonTitleEl = document.getElementById('lesson-title');
+        const lessonDescriptionEl = document.getElementById('lesson-description');
+        let currentLessons = [];
+        let ytPlayer;
+        let progressInterval;
+        let activityTimer;
+
+        // ===== 3. الدالة الرئيسية عند تحميل الصفحة =====
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user } } = await supabaseClient.auth.getUser();
+            if (!user) {
+                window.location.href = '../تسجيل-دخول/index.html';
+                return;
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const courseId = urlParams.get('id');
+            if (!courseId) {
+                window.location.href = '../الكورسات العادية/index.html';
+                return;
+            }
+
+            // فحص الاشتراك النشط قبل تحميل المحتوى
+            console.log('Checking active subscription for user:', user.id);
+            const { data: subscriptions, error: subError } = await supabaseClient
+                .from('subscriptions')
+                .select('*')
+                .eq('user_id', user.id)
+                .eq('status', 'active')
+                .gt('end_date', new Date().toISOString());
+
+            console.log('Active subscriptions found:', subscriptions);
+            if (subError) {
+                console.error('Error checking subscriptions:', subError);
+            }
+
+            await loadPageContent(courseId, user.id);
+        });
+
+        // ===== 4. المنطق الجديد لجلب البيانات والتحقق من الصلاحيات =====
+        async function loadPageContent(courseId, userId) {
+            console.log('loadPageContent: Starting for Course ID:', courseId, 'User ID:', userId); // تتبع 1
+
+            const { data: course, error: courseError } = await supabaseClient
+                .from('courses')
+                .select('*')
+                .eq('id', courseId)
+                .single();
+
+            if (courseError || !course) {
+                console.error('loadPageContent: Course not found or error:', courseError); // تتبع 2
+                handleCourseError('الكورس غير موجود!');
+                return;
+            }
+            console.log('loadPageContent: Course data fetched:', course); // تتبع 3
+
+            let lessonsWithAccess = [];
+            if (course.course_type === 'free') {
+                const { data: lessons } = await supabaseClient.from('lessons').select('*').eq('course_id', courseId).order('id');
+                lessonsWithAccess = lessons ? lessons.map(lesson => ({ ...lesson, has_access: true })) : [];
+                console.log('loadPageContent: Free course lessons with access:', lessonsWithAccess); // تتبع 4
+            } else { // للكورسات المدفوعة
+                console.log('loadPageContent: Fetching paid lessons with access check for course_id:', courseId, 'user_id:', userId); // تتبع 5
+                const { data, error } = await supabaseClient.rpc('get_lessons_with_access_check', {
+                    p_course_id: courseId,
+                    p_user_id: userId
+                });
+
+                if (error) {
+                    console.error('loadPageContent: Error fetching paid lessons with access check:', error); // تتبع 6
+                    handleCourseError('حدث خطأ في جلب بيانات الدروس.');
+                    return;
+                }
+                lessonsWithAccess = data;
+                console.log('loadPageContent: Paid lessons with access data:', lessonsWithAccess); // تتبع 7
+                console.log('loadPageContent: Detailed lesson access check:', lessonsWithAccess.map(lesson => ({
+                    id: lesson.id,
+                    title: lesson.title,
+                    has_access: lesson.has_access,
+                    access_type: typeof lesson.has_access
+                }))); // تتبع 7.1
+            }
+
+            currentLessons = lessonsWithAccess;
+            console.log('loadPageContent: Checking each lesson for access:', currentLessons.map((lesson, index) => ({
+                index: index,
+                title: lesson.title,
+                has_access: lesson.has_access,
+                access_value: lesson.has_access,
+                is_truthy: !!lesson.has_access
+            }))); // تتبع 7.2
+            const hasAnyAccess = currentLessons.some(lesson => lesson.has_access);
+            console.log('loadPageContent: Has any accessible lesson:', hasAnyAccess); // تتبع 8
+
+            // عرض القائمة الجانبية دائماً مع جميع الدروس
+            populatePlaylist(currentLessons);
+            
+            if (hasAnyAccess) {
+                // إذا كان يمتلك درسًا واحدًا على الأقل، اعرض أول درس متاح
+                const firstAccessibleLessonIndex = currentLessons.findIndex(lesson => lesson.has_access);
+                loadLesson(firstAccessibleLessonIndex);
+            } else {
+                // إذا كان لا يمتلك أي درس، اعرض رسالة الاشتراك
+                displayEnrollmentMessage(course);
+            }
+        }
+
+        // ===== 5. دوال عرض الواجهة (مع تعديلات بسيطة) =====
+        function populatePlaylist(lessonsArray) {
+            playlistContainer.innerHTML = '';
+            if (!lessonsArray || lessonsArray.length === 0) {
+                playlistContainer.innerHTML = '<p style="text-align:center; padding:10px;">لا توجد دروس متاحة حاليًا.</p>';
+                return;
+            }
+
+            lessonsArray.forEach((lesson, index) => {
+                const lessonElement = document.createElement('a');
+                lessonElement.href = '#';
+                lessonElement.className = 'lesson-item-style';
+                lessonElement.dataset.index = index;
+
+                const lockIcon = !lesson.has_access ? '<i class="fas fa-lock" style="margin-left: 8px; color: var(--text-muted);"></i>' : '';
+                const duration = formatDurationToHHMM(lesson.duration_in_minutes);
+
+                lessonElement.innerHTML = `
+                        <div style="display: flex; align-items: center; min-width: 0;">
+                            ${lockIcon}
+                            <span class="lesson-title">${index + 1}. ${lesson.title}</span>
+                        </div>
+                        <span class="lesson-duration">${duration}</span>`;
+
+                lessonElement.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadLesson(index);
+                });
+                playlistContainer.appendChild(lessonElement);
+            });
+        }
+
+        function loadLesson(index) {
+            const lesson = currentLessons[index];
+            if (!lesson) return;
+
+            lessonTitleEl.textContent = lesson.title;
+            lessonDescriptionEl.textContent = lesson.description || '';
+
+            if (lesson.has_access) {
+                const youtubeVideoId = extractYoutubeVideoId(lesson.video_url);
+                if (youtubeVideoId) {
+                    videoContainer.innerHTML = `<div id="video-facade" style="background-image: url(https://img.youtube.com/vi/${youtubeVideoId}/maxresdefault.jpg)"><button class="custom-play-button"><i class="fas fa-play"></i></button></div>`;
+                    document.getElementById('video-facade').addEventListener('click', () => playVideo(youtubeVideoId));
+                } else {
+                    videoContainer.innerHTML = '<p>رابط الفيديو غير صالح.</p>';
+                }
+            } else {
+                // عرض رسالة الاشتراك للدرس المحدد
+                displayEnrollmentMessage({ title: lesson.title });
+            }
+
+            document.querySelectorAll('.lesson-item-style').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.lesson-item-style[data-index='${index}']`)?.classList.add('active');
+        }
+
+        function displayEnrollmentMessage(course) {
+            const courseTitle = course.title || 'هذا المحتوى';
+            videoContainer.innerHTML = `<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; background-color: var(--surface-color); padding: 2rem; text-align:center;">
+                    <h2 style="font-size:1.5rem; font-weight:bold; margin-bottom:1rem;">هذا المحتوى للمشتركين فقط</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:1.5rem;">جدد اشتراكك الآن للوصول لـ "${courseTitle}" وكل الدروس الجديدة.</p>
+                    <a href="../تجريب صفحات الدفع/step-by-step.html" style="text-decoration:none;"><button style="background:var(--primary-color); color:white; padding:0.75rem 1.5rem; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">الذهاب لصفحة الاشتراك</button></a>
+                </div>`;
+        }
+
+        function handleCourseError(message) {
+            videoContainer.innerHTML = `<div style="display:flex; justify-content:center; align-items:center; height:100%; background-color: var(--surface-color);"><p>${message}</p></div>`;
+            lessonTitleEl.textContent = 'خطأ';
+            lessonDescriptionEl.textContent = 'حدث خطأ أثناء تحميل بيانات الكورس.';
+            if (playlistContainer) {
+                playlistContainer.innerHTML = '';
+            }
+        }
+
+        // ===== 6. الدوال المساعدة =====
+        function formatDurationToHHMM(totalMinutes) {
+            if (!totalMinutes || totalMinutes <= 0) {
+                return '00:00';
+            }
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            const formattedHours = hours.toString().padStart(2, '0');
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            return `${formattedHours}:${formattedMinutes}`;
+        }
+
+        function extractYoutubeVideoId(url) {
+            if (!url || typeof url !== 'string') return null;
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function playVideo(videoId) {
+            videoContainer.innerHTML = `
+                    <div id="youtube-player-div"></div>
+                    <div class="click-blocker top-right-blocker"></div>
+                    <div id="custom-controls">
+                        <div id="progress-container">
+                            <div id="seek-tooltip">00:00</div>
+                            <div class="progress-bar-wrapper">
+                                 <div id="progress-bar-fill"></div>
+                                 <input type="range" id="progress-bar" value="0" min="0" step="1">
+                            </div>
+                        </div>
+                        <div class="controls-bottom-bar">
+                            <div class="controls-left">
+                                <button id="play-pause-btn" title="تشغيل/إيقاف"><i class="fas fa-play"></i></button>
+                                <button id="next-btn" title="التالي (غير مفعل)"><i class="fas fa-forward-step"></i></button>
+                                <div class="volume-container">
+                                    <button id="mute-btn" title="كتم/إلغاء كتم"><i class="fas fa-volume-up"></i></button>
+                                    <input type="range" id="volume-bar" value="100" min="0" max="100" step="1">
+                                </div>
+                                <span id="time-display">00:00 / 00:00</span>
+                            </div>
+                            <div class="controls-right">
+                                <button id="settings-btn" title="الإعدادات (غير مفعل)"><i class="fas fa-cog"></i></button>
+                                <button id="theater-btn" title="وضع السينما (غير مفعل)"><i class="fas fa-desktop"></i></button>
+                                <button id="fullscreen-btn" title="ملء الشاشة"><i class="fas fa-expand"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mobile-control-feedback" id="mobile-feedback"></div>
+                `;
+
+            ytPlayer = new YT.Player('youtube-player-div', {
+                height: '100%', width: '100%', videoId: videoId,
+                playerVars: {
+                    'autoplay': 0, // تم التعديل: 0 بدلاً من 1 لتقليل تحذيرات المتصفح
+                    'rel': 0,
+                    'controls': 1, // تم التغيير من 0 إلى 1 للاختبار (لإظهار أزرار يوتيوب)
+                    'modestbranding': 1,
+                    'iv_load_policy': 3,
+                    'showinfo': 0,
+                    'disablekb': 0,
+                    'playsinline': 1,
+                    'fs': 1
+                },
+                events: { 'onReady': onPlayerReady, 'onStateChange': onPlayerStateChange }
+            });
+
+            setupCustomControls();
+        }
+
+        function onPlayerReady(event) {
+            event.target.playVideo();
+            const duration = event.target.getDuration();
+            document.getElementById('progress-bar').max = duration;
+        }
+
+        function onPlayerStateChange(event) {
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            if (playPauseBtn) {
+                if (event.data === YT.PlayerState.PLAYING) {
+                    playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                    progressInterval = setInterval(updateProgressBar, 250);
+                    activityTimer = setTimeout(() => videoContainer.classList.add('inactive'), 3000);
+                } else {
+                    playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    clearInterval(progressInterval);
+                    clearTimeout(activityTimer);
+                    videoContainer.classList.remove('inactive');
+                }
+            }
+        }
+
+        function setupCustomControls() {
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const progressContainer = document.getElementById('progress-container');
+            const seekTooltip = document.getElementById('seek-tooltip');
+            const muteBtn = document.getElementById('mute-btn');
+            const volumeBar = document.getElementById('volume-bar');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const mobileFeedback = document.getElementById('mobile-feedback');
+
+            playPauseBtn.addEventListener('click', () => {
+                const playerState = ytPlayer.getPlayerState();
+                if (playerState === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+                else ytPlayer.playVideo();
+            });
+
+            progressBar.addEventListener('input', (e) => {
+                const seekTime = e.target.value;
+                ytPlayer.seekTo(seekTime, true);
+                updateProgressBarFill(seekTime, ytPlayer.getDuration());
+            });
+
+            progressContainer.addEventListener('mousemove', (e) => {
+                const rect = progressBar.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const percentage = Math.max(0, Math.min(1, x / rect.width));
+                const seekTime = ytPlayer.getDuration() * percentage;
+                seekTooltip.style.left = `${x}px`;
+                seekTooltip.textContent = formatTime(seekTime);
+            });
+
+            muteBtn.addEventListener('click', () => {
+                if (ytPlayer.isMuted()) {
+                    ytPlayer.unMute();
+                    muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                    volumeBar.value = ytPlayer.getVolume();
+                } else {
+                    ytPlayer.mute();
+                    muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                    volumeBar.value = 0;
+                }
+            });
+
+            volumeBar.addEventListener('input', () => {
+                ytPlayer.setVolume(volumeBar.value);
+                if (volumeBar.value > 0 && ytPlayer.isMuted()) {
+                    ytPlayer.unMute();
+                    muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                } else if (volumeBar.value == 0 && !ytPlayer.isMuted()) {
+                    ytPlayer.mute();
+                    muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                }
+            });
+
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            videoContainer.addEventListener('click', (e) => {
+                if (e.target.closest('#custom-controls') || e.target.closest('.mobile-control-feedback')) {
+                    return;
+                }
+
+                if (videoContainer.classList.contains('inactive')) {
+                    videoContainer.classList.remove('inactive');
+                    clearTimeout(activityTimer);
+                    activityTimer = setTimeout(() => {
+                        if (ytPlayer && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                            videoContainer.classList.add('inactive');
+                        }
+                    }, 3000);
+                } else {
+                    videoContainer.classList.add('inactive');
+                    clearTimeout(activityTimer);
+                }
+            });
+
+            videoContainer.addEventListener('mouseenter', () => {
+                videoContainer.classList.remove('inactive');
+                clearTimeout(activityTimer);
+            });
+
+            videoContainer.addEventListener('mousemove', () => {
+                videoContainer.classList.remove('inactive');
+                clearTimeout(activityTimer);
+                activityTimer = setTimeout(() => {
+                    if (ytPlayer && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                        videoContainer.classList.add('inactive');
+                    }
+                }, 3000);
+            });
+
+            videoContainer.addEventListener('mouseleave', () => {
+                if (ytPlayer && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                    videoContainer.classList.add('inactive');
+                }
+            });
+        }
+
+        function formatTime(time) {
+            time = Math.round(time);
+            const minutes = Math.floor(time / 60);
+            const seconds = time - minutes * 60;
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateProgressBarFill(currentTime, duration) {
+            const progressBarFill = document.getElementById('progress-bar-fill');
+            const progressPercent = (currentTime / duration) * 100;
+            if (progressBarFill) {
+                progressBarFill.style.width = `${progressPercent}%`;
+            }
+        }
+
+        function updateProgressBar() {
+            if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+            const currentTime = ytPlayer.getCurrentTime();
+            const duration = ytPlayer.getDuration();
+            const progressBar = document.getElementById('progress-bar');
+            const timeDisplay = document.getElementById('time-display');
+
+            if (progressBar) progressBar.value = currentTime;
+            updateProgressBarFill(currentTime, duration);
+
+            if (timeDisplay && duration > 0) timeDisplay.textContent = `${formatTime(currentTime)} / ${formatTime(duration)}`;
+        }
+
+        function toggleFullscreen() {
+            if (typeof window.screen.orientation !== 'undefined') {
+                if (!document.fullscreenElement) {
+                    const elem = videoContainer;
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            } else {
+                if (!document.fullscreenElement) {
+                    const requestFullscreen = videoContainer.requestFullscreen ||
+                        videoContainer.webkitRequestFullscreen ||
+                        videoContainer.mozRequestFullScreen ||
+                        videoContainer.msRequestFullscreen;
+
+                    if (requestFullscreen) {
+                        requestFullscreen.call(videoContainer);
+                    }
+                } else {
+                    const exitFullscreen = document.exitFullscreen ||
+                        document.webkitExitFullscreen ||
+                        document.mozCancelFullScreen ||
+                        document.msExitFullscreen;
+
+                    if (exitFullscreen) {
+                        exitFullscreen.call(document);
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            if (fullscreenBtn) {
+                fullscreenBtn.innerHTML = document.fullscreenElement ? '<i class="fas fa-compress"></i>' : '<i class="fas fa-expand"></i>';
+            }
+        });
+
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        themeToggle.addEventListener('click', () => {
+            const currentIcon = themeToggle.querySelector('i'); // استهداف الأيقونة مباشرة داخل الزر
+            if (htmlElement.getAttribute('data-theme') === 'dark') {
+                htmlElement.removeAttribute('data-theme');
+                if (currentIcon) {
+                    currentIcon.classList.remove('fa-moon');
+                    currentIcon.classList.add('fa-sun');
+                }
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.setAttribute('data-theme', 'dark');
+                if (currentIcon) {
+                    currentIcon.classList.remove('fa-sun');
+                    currentIcon.classList.add('fa-moon');
+                }
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            htmlElement.setAttribute('data-theme', 'dark');
+            const currentIcon = themeToggle.querySelector('i');
+            if (currentIcon) {
+                currentIcon.classList.remove('fa-sun');
+                currentIcon.classList.add('fa-moon');
+            }
+        }
+
+        function onYouTubeIframeAPIReady() {
+            // لا حاجة لاستدعاء أي دالة هنا لأن التحميل يتم تلقائياً
+        }
+    </script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+</body>
+</html>

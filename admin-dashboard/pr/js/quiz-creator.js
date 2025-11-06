@@ -52,10 +52,7 @@ class QuizCreator {
         }
 
         // Submit Quiz Form
-        const createQuizForm = document.getElementById('createQuizForm');
-        if (createQuizForm) {
-            createQuizForm.addEventListener('submit', (e) => this.submitQuiz(e));
-        }
+        document.getElementById('createQuizForm')?.addEventListener('submit', (e) => this.submitQuiz(e));
 
 
         // Remove overlay click to close functionality
@@ -236,12 +233,20 @@ class QuizCreator {
         submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإنشاء...';
 
         try {
-            // الخطوة 1: جمع البيانات الأساسية من الفورم
+            // 1. جلب بيانات الأدمن (المدرس) الحالي
+            const { data: { user }, error: userError } = await this.supabaseClient.auth.getUser();
+            if (userError || !user) {
+                throw new Error('لم يتم التعرف على المستخدم. يرجى تسجيل الدخول مرة أخرى.');
+            }
+            const currentTeacherId = user.id;
+
+            // الخطوة 2: جمع البيانات الأساسية من الفورم + إضافة teacher_id
             const quizDetails = {
                 title: document.getElementById('quizTitle').value,
                 description: document.getElementById('quizDescription').value,
                 quiz_type: document.getElementById('quizType').value,
-                time_limit_minutes: parseInt(document.getElementById('quizDuration').value, 10)
+                time_limit_minutes: parseInt(document.getElementById('quizDuration').value, 10),
+                teacher_id: currentTeacherId // <-- إضافة teacher_id
             };
 
             // التحقق من صحة البيانات
@@ -255,7 +260,7 @@ class QuizCreator {
                 throw new Error('يرجى إضافة سؤال واحد على الأقل');
             }
 
-            // الخطوة 2: إرسال بيانات الاختبار الأساسية إلى جدول "quizzes"
+            // الخطوة 3: إرسال بيانات الاختبار الأساسية إلى جدول "quizzes"
             const { data: newQuiz, error: quizError } = await this.supabaseClient
                 .from('quizzes')
                 .insert(quizDetails)
@@ -268,12 +273,12 @@ class QuizCreator {
 
             const newQuizId = newQuiz.id;
 
-            // الخطوة 3: إعداد بيانات الأسئلة وربطها بالـ ID الجديد
+            // الخطوة 4: إعداد بيانات الأسئلة وربطها بالـ ID الجديد
             const questionsToInsert = this.temporaryQuestions.map((q, index) => ({
                 quiz_id: newQuizId,
                 question_text: q.text,
                 options: q.choices,
-                correct_answer_index: q.correctAnswer,
+                correct_option: q.correctAnswer, // <-- تم التصحيح: correct_option بدلاً من correct_answer_index
                 order_number: index + 1
             }));
 
@@ -287,7 +292,7 @@ class QuizCreator {
                 }
             }
 
-            // الخطوة 4: استدعاء دالة Supabase لإنشاء أكواد الطلاب
+            // الخطوة 5: استدعاء دالة Supabase لإنشاء أكواد الطلاب
             const { error: rpcError } = await this.supabaseClient
                 .rpc('generate_quiz_codes', { p_quiz_id: newQuizId });
 
@@ -295,7 +300,7 @@ class QuizCreator {
                 throw new Error(`خطأ في إنشاء أكواد الطلاب: ${rpcError.message}`);
             }
 
-            // الخطوة 5: إظهار رسالة النجاح وإغلاق النافذة
+            // الخطوة 6: إظهار رسالة النجاح وإغلاق النافذة
             this.showNotification('تم إنشاء الاختبار بنجاح!', 'success');
             this.hideCreateQuizModal();
             

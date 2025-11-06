@@ -558,6 +558,7 @@
             border: 2px solid rgba(245, 158, 11, 0.5);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
             transition: all 0.3s ease;
+            object-fit: cover; /* منع تشوه الصورة */
         }
 
         body.light-mode .user-avatar {
@@ -3915,13 +3916,13 @@
                 </div>
                 <div class="user-section" onclick="toggleUserMenu(event)" style="cursor: pointer;">
                     <div class="user-info">
-                        <span class="user-name" id="header-user-name">أحمد محمد</span>
+                        <span class="user-name" id="header-user-name">...</span>
                         <span class="user-status">
                             <span class="status-dot" aria-hidden="true"></span>
                             متصل
                         </span>
                     </div>
-                    <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="صورة المستخدم" class="user-avatar">
+                    <img src="" alt="صورة المستخدم" class="user-avatar">
                     <!-- إضافة القائمة المنسدلة -->
                     <div class="user-menu">
                         <div class="user-dropdown" id="userDropdown">
@@ -4415,7 +4416,7 @@
             <div class="exam-info">
                 <div>
                     <i class="fas fa-user-graduate"></i>
-                    <span id="studentName" id="user-display-name">أحمد محمد</span>
+                    <span id="studentName" id="user-display-name">...</span>
                 </div>
                 <div class="exam-timer" id="examTimer">
                     <i class="fas fa-clock"></i>
@@ -4549,7 +4550,7 @@
             </div>
             <div class="certificate-content">
                 <p class="certificate-text">تمنح هذه الشهادة للطالب</p>
-                <h3 class="certificate-student" id="certificateStudentName">أحمد محمد</h3>
+                <h3 class="certificate-student" id="certificateStudentName">...</h3>
                 <p class="certificate-text" id="certificateExamInfo"></p>
             </div>
             <div class="certificate-actions">
@@ -4652,12 +4653,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <script>
-        // تهيئة Supabase
-        const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
-        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
-        const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
-    </script>
 
     <script src="js/finals-app.js" defer></script>
     <!-- تمت إزالة أي منطق JavaScript داخلي. كل المنطق في الملفات الخارجية. -->
@@ -5563,339 +5558,9 @@
     </script>
     -->
 
-    <script>
-        // فتح وإغلاق نافذة PRO مثل صفحة الاختبارات القصيرة
-        (function () {
-            const proButton = document.getElementById('proButton');
-            const proModal = document.getElementById('proModal');
-            if (proButton && proModal) {
-                proButton.addEventListener('click', () => {
-                    proModal.classList.add('active');
-                    proModal.style.display = 'flex';
-                    document.body.style.overflow = 'hidden';
-                });
-                // إغلاق عند الضغط خارج المحتوى
-                proModal.addEventListener('click', (e) => {
-                    if (e.target === proModal) {
-                        proModal.classList.remove('active');
-                        proModal.style.display = 'none';
-                        document.body.style.overflow = '';
-                    }
-                });
-                // زر الإغلاق وزر "لاحقاً"
-                const closeBtn = proModal.querySelector('.pro-modal-close');
-                closeBtn?.addEventListener('click', () => {
-                    proModal.classList.remove('active');
-                    proModal.style.display = 'none';
-                    document.body.style.overflow = '';
-                });
-                proModal.querySelectorAll('.pro-plan-button').forEach(button => {
-                    button.addEventListener('click', function () {
-                        const plan = this.closest('.pro-plan').querySelector('.pro-plan-name')?.textContent?.trim();
-                        const price = this.closest('.pro-plan').querySelector('.pro-plan-price')?.textContent?.trim();
-                        alert(`تم اختيار باقة ${plan} بسعر ${price} جنيه مصري`);
-                        proModal.classList.remove('active');
-                        proModal.style.display = 'none';
-                        document.body.style.overflow = '';
-                    });
-                });
-            }
-        })();
-    </script>
-
-    <script>
-        // انتظر حتى يتم تحميل كل عناصر الصفحة
-        window.addEventListener('DOMContentLoaded', () => {
-            // 1. اقرأ بيانات المستخدم من الذاكرة المحلية
-            const userInfoString = localStorage.getItem('user_info');
-
-            // 2. تأكد من وجود بيانات
-            if (userInfoString) {
-                const userInfo = JSON.parse(userInfoString);
-
-                // Supabase يخزن البيانات الإضافية مثل الاسم داخل user_metadata
-                const userMetadata = userInfo.user_metadata;
-
-                // 3. قم بتكوين الاسم الكامل
-                // استخدم الاسم الأول والأخير إذا كانا موجودين، وإلا استخدم البريد الإلكتروني
-                const displayName = (userMetadata.first_name && userMetadata.last_name)
-                    ? `${userMetadata.first_name} ${userMetadata.last_name}`
-                    : userInfo.email;
-
-                // 4. ابحث عن العناصر في الصفحة وقم بتحديثها
-                const userDisplayNameElement = document.getElementById('user-display-name');
-                const headerUserNameElement = document.getElementById('header-user-name');
-                const studentNameElement = document.getElementById('studentName');
-                const certificateStudentNameElement = document.getElementById('certificateStudentName');
-
-                if (userDisplayNameElement) {
-                    userDisplayNameElement.textContent = displayName;
-                }
-                if (headerUserNameElement) {
-                    headerUserNameElement.textContent = displayName;
-                }
-                if (studentNameElement) {
-                    studentNameElement.textContent = displayName;
-                }
-                if (certificateStudentNameElement) {
-                    certificateStudentNameElement.textContent = displayName;
-                }
-
-                console.log('تم تحديث الاختبارات النهائية باسم:', displayName);
-            } else {
-                // في حالة عدم وجود بيانات مستخدم (ربما دخل الصفحة مباشرة)
-                console.log('لا يوجد مستخدم مسجل دخوله.');
-                // يمكننا لاحقاً إضافة كود هنا ليعيده إلى صفحة تسجيل الدخول
-                // window.location.href = '../تسجيل-دخول/index.html';
-            }
-        });
-
-        // فحص رسائل الحظر من URL
-        function checkBanMessage() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const banned = urlParams.get('banned');
-
-            if (banned) {
-                // إزالة المعاملات من URL
-                window.history.replaceState({}, document.title, window.location.pathname);
-
-                if (banned === 'blur') {
-                    const time = urlParams.get('time');
-                    const blurSeconds = Math.round(parseInt(time) / 1000);
-                    showBanMessage('blur', blurSeconds);
-                } else if (banned === 'normal') {
-                    const warnings = urlParams.get('warnings');
-                    showBanMessage('normal', warnings);
-                }
-            }
-        }
-
-        // إظهار رسالة الحظر
-        function showBanMessage(type, data) {
-            const overlay = document.createElement('div');
-            overlay.style.cssText = `
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100vw;
-                    height: 100vh;
-                    background: rgba(0, 0, 0, 0.9);
-                    backdrop-filter: blur(8px);
-                    z-index: 9999999;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-family: 'Tajawal', sans-serif;
-                `;
-
-            const content = document.createElement('div');
-            content.style.cssText = `
-                    background: linear-gradient(180deg, rgba(26,31,54,0.95), rgba(15,23,42,0.98));
-                    border: 2px solid #ef4444;
-                    border-radius: 16px;
-                    padding: 32px;
-                    max-width: 500px;
-                    width: 90%;
-                    text-align: center;
-                    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
-                    backdrop-filter: blur(8px);
-                `;
-
-            let message = '';
-            if (type === 'blur') {
-                message = `
-                        <div style="margin-bottom: 24px;">
-                            <div style="
-                                width: 64px;
-                                height: 64px;
-                                background: rgba(239, 68, 68, 0.1);
-                                border-radius: 50%;
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                margin: 0 auto 16px;
-                                border: 2px solid #ef4444;
-                            ">
-                                <i class="fas fa-ban" style="font-size: 24px; color: #ef4444;"></i>
-                            </div>
-                            <h1 style="
-                                color: #fff;
-                                font-size: 20px;
-                                font-weight: 700;
-                                margin: 0 0 12px 0;
-                            ">
-                                تم منعك من الامتحان
-                            </h1>
-                        </div>
-
-                        <div style="
-                            background: rgba(239, 68, 68, 0.1);
-                            border: 1px solid #ef4444;
-                            border-radius: 12px;
-                            padding: 20px;
-                            margin-bottom: 24px;
-                            text-align: right;
-                        ">
-                            <p style="
-                                color: #fca5a5;
-                                font-size: 14px;
-                                margin: 0;
-                                line-height: 1.6;
-                            ">
-                                تم منعك من الامتحان بسبب الخروج من التبويب لمدة ${data} ثانية. سيتم إبلاغ المشرفين المسؤولين.
-                            </p>
-                        </div>
-                    `;
-            } else {
-                message = `
-                        <div style="margin-bottom: 24px;">
-                            <div style="
-                                width: 64px;
-                                height: 64px;
-                                background: rgba(239, 68, 68, 0.1);
-                                border-radius: 50%;
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                margin: 0 auto 16px;
-                                border: 2px solid #ef4444;
-                            ">
-                                <i class="fas fa-ban" style="font-size: 24px; color: #ef4444;"></i>
-                            </div>
-                            <h1 style="
-                                color: #fff;
-                                font-size: 20px;
-                                font-weight: 700;
-                                margin: 0 0 12px 0;
-                            ">
-                                تم منعك من الامتحان
-                            </h1>
-                        </div>
-
-                        <div style="
-                            background: rgba(239, 68, 68, 0.1);
-                            border: 1px solid #ef4444;
-                            border-radius: 12px;
-                            padding: 20px;
-                            margin-bottom: 24px;
-                            text-align: right;
-                        ">
-                            <p style="
-                                color: #fca5a5;
-                                font-size: 14px;
-                                margin: 0;
-                                line-height: 1.6;
-                            ">
-                                تم منعك من الامتحان بسبب انتهاك قواعد الأمان (${data} تحذيرات). سيتم إبلاغ المشرفين المسؤولين.
-                            </p>
-                        </div>
-                    `;
-            }
-
-            content.innerHTML = message + `
-                    <button id="banOkBtn" style="
-                        background: linear-gradient(135deg, #ef4444, #dc2626);
-                        color: white;
-                        border: none;
-                        padding: 12px 24px;
-                        border-radius: 8px;
-                        font-size: 14px;
-                        font-weight: 600;
-                        cursor: pointer;
-                        transition: all 0.2s ease;
-                        font-family: 'Tajawal', sans-serif;
-                    ">
-                        فهمت
-                    </button>
-                `;
-
-            overlay.appendChild(content);
-            document.body.appendChild(overlay);
-
-            // إضافة معالج النقر
-            const okBtn = document.getElementById('banOkBtn');
-            okBtn.addEventListener('click', () => {
-                overlay.remove();
-                // إعادة تحميل الصفحة
-                window.location.reload();
-            });
-
-            // إضافة تأثيرات hover
-            okBtn.addEventListener('mouseenter', () => {
-                okBtn.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
-                okBtn.style.transform = 'translateY(-1px)';
-            });
-            okBtn.addEventListener('mouseleave', () => {
-                okBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
-                okBtn.style.transform = 'translateY(0)';
-            });
-        }
-
-        // تشغيل فحص رسائل الحظر عند تحميل الصفحة
-        document.addEventListener('DOMContentLoaded', checkBanMessage);
-    </script>
 
     <!-- إضافة طبقة التعتيم -->
     <div id="pageOverlay" class="page-overlay"></div>
 
-    <!-- إضافة دوال JavaScript للقائمة المنسدلة -->
-    <script>
-        // Update the user menu toggle function with proper positioning
-        function toggleUserMenu(event) {
-            if (event) { event.stopPropagation(); }
-            const dropdown = document.getElementById('userDropdown');
-            const overlay = document.getElementById('pageOverlay');
-            if (!dropdown || !overlay) return;
-
-            const isOpening = !dropdown.classList.contains('user-dropdown-show');
-
-            if (isOpening) {
-                // Reset styles FIRST
-                dropdown.style.left = '';
-                dropdown.style.right = '';
-
-                // Add show class and overlay active class
-                dropdown.classList.add('user-dropdown-show');
-                overlay.classList.add('active');
-
-                // Then calculate position
-                setTimeout(() => {
-                    const rect = dropdown.getBoundingClientRect();
-                    const viewportWidth = window.innerWidth;
-
-                    if (rect.left < 0) {
-                        dropdown.style.left = '0px';
-                        dropdown.style.right = 'auto';
-                    } else if (rect.right > viewportWidth) {
-                        dropdown.style.right = '0px';
-                        dropdown.style.left = 'auto';
-                    }
-                }, 0);
-            } else {
-                // Just remove classes if closing via trigger
-                dropdown.classList.remove('user-dropdown-show');
-                overlay.classList.remove('active');
-            }
-        }
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function (event) {
-            const userProfile = document.querySelector('.user-section');
-            const userDropdown = document.getElementById('userDropdown');
-            const overlay = document.getElementById('pageOverlay');
-
-            if (!userDropdown || !overlay) return;
-
-            const isClickInsideDropdown = userDropdown.contains(event.target);
-            const isClickInsideProfileTrigger = userProfile.contains(event.target);
-
-            // أغلق إذا كانت القائمة مفتوحة والنقرة كانت خارج القائمة وخارج زر البروفايل
-            if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
-                userDropdown.classList.remove('user-dropdown-show');
-                overlay.classList.remove('active');
-                // لا تقم بإعادة تعيين left/right هنا
-            }
-        });
-    </script>
 </body>
 </html>

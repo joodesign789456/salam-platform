@@ -108,7 +108,7 @@ function initializeDashboardComponents() {
     initializeActivityFeed();
     
     // Initialize charts
-    initializeDashboardCharts();
+    // initializeDashboardCharts(); // <-- تم إيقاف السطر ده (يتم الرسم عبر charts.js)
     
     console.log('✅ Dashboard Components initialized');
 }

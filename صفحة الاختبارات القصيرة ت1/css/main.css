@@ -878,6 +878,7 @@ body.light-mode .status-dot {
     border: 2px solid rgba(245, 158, 11, 0.5);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
+    object-fit: cover; /* منع تشوه الصورة */
 }
 
 body.light-mode .user-avatar {

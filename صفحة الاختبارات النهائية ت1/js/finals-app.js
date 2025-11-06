@@ -1,6 +1,124 @@
 (function () {
     // جميع منطق الامتحان والحماية داخل IIFE
 
+    // ===================================
+    // تهيئة Supabase Client (يجب أن يكون أول شيء)
+    // ===================================
+    const supabaseUrl = 'https://bsoztdwiagcdxjcwtabt.supabase.co';
+    const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzb3p0ZHdpYWdjZHhqY3d0YWJ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg2NzI2NTYsImV4cCI6MjA3NDI0ODY1Nn0.fxEfuLLQLzt0ct6hdo9ZwatGr6Mi35X3Sn14HaiQP7s';
+    const supabaseClient = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+    // ===================================
+    // دوال تحميل البيانات من الكاش (Cache-First Hydration)
+    // ===================================
+    function loadCachedProfile() {
+        try {
+            const cachedProfile = JSON.parse(localStorage.getItem('user_profile'));
+            if (cachedProfile) {
+                if (cachedProfile.full_name) {
+                    const headerUserName = document.getElementById('header-user-name');
+                    if (headerUserName) headerUserName.textContent = cachedProfile.full_name;
+                    
+                    // تحديث اسم الطالب في شاشة الامتحان
+                    const studentName = document.getElementById('studentName');
+                    if (studentName) studentName.textContent = cachedProfile.full_name;
+                    
+                    // تحديث اسم الطالب في الشهادة
+                    const certificateStudentName = document.getElementById('certificateStudentName');
+                    if (certificateStudentName) certificateStudentName.textContent = cachedProfile.full_name;
+                }
+                if (cachedProfile.avatar_url) {
+                    // 1. جلب الرابط المكيش (اللي ممكن يكون فيه ?t=...)
+                    const cachedUrl = cachedProfile.avatar_url;
+
+                    // 2. تنظيف الرابط (عشان نضمن إننا نضيف مقاسات صح)
+                    const cleanUrl = cachedUrl.split('?')[0];
+
+                    // 3. إنشاء رابط بالمقاس + الصيغة المطلوبة للهيدر (صورة صغيرة)
+                    const headerAvatarUrl = cleanUrl + '?width=64&height=64&format=webp';
+
+                    // 4. تحديث صورة الهيدر
+                    const headerUserAvatar = document.querySelector('.user-avatar');
+                    if (headerUserAvatar) headerUserAvatar.src = headerAvatarUrl;
+                }
+            }
+        } catch (error) {
+            console.warn('Error loading cached profile:', error);
+        }
+    }
+
+    async function loadUserHeaderInfo() {
+        try {
+            const userInfoString = localStorage.getItem('user_info');
+            if (!userInfoString) {
+                console.warn('No user info found in localStorage');
+                return;
+            }
+
+            const userInfo = JSON.parse(userInfoString);
+            
+            const { data: profileData, error: profileError } = await supabaseClient
+                .from('profiles')
+                .select('avatar_url, full_name')
+                .eq('id', userInfo.id)
+                .single();
+
+            const headerUserNameElement = document.getElementById('header-user-name');
+            let displayName = '';
+            
+            if (headerUserNameElement) {
+                if (profileData?.full_name) {
+                    displayName = profileData.full_name;
+                    headerUserNameElement.textContent = displayName;
+                } else {
+                    const userMetadata = userInfo.user_metadata;
+                    displayName = (userMetadata?.first_name && userMetadata?.last_name)
+                        ? `${userMetadata.first_name} ${userMetadata.last_name}`
+                        : userInfo.email || 'مستخدم';
+                    headerUserNameElement.textContent = displayName;
+                }
+            }
+
+            // تحديث اسم الطالب في شاشة الامتحان
+            if (displayName) {
+                const studentName = document.getElementById('studentName');
+                if (studentName) studentName.textContent = displayName;
+                
+                // تحديث اسم الطالب في الشهادة
+                const certificateStudentName = document.getElementById('certificateStudentName');
+                if (certificateStudentName) certificateStudentName.textContent = displayName;
+            }
+
+            if (profileData?.avatar_url) {
+                // 1. جلب الرابط الأساسي من قاعدة البيانات (ده نظيف مفيهوش ?t)
+                const baseAvatarUrl = profileData.avatar_url;
+
+                // 2. إنشاء كود كسر الكاش (ضروري عشان لو غير الصورة)
+                const cacheBuster = 't=' + new Date().getTime();
+
+                // 3. إنشاء رابط بالمقاس + الصيغة + كسر الكاش للهيدر
+                const headerAvatarUrl = baseAvatarUrl + '?width=64&height=64&format=webp&' + cacheBuster;
+
+                // 4. تحديث صورة الهيدر
+                const userAvatarElement = document.querySelector('.user-avatar');
+                if (userAvatarElement) {
+                    userAvatarElement.src = headerAvatarUrl;
+                }
+
+                // 5. (مهم) تحديث الكاش بالرابط "الوسط" (200x200) عشان المرة الجاية
+                const profileAvatarUrl = baseAvatarUrl + '?width=200&height=200&format=webp&' + cacheBuster;
+                const cachedProfile = JSON.parse(localStorage.getItem('user_profile') || '{}');
+                cachedProfile.avatar_url = profileAvatarUrl; // <-- حفظنا الرابط أبو مقاس 200
+                if (profileData.full_name) {
+                    cachedProfile.full_name = profileData.full_name;
+                }
+                localStorage.setItem('user_profile', JSON.stringify(cachedProfile));
+            }
+        } catch (error) {
+            console.error('Error loading user header info:', error);
+        }
+    }
+
     let currentFinal = null;
     let currentQuestion = 0;
     let userAnswers = {};
@@ -1942,17 +2060,35 @@
     }
 
     // تهيئة الصفحة عند التحميل
-    document.addEventListener('DOMContentLoaded', function() {
-        // Role Guard: السماح للطلاب فقط بالدخول (مطابق لسلوك الاختبارات القصيرة)
+    document.addEventListener('DOMContentLoaded', async function() {
+        // 1. (فوري) تحميل الكاش لحل "الومضة"
+        loadCachedProfile();
+
+        // 2. (فوري) فحص الصلاحية (مهم جداً)
+        const userRole = localStorage.getItem('user_role');
+        if (!userRole || userRole !== 'student') {
+            console.error('Access Denied: User is not a student. Redirecting to login.');
+            window.location.href = '../تسجيل دخول/index.html';
+            return;
+        }
+
+        // 3. (مهم) حقن الجلسة الآمنة
         try {
-            const userRole = localStorage.getItem('user_role');
-            if (!userRole || userRole !== 'student') {
-                console.error('Access Denied: User is not a student. Redirecting to login.');
-                window.location.href = '../تسجيل دخول/index.html';
-                return;
-            }
-        } catch (_) {}
-        // تحميل الوضع المحفوظ
+            const savedSession = JSON.parse(localStorage.getItem('user_session'));
+            if (!savedSession) throw new Error('الجلسة غير موجودة.');
+            const { error } = await supabaseClient.auth.setSession(savedSession);
+            if (error) throw error;
+        } catch (e) {
+            console.error('فشل في استعادة الجلسة:', e.message);
+            alert('حدث خطأ أثناء استعادة جلستك. يرجى تسجيل الدخول مرة أخرى.');
+            window.location.href = '../تسجيل دخول/index.html';
+            return;
+        }
+
+        // 4. (غير متزامن) تحديث بيانات الهيدر من السيرفر
+        loadUserHeaderInfo(); 
+
+        // 5. تحميل الوضع المحفوظ (Theme)
         const savedTheme = localStorage.getItem('theme');
         const themeIcon = document.getElementById('themeIconHeader');
         if (savedTheme === 'light') {
@@ -1960,11 +2096,18 @@
             themeIcon?.classList.remove('fa-sun');
             themeIcon?.classList.add('fa-moon');
         }
-        
+
+        // 6. (غير متزامن) تحميل الاختبارات (الكود الأصلي)
         loadAndDisplayFinals();
         
-        // بدء التحديث التلقائي
+        // 7. بدء التحديث التلقائي (الكود الأصلي)
         startAutoRefresh();
+
+        // 8. تهيئة أزرار الهيدر (PRO, القائمة المنسدلة)
+        setupHeaderButtons();
+
+        // 9. فحص رسائل الحظر من URL
+        checkBanMessage();
         
         // إضافة مستمع زر التحديث اليدوي
         document.getElementById('headerRefreshBtn')?.addEventListener('click', function() {
@@ -2038,4 +2181,284 @@
     window.exitFinal = exitFinal;
     window.selectAnswer = selectAnswer;
     window.zoomImage = zoomImage;
+
+    // ===================================
+    // تهيئة أزرار الهيدر (Header Buttons)
+    // ===================================
+    function setupHeaderButtons() {
+        // ربط زر PRO
+        const proButton = document.getElementById('proButton');
+        const proModal = document.getElementById('proModal');
+        if (proButton && proModal) {
+            proButton.addEventListener('click', () => {
+                proModal.classList.add('active');
+                proModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            });
+            proModal.addEventListener('click', (e) => {
+                if (e.target === proModal) {
+                    proModal.classList.remove('active');
+                    proModal.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+            });
+            const closeBtn = proModal.querySelector('.pro-modal-close');
+            closeBtn?.addEventListener('click', () => {
+                proModal.classList.remove('active');
+                proModal.style.display = 'none';
+                document.body.style.overflow = '';
+            });
+            proModal.querySelectorAll('.pro-plan-button').forEach(button => {
+                button.addEventListener('click', function () {
+                    proModal.classList.remove('active');
+                    proModal.style.display = 'none';
+                    document.body.style.overflow = '';
+                });
+            });
+        }
+
+        // ربط القائمة المنسدلة للمستخدم
+        setupUserMenu();
+    }
+
+    function setupUserMenu() {
+        const userSection = document.querySelector('.user-section');
+        if (userSection) {
+            userSection.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleUserMenu();
+            });
+        }
+        
+        document.addEventListener('click', function (event) {
+            const userDropdown = document.getElementById('userDropdown');
+            const overlay = document.getElementById('pageOverlay');
+            if (!userDropdown || !overlay) return;
+            
+            const isClickInsideDropdown = userDropdown.contains(event.target);
+            const isClickInsideProfileTrigger = userSection && userSection.contains(event.target);
+
+            if (userDropdown.classList.contains('user-dropdown-show') && !isClickInsideDropdown && !isClickInsideProfileTrigger) {
+                userDropdown.classList.remove('user-dropdown-show');
+                overlay.classList.remove('active');
+            }
+        });
+    }
+
+    function toggleUserMenu() {
+        const dropdown = document.getElementById('userDropdown');
+        const overlay = document.getElementById('pageOverlay');
+        if (!dropdown || !overlay) return;
+
+        const isOpening = !dropdown.classList.contains('user-dropdown-show');
+
+        if (isOpening) {
+            dropdown.style.left = '';
+            dropdown.style.right = '';
+            dropdown.classList.add('user-dropdown-show');
+            overlay.classList.add('active');
+
+            // Then calculate position
+            setTimeout(() => {
+                const rect = dropdown.getBoundingClientRect();
+                const viewportWidth = window.innerWidth;
+
+                if (rect.left < 0) {
+                    dropdown.style.left = '0px';
+                    dropdown.style.right = 'auto';
+                } else if (rect.right > viewportWidth) {
+                    dropdown.style.right = '0px';
+                    dropdown.style.left = 'auto';
+                }
+            }, 0);
+        } else {
+            dropdown.classList.remove('user-dropdown-show');
+            overlay.classList.remove('active');
+        }
+    }
+
+    // Export functions globally for onclick handlers
+    window.toggleUserMenu = toggleUserMenu;
+
+    // ===================================
+    // فحص وإظهار رسائل الحظر (Ban Messages)
+    // ===================================
+    function checkBanMessage() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const banned = urlParams.get('banned');
+
+        if (banned) {
+            // إزالة المعاملات من URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+
+            if (banned === 'blur') {
+                const time = urlParams.get('time');
+                const blurSeconds = Math.round(parseInt(time) / 1000);
+                showBanMessage('blur', blurSeconds);
+            } else if (banned === 'normal') {
+                const warnings = urlParams.get('warnings');
+                showBanMessage('normal', warnings);
+            }
+        }
+    }
+
+    function showBanMessage(type, data) {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 9999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Tajawal', sans-serif;
+        `;
+
+        const content = document.createElement('div');
+        content.style.cssText = `
+            background: linear-gradient(180deg, rgba(26,31,54,0.95), rgba(15,23,42,0.98));
+            border: 2px solid #ef4444;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+        `;
+
+        let message = '';
+        if (type === 'blur') {
+            message = `
+                <div style="margin-bottom: 24px;">
+                    <div style="
+                        width: 64px;
+                        height: 64px;
+                        background: rgba(239, 68, 68, 0.1);
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 16px;
+                        border: 2px solid #ef4444;
+                    ">
+                        <i class="fas fa-ban" style="font-size: 24px; color: #ef4444;"></i>
+                    </div>
+                    <h1 style="
+                        color: #fff;
+                        font-size: 20px;
+                        font-weight: 700;
+                        margin: 0 0 12px 0;
+                    ">
+                        تم منعك من الامتحان
+                    </h1>
+                </div>
+
+                <div style="
+                    background: rgba(239, 68, 68, 0.1);
+                    border: 1px solid #ef4444;
+                    border-radius: 12px;
+                    padding: 20px;
+                    margin-bottom: 24px;
+                    text-align: right;
+                ">
+                    <p style="
+                        color: #fca5a5;
+                        font-size: 14px;
+                        margin: 0;
+                        line-height: 1.6;
+                    ">
+                        تم منعك من الامتحان بسبب الخروج من التبويب لمدة ${data} ثانية. سيتم إبلاغ المشرفين المسؤولين.
+                    </p>
+                </div>
+            `;
+        } else {
+            message = `
+                <div style="margin-bottom: 24px;">
+                    <div style="
+                        width: 64px;
+                        height: 64px;
+                        background: rgba(239, 68, 68, 0.1);
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto 16px;
+                        border: 2px solid #ef4444;
+                    ">
+                        <i class="fas fa-ban" style="font-size: 24px; color: #ef4444;"></i>
+                    </div>
+                    <h1 style="
+                        color: #fff;
+                        font-size: 20px;
+                        font-weight: 700;
+                        margin: 0 0 12px 0;
+                    ">
+                        تم منعك من الامتحان
+                    </h1>
+                </div>
+
+                <div style="
+                    background: rgba(239, 68, 68, 0.1);
+                    border: 1px solid #ef4444;
+                    border-radius: 12px;
+                    padding: 20px;
+                    margin-bottom: 24px;
+                    text-align: right;
+                ">
+                    <p style="
+                        color: #fca5a5;
+                        font-size: 14px;
+                        margin: 0;
+                        line-height: 1.6;
+                    ">
+                        تم منعك من الامتحان بسبب انتهاك قواعد الأمان (${data} تحذيرات). سيتم إبلاغ المشرفين المسؤولين.
+                    </p>
+                </div>
+            `;
+        }
+
+        content.innerHTML = message + `
+            <button id="banOkBtn" style="
+                background: linear-gradient(135deg, #ef4444, #dc2626);
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-family: 'Tajawal', sans-serif;
+            ">
+                فهمت
+            </button>
+        `;
+
+        overlay.appendChild(content);
+        document.body.appendChild(overlay);
+
+        // إضافة معالج النقر
+        const okBtn = document.getElementById('banOkBtn');
+        okBtn.addEventListener('click', () => {
+            overlay.remove();
+            // إعادة تحميل الصفحة
+            window.location.reload();
+        });
+
+        // إضافة تأثيرات hover
+        okBtn.addEventListener('mouseenter', () => {
+            okBtn.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+            okBtn.style.transform = 'translateY(-1px)';
+        });
+        okBtn.addEventListener('mouseleave', () => {
+            okBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            okBtn.style.transform = 'translateY(0)';
+        });
+    }
 })();
